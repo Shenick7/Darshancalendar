@@ -130,9 +130,24 @@ function TirumalaPlanner({ temple, now }: { temple: Temple; now: Date }) {
   const [visitYear, visitMonth] = plan.visit.split('-').map(Number)
   const result = planForVisit(temple, plan.ruleId, visitYear, visitMonth, now)
 
+  const sectionRef = useRef<HTMLElement>(null)
+  const pillsRef = useRef<HTMLDivElement>(null)
+
   useEffect(() => {
     try { window.localStorage.setItem(PLAN_STORAGE_KEY, JSON.stringify(plan)) } catch { /* private mode */ }
   }, [plan])
+
+  // On phones the month pills scroll sideways: keep the chosen month in view.
+  useEffect(() => {
+    const pills = pillsRef.current
+    const active = pills?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (pills && active) pills.scrollLeft = active.offsetLeft - (pills.clientWidth - active.offsetWidth) / 2
+  }, [plan.visit])
+
+  // A shared plan link ends in #plan: open on the plan once it has rendered.
+  useEffect(() => {
+    if (window.location.hash === '#plan') sectionRef.current?.scrollIntoView({ block: 'start' })
+  }, [])
 
   const update = (next: Partial<SavedPlan>) => {
     setPlan((prev) => ({ ...prev, ...next }))
@@ -141,7 +156,7 @@ function TirumalaPlanner({ temple, now }: { temple: Temple; now: Date }) {
   }
 
   return (
-    <section className="planner panel" id="plan" aria-labelledby="plan-title">
+    <section className="planner panel" id="plan" aria-labelledby="plan-title" ref={sectionRef}>
       <h2 className="section-title" id="plan-title">My Tirumala plan</h2>
       <p className="muted">Pick when you want to visit and what you want to book. You get the exact opening time and a reminder.</p>
       <label className="field">
@@ -156,7 +171,7 @@ function TirumalaPlanner({ temple, now }: { temple: Temple; now: Date }) {
       </label>
       <div className="field">
         <span id="visit-label">When do you want to visit?</span>
-        <div className="pills" role="group" aria-labelledby="visit-label">
+        <div className="pills" role="group" aria-labelledby="visit-label" ref={pillsRef}>
           {months.map((month) => (
             <button
               key={month.key}

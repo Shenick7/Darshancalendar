@@ -465,7 +465,7 @@ html, body { overflow-x: hidden; }
   color: var(--ink);
   font: inherit;
 }
-.field .pills { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.field .pills { position: relative; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
 .plan-result { display: grid; gap: 8px; padding: 14px; border-radius: 16px; background: var(--ivory); border: 1px solid var(--line); }
 .plan-result.upcoming { border-left: 6px solid var(--saffron); }
 .plan-result.released { border-left: 6px solid var(--muted); }
