@@ -336,53 +336,39 @@ function TempleDirectory() {
 }
 
 /**
- * Crawlable snapshot placed inside #root. React's createRoot replaces it on load, so users with
- * JavaScript get the full app and crawlers or no-JS readers still get real content.
+ * Crawlable snapshot placed inside #root, below the static header and hero in index.html.
+ * React's createRoot replaces it on load, so users with JavaScript get the full app and crawlers
+ * or no-JS readers still get real content. The hero stays static, so it remains the LCP element.
  */
 export function renderHomeSnapshot(buildTime: Date): string {
   const next = upcomingQuotas(TEMPLES, buildTime, 6)
   return renderToStaticMarkup(
-    <div className="app">
-      <header className="topbar">
-        <div className="brand">
-          <p className="brand-kicker">Independent guide to official temple quotas · Free</p>
-          <h1>Darshan Slot</h1>
-          <p className="credit">A Shenick Jain Product</p>
-        </div>
-      </header>
-      <main id="main">
-        <section className="hero">
-          <strong>Know when official darshan quotas open in IST. Zero brokers, zero login.</strong>
-          <p>
-            Official trust and government portals, quota release times, dress code and ID rules for {TEMPLES.length} major Indian
-            shrines. The interactive countdowns, reminders and planner load with JavaScript.
-          </p>
-        </section>
-        <section className="panel">
-          <h2 className="section-title">Next expected quota openings</h2>
-          <p className="muted small">As of {formatIstDateTime(buildTime)} IST. Open the app for live countdowns.</p>
-          <ul>
-            {next.map((quota) => (
-              <li key={`${quota.templeId}-${quota.ruleId}`}>
-                <strong>{quota.templeName}</strong> — {quota.title}: {quota.opensAtIstLabel} IST (for {quota.forLabel}).{' '}
-                {quotaTrust({ status: 'expected', sourceKind: quota.sourceKind }).label}. Book on{' '}
-                <a href={quota.officialUrl} rel="noopener noreferrer">
-                  {quota.officialDomain}
-                </a>
-                .
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section>
-          <h2 className="section-title">Temple guides</h2>
-          <TempleDirectory />
-        </section>
-      </main>
-      <footer className="footer">
-        <p>Rules last reviewed {formatReviewedOn(DATASET_REVIEWED_ON)}.</p>
-        <p className="disclaimer">{DISCLAIMER}</p>
-      </footer>
+    <div className="prerender-snapshot">
+      <noscript>
+        <p className="note">The live countdowns, reminders and planners need JavaScript. The temple guides below work without it.</p>
+      </noscript>
+      <section className="panel">
+        <h2 className="section-title">Next expected quota openings</h2>
+        <p className="muted small">As of {formatIstDateTime(buildTime)} IST. Open the app for live countdowns.</p>
+        <ul>
+          {next.map((quota) => (
+            <li key={`${quota.templeId}-${quota.ruleId}`}>
+              <strong>{quota.templeName}</strong> — {quota.title}: {quota.opensAtIstLabel} IST (for {quota.forLabel}).{' '}
+              {quotaTrust({ status: 'expected', sourceKind: quota.sourceKind }).label}. Book on{' '}
+              <a href={quota.officialUrl} rel="noopener noreferrer">
+                {quota.officialDomain}
+              </a>
+              .
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h2 className="section-title">Temple guides</h2>
+        <TempleDirectory />
+      </section>
+      <p className="muted small">Rules last reviewed {formatReviewedOn(DATASET_REVIEWED_ON)}.</p>
+      <p className="disclaimer">{DISCLAIMER}</p>
     </div>,
   )
 }

@@ -1036,3 +1036,5 @@ main:focus { outline: none; }
   html.print-plan .no-print { display: none !important; }
   html.print-plan .print-only { display: block; }
 }
+.clock-time { display: block; min-height: 1.5em; }
+@media (min-width: 421px) { .clock { min-width: 220px; } }

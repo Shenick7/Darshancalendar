@@ -65,7 +65,7 @@ await check('home: no JS errors and no horizontal overflow at 390, 768 and 1440 
 
 await check('home: readable without JavaScript (crawler view)', async () => {
   const html = await (await fetch(`${BASE}/`)).text()
-  assert(!html.includes('<div id="root"></div>'), 'root is still empty')
+  assert(!html.includes('<div id="root"></div>') && !html.includes('prerender:snapshot'), 'root is still empty')
   for (const text of ['Next expected quota openings', 'Tirumala', 'href="/temples/kashi/"', 'not run by, endorsed by']) {
     assert(html.includes(text), `missing "${text}" in raw HTML`)
   }

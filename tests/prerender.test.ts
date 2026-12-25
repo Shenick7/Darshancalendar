@@ -59,7 +59,7 @@ describe('home snapshot and sitemap', () => {
   it('puts real content and links to every temple guide into the home page', () => {
     const html = renderHomeSnapshot(istWallTimeToUtc(2026, 12, 25, 18, 0))
     const text = textOf(html)
-    expect(text).toContain('Darshan Slot')
+    expect(text).toContain('not run by, endorsed by or affiliated with')
     expect(text).toContain('Next expected quota openings')
     for (const temple of TEMPLES) expect(html).toContain(`href="/temples/${temple.id}/"`)
     expect(renderTemplesIndex()).toContain('Temple darshan booking guides')

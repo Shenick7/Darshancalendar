@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { PilgrimagePlanner } from './components/PilgrimagePlanner'
 import { ReleaseCalendar } from './components/ReleaseCalendar'
 import { TrustBadge } from './components/TrustBadge'
@@ -837,6 +838,8 @@ function FakeSiteChecker({ onOpenTemple }: { onOpenTemple: (id: string) => void 
 export default function App() {
   const now = useNow()
   const online = useOnline()
+  const clockTarget = typeof document === 'undefined' ? null : document.getElementById('shell-clock')
+  const footerTarget = typeof document === 'undefined' ? null : document.getElementById('shell-footer')
   const [query, setQuery] = useState('')
   const [filterTab, setFilterTab] = useState<FilterTab>('All')
   const [activeId, setActiveIdState] = useState<string | null>(templeFromUrl)
@@ -892,42 +895,14 @@ export default function App() {
   }
 
   return (
-    <div className="app">
-      <a className="skip-link" href="#main">Skip to content</a>
-      <header className="topbar">
-        <div className="brand">
-          <p className="brand-kicker">Independent guide to official temple quotas · Free</p>
-          <h1>Darshan Slot</h1>
-          <p className="credit">A Shenick Jain Product</p>
-        </div>
-        <div className="clock">
-          <strong>Live IST</strong>
-          <span>{formatIstClock(now)}</span>
-        </div>
-      </header>
-
-      <main id="main" tabIndex={-1}>
+    <>
+      {clockTarget ? createPortal(formatIstClock(now), clockTarget) : null}
       {online ? null : (
         <p className="note offline-banner" role="status">
           <strong>You’re offline.</strong> Showing the saved copy. Rules last reviewed {formatReviewedOn(DATASET_REVIEWED_ON)}; countdowns
           use your device clock. Check the official portal once you’re back online.
         </p>
       )}
-      <section className="hero">
-        <strong>Know when official darshan quotas open in IST. Zero brokers, zero login.</strong>
-        <p>
-          Verified trust &amp; government portals, crowd days, dress code, ID rules, and 1-tap reminders for 20 major Indian shrines.
-        </p>
-        <nav className="quick-nav" aria-label="Sections">
-          <a href="#plan">My Tirumala plan</a>
-          <a href="#quotas">Tirumala quotas</a>
-          <a href="#calendar">Release calendar</a>
-          <a href="#trip-planner">Trip planner</a>
-          <a href="#pilgrimage">Pilgrimage planner</a>
-          <a href="#verify-site">Verify link</a>
-          <a href="#temples">20 temples</a>
-        </nav>
-      </section>
 
       <details className="trust-strip">
         <summary>
@@ -1098,8 +1073,8 @@ export default function App() {
         )}
       </section>
 
-      </main>
-
+      {footerTarget
+        ? createPortal(
       <footer className="footer">
         <p>Darshan Slot — A Shenick Jain Product · Rules last reviewed {formatReviewedOn(DATASET_REVIEWED_ON)}</p>
         <p>
@@ -1117,7 +1092,10 @@ export default function App() {
           devasthanam or government body, and it never sells tickets or takes payments. Book only on the official portal linked on each
           temple.
         </p>
-      </footer>
+      </footer>,
+            footerTarget,
+          )
+        : null}
 
       {active ? (
         <TempleSheet
@@ -1128,6 +1106,6 @@ export default function App() {
           onSubscribedPushChange={setSubscribedPushIds}
         />
       ) : null}
-    </div>
+    </>
   )
 }

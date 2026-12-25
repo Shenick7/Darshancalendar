@@ -44,7 +44,39 @@
     />
   </head>
   <body>
-    <div id="root"></div>
+    <div class="app">
+      <a class="skip-link" href="#main">Skip to content</a>
+      <header class="topbar">
+        <div class="brand">
+          <p class="brand-kicker">Independent guide to official temple quotas · Free</p>
+          <h1>Darshan Slot</h1>
+          <p class="credit">A Shenick Jain Product</p>
+        </div>
+        <div class="clock">
+          <strong>Live IST</strong>
+          <span id="shell-clock" class="clock-time" aria-live="off"></span>
+        </div>
+      </header>
+      <main id="main" tabindex="-1">
+        <section class="hero">
+          <strong>Know when official darshan quotas open in IST. Zero brokers, zero login.</strong>
+          <p>
+            Verified trust &amp; government portals, crowd days, dress code, ID rules, and 1-tap reminders for 20 major Indian shrines.
+          </p>
+          <nav class="quick-nav" aria-label="Sections">
+            <a href="#plan">My Tirumala plan</a>
+            <a href="#quotas">Tirumala quotas</a>
+            <a href="#calendar">Release calendar</a>
+            <a href="#trip-planner">Trip planner</a>
+            <a href="#pilgrimage">Pilgrimage planner</a>
+            <a href="#verify-site">Verify link</a>
+            <a href="/temples/">20 temples</a>
+          </nav>
+        </section>
+        <div id="root"><!-- prerender:snapshot --></div>
+      </main>
+      <div id="shell-footer"></div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
