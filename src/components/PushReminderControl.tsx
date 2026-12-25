@@ -117,6 +117,11 @@ export function PushReminderControl({
         </div>
       </div>
 
+      <p className="muted push-privacy">
+        Turning alerts on saves this browser&rsquo;s push address (no name or phone number) on our reminder server for up to 180 days.
+        Turning them off deletes it.
+      </p>
+
       {iosNeedsInstall ? (
         <p className="push-ios-tip">
           On iPhone, tap Share → Add to Home Screen first for lock-screen alerts.

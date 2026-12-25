@@ -87,6 +87,10 @@ export interface Temple {
   aliases?: string[]
   officialUrl: string
   officialDomain: string
+  /** Other addresses the same trust runs, each checked against the trust's own pages. */
+  otherOfficialDomains?: string[]
+  /** True when we could not confirm the listed site belongs to the trust. */
+  domainUnconfirmed?: boolean
   officialNote: string
   summary: string
   dressCode: string

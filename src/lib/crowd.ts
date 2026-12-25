@@ -129,10 +129,13 @@ export function bestDaysThisMonth(
   month: number,
   fromDate?: string,
 ): DayCrowd[] {
-  return monthCrowd(temple, year, month)
-    .filter((day) => (fromDate ? day.date >= fromDate : true))
-    .filter((day) => day.level === 'calm' || day.level === 'moderate')
+  const candidates = monthCrowd(temple, year, month).filter((day) => (fromDate ? day.date >= fromDate : true))
+  // Calm days first, then moderate ones only to fill the list; shown in date order.
+  const calm = candidates.filter((day) => day.level === 'calm')
+  const moderate = candidates.filter((day) => day.level === 'moderate')
+  return [...calm, ...moderate]
     .slice(0, 8)
+    .sort((a, b) => a.date.localeCompare(b.date))
 }
 
 /**
