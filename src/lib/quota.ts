@@ -78,6 +78,8 @@ export function upcomingQuotas(temples: Temple[], now: Date = new Date(), limit 
   const items: UpcomingQuota[] = []
   for (const temple of temples) {
     for (const rule of temple.quotas) {
+      // "check" rules have no date we can stand behind, so they never get a countdown.
+      if (rule.status !== 'expected') continue
       const next = nextOpening(rule, now)
       if (next.opensAt.getTime() <= now.getTime() && rule.cadence.kind === 'fixed') continue
       items.push({
@@ -92,6 +94,7 @@ export function upcomingQuotas(temples: Temple[], now: Date = new Date(), limit 
         opensAtIstLabel: formatIstDateTime(next.opensAt),
         forLabel: next.forLabel,
         msUntil: next.opensAt.getTime() - now.getTime(),
+        source: rule.source,
       })
     }
   }
@@ -100,4 +103,9 @@ export function upcomingQuotas(temples: Temple[], now: Date = new Date(), limit 
 
 export function upcomingForTemple(temple: Temple, now: Date = new Date()): UpcomingQuota[] {
   return upcomingQuotas([temple], now, 20)
+}
+
+/** Booking notes with no dated release: shown as "check the official portal". */
+export function portalChecks(temple: Temple): QuotaRule[] {
+  return temple.quotas.filter((rule) => rule.status === 'check')
 }

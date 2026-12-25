@@ -1,20 +1,37 @@
-import type { Temple } from '../types'
+import type { Temple, UpcomingQuota } from '../types'
+import { formatCountdown } from './ist'
+import { templeUrl } from './site'
 
-export function shareText(temple: Temple): string {
+function nextLine(next: UpcomingQuota | undefined, now: Date): string | null {
+  if (!next) return null
+  const when = formatCountdown(next.opensAt.getTime() - now.getTime())
+  return `Next: ${next.title} for ${next.forLabel} opens ${next.opensAtIstLabel} IST (${when}).`
+}
+
+/** WhatsApp text: the next opening, the official portal, and a link back to plan. */
+export function shareText(temple: Temple, next?: UpcomingQuota, now: Date = new Date()): string {
   return [
-    `${temple.name} — official darshan notes`,
-    `Official portal only: ${temple.officialUrl}`,
+    `${temple.shortName}: darshan quota dates`,
+    nextLine(next, now),
+    `Book only on the official site: ${temple.officialUrl}`,
     `Dress code: ${temple.dressCode}`,
-    `ID proof: ${temple.idProof}`,
-    `Lockers / mobile: ${temple.lockerRules}`,
-    'Shared from DarshanCalendar India. Book only on the verified official domain.',
-  ].join('\n')
+    `Plan your visit and set a reminder: ${templeUrl(temple.id)}`,
+  ]
+    .filter((line): line is string => Boolean(line))
+    .join('\n')
 }
 
-export function whatsappShareUrl(temple: Temple): string {
-  return `https://wa.me/?text=${encodeURIComponent(shareText(temple))}`
+/** X allows 280 characters, so keep it to the essentials. */
+export function shortShareText(temple: Temple, next?: UpcomingQuota): string {
+  const opening = next ? `${next.title} for ${next.forLabel} opens ${next.opensAtIstLabel} IST.` : 'Official quota dates and crowd calendar.'
+  return `${temple.shortName}: ${opening} Book only on ${temple.officialDomain}.`
 }
 
-export function xShareUrl(temple: Temple): string {
-  return `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText(temple))}`
+export function whatsappShareUrl(temple: Temple, next?: UpcomingQuota, now: Date = new Date()): string {
+  return `https://wa.me/?text=${encodeURIComponent(shareText(temple, next, now))}`
+}
+
+export function xShareUrl(temple: Temple, next?: UpcomingQuota): string {
+  const params = new URLSearchParams({ text: shortShareText(temple, next), url: templeUrl(temple.id) })
+  return `https://twitter.com/intent/tweet?${params.toString()}`
 }

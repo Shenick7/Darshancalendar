@@ -17,4 +17,15 @@ describe('search and region filters', () => {
     expect(filterTemples(TEMPLES, 'kedar', 'South')).toHaveLength(0)
     expect(filterTemples(TEMPLES, 'no-such-temple', 'All')).toHaveLength(0)
   })
+
+  it('finds temples by the names people actually search', () => {
+    const ids = (query: string) => filterTemples(TEMPLES, query, 'All').map((temple) => temple.id)
+    expect(ids('tirupati')).toEqual(['tirumala'])
+    expect(ids('Balaji')).toEqual(['tirumala'])
+    expect(ids('banaras')).toEqual(['kashi'])
+    expect(ids('khatu shyam')).toEqual(['khatu-shyam'])
+    expect(ids('khatushyam')).toEqual(['khatu-shyam'])
+    expect(ids('Harmandir Sahib')).toEqual(['golden-temple'])
+    expect(ids('  TIRUPATI  ')).toEqual(['tirumala'])
+  })
 })
