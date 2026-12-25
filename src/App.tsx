@@ -38,6 +38,21 @@ function syncTempleInUrl(id: string | null) {
   window.history.replaceState(null, '', url)
 }
 
+function useOnline(): boolean {
+  const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine))
+  useEffect(() => {
+    const on = () => setOnline(true)
+    const off = () => setOnline(false)
+    window.addEventListener('online', on)
+    window.addEventListener('offline', off)
+    return () => {
+      window.removeEventListener('online', on)
+      window.removeEventListener('offline', off)
+    }
+  }, [])
+  return online
+}
+
 function useNow(intervalMs = 1000): Date {
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
@@ -820,6 +835,7 @@ function FakeSiteChecker({ onOpenTemple }: { onOpenTemple: (id: string) => void 
 
 export default function App() {
   const now = useNow()
+  const online = useOnline()
   const [query, setQuery] = useState('')
   const [filterTab, setFilterTab] = useState<FilterTab>('All')
   const [activeId, setActiveIdState] = useState<string | null>(templeFromUrl)
@@ -890,6 +906,12 @@ export default function App() {
       </header>
 
       <main id="main" tabIndex={-1}>
+      {online ? null : (
+        <p className="note offline-banner" role="status">
+          <strong>You’re offline.</strong> Showing the saved copy. Rules last reviewed {formatReviewedOn(DATASET_REVIEWED_ON)}; countdowns
+          use your device clock. Check the official portal once you’re back online.
+        </p>
+      )}
       <section className="hero">
         <strong>Know when official darshan quotas open in IST. Zero brokers, zero login.</strong>
         <p>

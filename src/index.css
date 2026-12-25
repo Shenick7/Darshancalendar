@@ -1009,3 +1009,4 @@ main:focus { outline: none; }
 .awaiting summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; gap: 6px; }
 .awaiting ul { padding-left: 18px; }
 .awaiting li { margin: 6px 0; overflow-wrap: anywhere; }
+.offline-banner { border-left: 4px solid var(--saffron); }
