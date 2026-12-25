@@ -1,8 +1,9 @@
+import { DATA_LAST_REVIEWED } from '../data/temples'
 import type { QuotaRule, SourceKind, Temple } from '../types'
 import { monthName, parseIsoDate } from './ist'
 
 /** The date the whole dataset was last reviewed against official sources. */
-export const DATASET_REVIEWED_ON = '2026-12-25'
+export const DATASET_REVIEWED_ON = DATA_LAST_REVIEWED
 
 export type TrustKind = 'confirmed' | 'expected' | 'reported' | 'awaiting'
 
