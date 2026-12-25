@@ -467,7 +467,7 @@ export const TEMPLES: Temple[] = [
     region: 'East',
     tradition: 'vishnu',
     aliases: ['Jagannath', 'Puri', 'Srimandir', 'Shree Jagannath'],
-    officialUrl: 'https://shreejagannatha.in',
+    officialUrl: 'https://www.shreejagannatha.in/',
     officialDomain: 'shreejagannatha.in',
     officialNote: 'Temple information is on shreejagannatha.in. Official pilgrim rooms are listed with stayatpurijagannatha.in.',
     summary: 'Traditional dress is expected. Non-Hindu visitors are not allowed inside the temple. Rath Yatra is the extreme peak.',

@@ -18,14 +18,16 @@ describe('Google Calendar link', () => {
     expect(url.searchParams.get('dates')).toBe('20270124T043000Z/20270124T050000Z')
     expect(url.searchParams.get('ctz')).toBe('Asia/Kolkata')
     expect(url.searchParams.get('details')).toContain('https://ttdevasthanams.ap.gov.in')
+    expect(url.searchParams.get('text')).toContain('Expected:')
   })
 })
 
 describe('share text', () => {
-  it('links back to the temple planner and names the next opening', () => {
+  it('links back to the temple planner and labels the next opening as expected', () => {
     const text = shareText(ttd, sed, now)
     expect(text).toContain('https://darshancalendar.vercel.app/?temple=tirumala')
     expect(text).toContain('₹300 Special Entry Darshan for April 2027')
+    expect(text).toContain('expected')
     expect(text).toContain('https://ttdevasthanams.ap.gov.in')
   })
 
@@ -35,10 +37,12 @@ describe('share text', () => {
     expect(text).toContain('?temple=golden-temple')
   })
 
-  it('keeps the X post within 280 characters including the link', () => {
+  it('keeps the X post within 280 characters including the link and uses expected wording', () => {
     const url = new URL(xShareUrl(ttd, sed))
     expect(url.searchParams.get('url')).toBe('https://darshancalendar.vercel.app/?temple=tirumala')
+    const short = shortShareText(ttd, sed)
+    expect(short).toContain('expected')
     // X counts every link as 23 characters.
-    expect(shortShareText(ttd, sed).length + 1 + 23).toBeLessThanOrEqual(280)
+    expect(short.length + 1 + 23).toBeLessThanOrEqual(280)
   })
 })

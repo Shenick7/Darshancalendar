@@ -63,6 +63,11 @@ export function clampDay(year: number, month: number, day: number): number {
   return Math.min(day, daysInMonth(year, month))
 }
 
+export function istDateStamp(date: Date): string {
+  const parts = getIstParts(date)
+  return `${parts.year}${String(parts.month).padStart(2, '0')}${String(parts.day).padStart(2, '0')}`
+}
+
 export function formatIstClock(date: Date = new Date()): string {
   return new Intl.DateTimeFormat('en-IN', {
     timeZone: IST,
@@ -113,6 +118,10 @@ export function weekdayOfIstDate(year: number, month: number, day: number): numb
 
 export function formatCountdown(msUntil: number): string {
   if (msUntil <= 0) return 'opening now'
+  if (msUntil < 60000) {
+    const seconds = Math.max(1, Math.ceil(msUntil / 1000))
+    return `in ${seconds} sec`
+  }
   const totalMinutes = Math.floor(msUntil / 60000)
   const days = Math.floor(totalMinutes / (60 * 24))
   const hours = Math.floor((totalMinutes % (60 * 24)) / 60)

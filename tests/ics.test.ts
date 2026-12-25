@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { getTemple } from '../src/data/temples'
-import { buildQuotaIcs, foldLine, toIcsUtc } from '../src/lib/ics'
-import { istWallTimeToUtc } from '../src/lib/ist'
+import {
+  buildQuotaBundleIcs,
+  buildQuotaIcs,
+  bundleIcsFileName,
+  foldLine,
+  googleCalendarUrl,
+  icsFileName,
+  toIcsUtc,
+} from '../src/lib/ics'
+import { formatCountdown, istWallTimeToUtc } from '../src/lib/ist'
 import { upcomingForTemple } from '../src/lib/quota'
 
 describe('ICS reminder generator', () => {
@@ -33,5 +41,51 @@ describe('ICS reminder generator', () => {
       expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75)
     }
     expect(folded.replace(/\r\n /g, '')).toBe(`SUMMARY:${'₹'.repeat(40)}`)
+  })
+
+  it('uses IST date (not UTC date) in icsFileName for early-morning IST openings', () => {
+    const earlyIst = istWallTimeToUtc(2027, 1, 24, 0, 30) // 2027-01-23 19:00 UTC, but 24 Jan in IST
+    const sample = {
+      kind: 'expected-quota' as const,
+      ruleId: 'early-seva',
+      templeId: 'tirumala',
+      templeName: 'Tirumala TTD',
+      title: 'Early Seva',
+      detail: 'Test',
+      officialUrl: 'https://ttdevasthanams.ap.gov.in',
+      officialDomain: 'ttdevasthanams.ap.gov.in',
+      opensAt: earlyIst,
+      opensAtIstLabel: 'Sun, 24 Jan 2027, 12:30 am',
+      forLabel: 'April 2027',
+      msUntil: 10000,
+    }
+    expect(icsFileName(sample)).toBe('tirumala-early-seva-20270124.ics')
+  })
+
+  it('prefixes Google Calendar links with Expected: and includes expected-opening notice', () => {
+    const now = istWallTimeToUtc(2026, 12, 25, 20, 0)
+    const quota = upcomingForTemple(getTemple('tirumala')!, now).find((item) => item.ruleId === 'ttd-sed')!
+    const url = new URL(googleCalendarUrl(quota))
+    expect(url.searchParams.get('text')).toMatch(/^Expected: /)
+    expect(url.searchParams.get('details')).toContain('Expected opening (trust confirms monthly)')
+  })
+
+  it('builds a valid multi-VEVENT .ics bundle for all 8 TTD quotas', () => {
+    const now = istWallTimeToUtc(2026, 12, 25, 20, 0)
+    const quotas = upcomingForTemple(getTemple('tirumala')!, now)
+    expect(quotas.length).toBe(8)
+    const bundle = buildQuotaBundleIcs(quotas, now)
+    expect(bundle.match(/BEGIN:VEVENT/g)?.length).toBe(8)
+    expect(bundle.match(/END:VEVENT/g)?.length).toBe(8)
+    expect(bundle.match(/BEGIN:VCALENDAR/g)?.length).toBe(1)
+    expect(bundle.match(/END:VCALENDAR/g)?.length).toBe(1)
+    expect(bundleIcsFileName(quotas, 'ttd-2027-04')).toBe('darshancalendar-ttd-2027-04-20270119.ics')
+  })
+
+  it('formats countdowns under 1 minute in seconds instead of "in 0 min"', () => {
+    expect(formatCountdown(45_000)).toBe('in 45 sec')
+    expect(formatCountdown(500)).toBe('in 1 sec')
+    expect(formatCountdown(0)).toBe('opening now')
+    expect(formatCountdown(65_000)).toBe('in 1 min')
   })
 })

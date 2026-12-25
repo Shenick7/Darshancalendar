@@ -7,7 +7,7 @@ export type Region =
   | 'Himalaya'
   | 'Northeast'
 
-export type CrowdLevel = 'calm' | 'moderate' | 'high' | 'extreme'
+export type CrowdLevel = 'calm' | 'moderate' | 'high' | 'extreme' | 'closed'
 
 export type TempleTradition = 'vishnu' | 'shiva' | 'devi' | 'krishna' | 'sikh' | 'sai' | 'ayyappa' | 'ganesha' | 'rama'
 
