@@ -48,7 +48,7 @@ export function buildQuotaIcs(quota: UpcomingQuota, now: Date = new Date()): str
       : `Expected opening (trust confirms monthly): ${quota.title} for ${quota.forLabel}.`,
     quota.detail,
     `Book only on the official portal: ${quota.officialUrl}`,
-    'DarshanCalendar India reminder — verify the final notice on the official site.',
+    'DarshanCalendar India reminder. Verify the final notice on the official site.',
   ].join('\n')
 
   const lines = [
@@ -81,6 +81,28 @@ export function buildQuotaIcs(quota: UpcomingQuota, now: Date = new Date()): str
   ]
 
   return `${lines.map(foldLine).join('\r\n')}\r\n`
+}
+
+/**
+ * Google Calendar on Android cannot import .ics files, so offer a direct link too.
+ * Times are sent in UTC (the trailing Z), and ctz shows them in IST.
+ */
+export function googleCalendarUrl(quota: UpcomingQuota): string {
+  const start = quota.opensAt
+  const end = new Date(start.getTime() + 30 * 60 * 1000)
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: `${quota.templeName}: ${quota.title}`,
+    dates: `${toIcsUtc(start)}/${toIcsUtc(end)}`,
+    ctz: 'Asia/Kolkata',
+    details: [
+      `${quota.title} for ${quota.forLabel}.`,
+      quota.detail,
+      `Book only on the official portal: ${quota.officialUrl}`,
+      'DarshanCalendar India reminder. Verify the final notice on the official site.',
+    ].join('\n'),
+  })
+  return `https://calendar.google.com/calendar/render?${params.toString()}`
 }
 
 export function icsFileName(quota: UpcomingQuota): string {

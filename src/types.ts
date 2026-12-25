@@ -47,10 +47,21 @@ export type QuotaCadence =
       forLabel: string
     }
 
+/**
+ * expected: a dated release worth a countdown. Either announced, or projected from the
+ *   trust's most recent official notices (say which in `source`).
+ * check: no dated release we can stand behind. Shown as "check the official portal",
+ *   never with a countdown or a reminder.
+ */
+export type QuotaStatus = 'expected' | 'check'
+
 export interface QuotaRule {
   id: string
   title: string
   detail: string
+  status: QuotaStatus
+  /** Where the date or time comes from, shown next to the countdown. */
+  source?: string
   cadence: QuotaCadence
 }
 
@@ -72,6 +83,8 @@ export interface Temple {
   region: Region
   tradition: TempleTradition
   flagship?: boolean
+  /** Other names people search by, such as Tirupati or Balaji. */
+  aliases?: string[]
   officialUrl: string
   officialDomain: string
   officialNote: string
@@ -115,6 +128,7 @@ export interface UpcomingQuota {
   opensAtIstLabel: string
   forLabel: string
   msUntil: number
+  source?: string
 }
 
 export interface DayCrowd {

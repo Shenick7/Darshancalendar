@@ -120,6 +120,23 @@ export function bestDaysThisMonth(
     .slice(0, 8)
 }
 
+/**
+ * Best days from `fromDate` onward. When none are left this month, look at next month
+ * so the planner never ends on "no good days".
+ */
+export function upcomingBestDays(
+  temple: Temple,
+  year: number,
+  month: number,
+  fromDate?: string,
+): { year: number; month: number; days: DayCrowd[]; rolledOver: boolean } {
+  const days = bestDaysThisMonth(temple, year, month, fromDate)
+  if (days.length > 0 || !fromDate) return { year, month, days, rolledOver: false }
+  const nextYear = month === 12 ? year + 1 : year
+  const nextMonth = month === 12 ? 1 : month + 1
+  return { year: nextYear, month: nextMonth, days: bestDaysThisMonth(temple, nextYear, nextMonth), rolledOver: true }
+}
+
 export const CROWD_LABEL: Record<CrowdLevel, string> = {
   calm: 'Calm / Low',
   moderate: 'Moderate',

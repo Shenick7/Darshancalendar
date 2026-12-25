@@ -1,14 +1,28 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { TEMPLES, getTemple } from './data/temples'
-import { bestDaysThisMonth, CROWD_LABEL, crowdForDay, monthCrowd } from './lib/crowd'
+import { CROWD_LABEL, crowdForDay, monthCrowd, upcomingBestDays } from './lib/crowd'
 import { REGIONS, filterTemples } from './lib/filters'
-import { downloadQuotaIcs } from './lib/ics'
+import { downloadQuotaIcs, googleCalendarUrl } from './lib/ics'
 import { formatCountdown, formatIstClock, formatIstMonthYear, getIstParts } from './lib/ist'
-import { upcomingForTemple, upcomingQuotas } from './lib/quota'
+import { portalChecks, upcomingForTemple, upcomingQuotas } from './lib/quota'
 import { whatsappShareUrl, xShareUrl } from './lib/share'
 import type { Region, Temple, UpcomingQuota } from './types'
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const FLAGSHIP_PREVIEW = 4
+
+function templeFromUrl(): string | null {
+  if (typeof window === 'undefined') return null
+  const id = new URLSearchParams(window.location.search).get('temple')
+  return id && getTemple(id) ? id : null
+}
+
+function syncTempleInUrl(id: string | null) {
+  const url = new URL(window.location.href)
+  if (id) url.searchParams.set('temple', id)
+  else url.searchParams.delete('temple')
+  window.history.replaceState(null, '', url)
+}
 
 function useNow(intervalMs = 1000): Date {
   const [now, setNow] = useState(() => new Date())
@@ -24,29 +38,30 @@ function QuotaCard({ quota, now }: { quota: UpcomingQuota; now: Date }) {
   return (
     <article className="quota-card panel">
       <div className="row">
-        <span className="badge">Verified · {quota.officialDomain}</span>
+        <span className="badge">Official site · {quota.officialDomain}</span>
       </div>
       <strong>
         {quota.templeName} — {quota.title}
       </strong>
       <div className="quota-meta">
-        {quota.kind === 'daily-check' ? (
-          <>Daily official-site check · For {quota.forLabel} · Check {quota.opensAtIstLabel} IST · {formatCountdown(quota.opensAt.getTime() - now.getTime())}</>
-        ) : (
-          <>Expected opening — trust confirms monthly · For {quota.forLabel} · Expected {quota.opensAtIstLabel} IST · {formatCountdown(quota.opensAt.getTime() - now.getTime())}</>
-        )}
+        For {quota.forLabel} · Opens {quota.opensAtIstLabel} IST ·{' '}
+        <span className="countdown">{formatCountdown(quota.opensAt.getTime() - now.getTime())}</span>
       </div>
+      {quota.source ? <p className="source">Expected date · {quota.source}</p> : null}
       <p className="muted">{quota.detail}</p>
       <div className="row">
+        <a className="btn saffron" href={googleCalendarUrl(quota)} target="_blank" rel="noreferrer">
+          Add to Google Calendar
+        </a>
         <button
-          className="btn saffron"
+          className="btn secondary"
           type="button"
           onClick={() => {
             downloadQuotaIcs(quota)
             setReminded(true)
           }}
         >
-          Remind Me (.ics)
+          Download .ics
         </button>
         <a className="btn secondary" href={quota.officialUrl} target="_blank" rel="noreferrer">
           Official portal
@@ -65,7 +80,7 @@ function CrowdCalendar({ temple }: { temple: Temple }) {
   const days = useMemo(() => monthCrowd(temple, year, month), [temple, year, month])
   const todayIso = `${today.year}-${String(today.month).padStart(2, '0')}-${String(today.day).padStart(2, '0')}`
   const fromDate = year === today.year && month === today.month ? todayIso : undefined
-  const best = useMemo(() => bestDaysThisMonth(temple, year, month, fromDate), [temple, year, month, fromDate])
+  const best = useMemo(() => upcomingBestDays(temple, year, month, fromDate), [temple, year, month, fromDate])
   const selectedCrowd = crowdForDay(temple, year, month, selected)
   const firstWeekday = new Date(Date.UTC(year, month - 1, 1)).getUTCDay()
 
@@ -122,12 +137,16 @@ function CrowdCalendar({ temple }: { temple: Temple }) {
         {selected} {formatIstMonthYear(year, month)} · {CROWD_LABEL[selectedCrowd.level]} · {selectedCrowd.reasons.join(' · ')}
       </p>
       <div className="best-days">
-        <strong>Best days to visit this month:</strong>
-        {best.length === 0 ? (
-          <span className="muted">No calm or moderate days in this month’s planner.</span>
+        <strong>
+          {best.rolledOver
+            ? `No calmer days left this month. Best days in ${formatIstMonthYear(best.year, best.month)}:`
+            : 'Best days to visit this month:'}
+        </strong>
+        {best.days.length === 0 ? (
+          <span className="muted">No calm or moderate days in this planner.</span>
         ) : (
-          best.map((day) => (
-            <span className="pill" key={day.date}>
+          best.days.map((day) => (
+            <span className="tag" key={day.date}>
               {Number(day.date.slice(-2))} · {CROWD_LABEL[day.level]}
             </span>
           ))
@@ -162,6 +181,7 @@ function TempleSheet({ temple, now, onClose }: { temple: Temple; now: Date; onCl
       previouslyFocused?.focus()
     }
   }, [onClose])
+  const checks = portalChecks(temple)
   return (
     <div className="sheet-backdrop" onClick={onClose} role="presentation">
       <aside
@@ -172,15 +192,17 @@ function TempleSheet({ temple, now, onClose }: { temple: Temple; now: Date; onCl
         aria-labelledby="temple-title"
         onClick={(event) => event.stopPropagation()}
       >
-        <button className="btn secondary" type="button" onClick={onClose}>
-          Close
-        </button>
+        <div className="sheet-top">
+          <button className="btn secondary" type="button" onClick={onClose}>
+            Close
+          </button>
+        </div>
         <p className="brand-kicker">
           {temple.city}, {temple.state}
         </p>
         <h2 id="temple-title">{temple.name}</h2>
         <div className="row">
-          <span className="badge">Verified Official Domain Only · {temple.officialDomain}</span>
+          <span className="badge">Official domain only · {temple.officialDomain}</span>
           {temple.flagship ? <span className="badge flagship">Flagship showcase</span> : null}
         </div>
         <p>{temple.summary}</p>
@@ -189,10 +211,10 @@ function TempleSheet({ temple, now, onClose }: { temple: Temple; now: Date; onCl
           <a className="btn" href={temple.officialUrl} target="_blank" rel="noreferrer">
             Open official portal
           </a>
-          <a className="btn secondary" href={whatsappShareUrl(temple)} target="_blank" rel="noreferrer">
+          <a className="btn secondary" href={whatsappShareUrl(temple, quotas[0], now)} target="_blank" rel="noreferrer">
             WhatsApp share
           </a>
-          <a className="btn secondary" href={xShareUrl(temple)} target="_blank" rel="noreferrer">
+          <a className="btn secondary" href={xShareUrl(temple, quotas[0])} target="_blank" rel="noreferrer">
             Share on X
           </a>
           <button
@@ -209,11 +231,27 @@ function TempleSheet({ temple, now, onClose }: { temple: Temple; now: Date; onCl
         </div>
 
         <h3 className="section-title">Upcoming quotas</h3>
-        <div className="quota-list">
-          {quotas.map((quota) => (
-            <QuotaCard key={quota.ruleId} quota={quota} now={now} />
-          ))}
-        </div>
+        {quotas.length > 0 ? (
+          <div className="quota-list">
+            {quotas.map((quota) => (
+              <QuotaCard key={quota.ruleId} quota={quota} now={now} />
+            ))}
+          </div>
+        ) : (
+          <p className="note">No dated release we can confirm right now. Check {temple.officialDomain} for the current window.</p>
+        )}
+        {checks.length > 0 ? (
+          <div className="check-list">
+            <h4>Check on the official site</h4>
+            <ul>
+              {checks.map((rule) => (
+                <li key={rule.id}>
+                  <strong>{rule.title}.</strong> {rule.detail}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
 
         <h3 className="section-title">Crowd and best-day planner</h3>
         <p className="muted">Planner estimate, not official live crowd data. Colours are labelled in the legend below.</p>
@@ -268,27 +306,40 @@ export default function App() {
   const now = useNow()
   const [query, setQuery] = useState('')
   const [region, setRegion] = useState<Region | 'All'>('All')
-  const [activeId, setActiveId] = useState<string | null>(() => new URLSearchParams(window.location.search).get('temple'))
+  const [activeId, setActiveIdState] = useState<string | null>(templeFromUrl)
+  const [showAllFlagship, setShowAllFlagship] = useState(false)
   const [favourites, setFavourites] = useState<string[]>(() => {
     try { return JSON.parse(window.localStorage.getItem('darshan-favourites') ?? '[]') as string[] } catch { return [] }
   })
   const temples = useMemo(() => filterTemples(TEMPLES, query, region), [query, region])
-  const allUpcoming = useMemo(() => upcomingQuotas(TEMPLES, now, 40), [now])
-  const quotas = allUpcoming.filter((q) => q.kind === 'expected-quota').slice(0, 10)
-  const dailyChecks = allUpcoming.filter((q) => q.kind === 'daily-check').slice(0, 6)
+  const others = useMemo(
+    () => upcomingQuotas(TEMPLES.filter((temple) => !temple.flagship), now, 6),
+    [now],
+  )
   const active = activeId ? getTemple(activeId) : undefined
   const flagship = getTemple('tirumala')
+  const flagshipQuotas = flagship ? upcomingForTemple(flagship, now) : []
+  const shownFlagship = showAllFlagship ? flagshipQuotas : flagshipQuotas.slice(0, FLAGSHIP_PREVIEW)
 
-  useEffect(() => {
-    const url = new URL(window.location.href)
-    if (activeId) url.searchParams.set('temple', activeId)
-    else url.searchParams.delete('temple')
-    window.history.replaceState(null, '', url)
-  }, [activeId])
+  const setActiveId = (id: string | null) => {
+    setActiveIdState(id)
+    syncTempleInUrl(id)
+  }
 
   useEffect(() => {
     try { window.localStorage.setItem('darshan-favourites', JSON.stringify(favourites)) } catch { /* private mode */ }
   }, [favourites])
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setActiveIdState(null)
+        syncTempleInUrl(null)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   return (
     <div className="app">
@@ -296,7 +347,7 @@ export default function App() {
         <div className="brand">
           <p className="brand-kicker">Official quota calendar</p>
           <h1>DarshanCalendar India</h1>
-          <p className="credit">DarshanCalendar India — A Shenick Jain Product</p>
+          <p className="credit">A Shenick Jain Product</p>
         </div>
         <div className="clock" aria-live="polite">
           <strong>Live IST</strong>
@@ -314,8 +365,8 @@ export default function App() {
 
       <nav className="quick-nav" aria-label="Sections">
         <a href="#temples">Find a temple</a>
-        <a href="#quotas">Expected quota openings</a>
-        <a href="#checks">Daily checks</a>
+        <a href="#quotas">Tirumala quotas</a>
+        <a href="#others">Other openings</a>
       </nav>
       <p className="muted">Rules last reviewed 25 Dec 2026. Expected dates are confirmed by each trust monthly — the official portal is final.</p>
 
@@ -327,34 +378,23 @@ export default function App() {
 
       {flagship ? (
         <section>
-          <h2 className="section-title">Tirumala flagship quotas</h2>
+          <h2 className="section-title" id="quotas">Tirumala flagship quotas</h2>
           <div className="quota-list">
-            {upcomingForTemple(flagship, now).map((quota) => (
+            {shownFlagship.map((quota) => (
               <QuotaCard key={quota.ruleId} quota={quota} now={now} />
             ))}
           </div>
+          {flagshipQuotas.length > FLAGSHIP_PREVIEW ? (
+            <button className="btn secondary more" type="button" onClick={() => setShowAllFlagship((value) => !value)}>
+              {showAllFlagship ? 'Show fewer' : `Show all ${flagshipQuotas.length} Tirumala quotas`}
+            </button>
+          ) : null}
+          <p className="note">
+            Dates marked “Expected” follow TTD’s last two notices. TTD confirms each month’s dates about a week
+            ahead on {flagship.officialDomain}.
+          </p>
         </section>
       ) : null}
-
-      <section>
-        <h2 className="section-title" id="quotas">Expected quota openings</h2>
-        <p className="muted">Expected dates based on recent official notices. Each trust confirms the exact date monthly.</p>
-        <div className="quota-list">
-          {quotas.map((quota) => (
-            <QuotaCard key={`${quota.templeId}-${quota.ruleId}`} quota={quota} now={now} />
-          ))}
-        </div>
-      </section>
-
-      <section>
-        <h2 className="section-title" id="checks">Daily official-site checks</h2>
-        <p className="muted">Reminders to check the official portal. These are not confirmed quota openings.</p>
-        <div className="quota-list">
-          {dailyChecks.map((quota) => (
-            <QuotaCard key={`check-${quota.templeId}-${quota.ruleId}`} quota={quota} now={now} />
-          ))}
-        </div>
-      </section>
 
       <section>
         <h2 className="section-title" id="temples">Top 20 pilgrimage temples</h2>
@@ -363,14 +403,16 @@ export default function App() {
             className="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search temple, city, state or official domain"
+            type="search"
+            placeholder="Search temple, city or deity (e.g. Tirupati, Kashi)"
             aria-label="Search temples"
           />
-          <div className="pills" role="tablist" aria-label="Filter by region">
+          <div className="pills" role="group" aria-label="Filter by region">
             {REGIONS.map((item) => (
               <button
                 key={item}
                 type="button"
+                aria-pressed={region === item}
                 className={`pill${region === item ? ' active' : ''}`}
                 onClick={() => setRegion(item)}
               >
@@ -383,7 +425,7 @@ export default function App() {
           {temples.map((temple) => (
             <article className="card" key={temple.id}>
               <div className="row">
-                <span className="badge">Verified · {temple.officialDomain}</span>
+                <span className="badge">Official site · {temple.officialDomain}</span>
                 {temple.flagship ? <span className="badge flagship">Flagship</span> : null}
               </div>
               <h3>{temple.shortName}</h3>
@@ -411,17 +453,39 @@ export default function App() {
           ))}
         </div>
         {temples.length === 0 ? (
-          <p className="note">
-            No temples match that search or region.{' '}
-            <button className="btn secondary" type="button" onClick={() => { setQuery(''); setRegion('All') }}>Reset search</button>
-          </p>
+          <div className="note empty">
+            <p>No temples match that search or region.</p>
+            <button
+              className="btn secondary"
+              type="button"
+              onClick={() => {
+                setQuery('')
+                setRegion('All')
+              }}
+            >
+              Clear search
+            </button>
+          </div>
         ) : null}
+      </section>
+
+      <section>
+        <h2 className="section-title" id="others">Other temples: next openings</h2>
+        {others.length > 0 ? (
+          <div className="quota-list">
+            {others.map((quota) => (
+              <QuotaCard key={`${quota.templeId}-${quota.ruleId}`} quota={quota} now={now} />
+            ))}
+          </div>
+        ) : (
+          <p className="note">No other dated releases we can confirm right now. Open a temple’s planner for how to book.</p>
+        )}
       </section>
 
       <footer className="footer">
         <p>DarshanCalendar India — A Shenick Jain Product</p>
         <p>
-          <a href="#temples">Temples</a> · <a href="#quotas">Expected quotas</a> · <a href="#checks">Daily checks</a> ·{' '}
+          <a href="#temples">Temples</a> · <a href="#quotas">Tirumala quotas</a> · <a href="#others">Other openings</a> ·{' '}
           <a href="https://darshancalendar.vercel.app/">darshancalendar.vercel.app</a>
         </p>
         <p>
