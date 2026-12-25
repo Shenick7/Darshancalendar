@@ -171,12 +171,12 @@ export function ReleaseCalendar({ now, onOpenTemple }: { now: Date; onOpenTemple
       {view === 'month' ? (
         <div className="month-view">
           <div className="month-nav">
-            <button className="btn secondary small-btn" type="button" onClick={() => moveMonth(-1)} aria-label="Previous month">
-              ‹ Prev
+            <button className="btn secondary small-btn" type="button" onClick={() => moveMonth(-1)}>
+              <span aria-hidden="true">‹</span> Previous month
             </button>
             <strong aria-live="polite">{formatIstMonthYear(cursor.year, cursor.month)}</strong>
-            <button className="btn secondary small-btn" type="button" onClick={() => moveMonth(1)} aria-label="Next month">
-              Next ›
+            <button className="btn secondary small-btn" type="button" onClick={() => moveMonth(1)}>
+              Next month <span aria-hidden="true">›</span>
             </button>
           </div>
           <table className="month-grid">
@@ -207,12 +207,14 @@ export function ReleaseCalendar({ now, onOpenTemple }: { now: Date; onOpenTemple
                             type="button"
                             className={`day-btn has-events${isSelected ? ' selected' : ''}${isToday ? ' today' : ''}`}
                             aria-pressed={isSelected}
-                            aria-label={`${dayHeading(cell.date)}: ${count} release${count > 1 ? 's' : ''}${isToday ? ', today' : ''}`}
                             onClick={() => setSelectedDate(isSelected ? null : cell.date)}
                           >
                             <span>{cell.day}</span>
                             <span className="day-count" aria-hidden="true">
                               {count}×
+                            </span>
+                            <span className="sr-only">
+                              {` ${dayHeading(cell.date)}: ${count} release${count > 1 ? 's' : ''}${isToday ? ', today' : ''}`}
                             </span>
                           </button>
                         ) : (

@@ -946,11 +946,11 @@ main:focus { outline: none; }
 }
 
 /* ---- Trust badges: icon + words, colour is only a hint ---- */
-.badge.trust { gap: 4px; }
-.trust-confirmed { border-color: var(--calm); color: var(--calm); }
+.badge.trust { gap: 4px; background: var(--paper); color: var(--ink); border: 2px solid var(--line); }
+.trust-confirmed { border-color: var(--calm); }
 .trust-expected { border-color: var(--brass); }
-.trust-reported { border-color: var(--high); color: var(--high); }
-.trust-awaiting { border-color: var(--closed); color: var(--muted); }
+.trust-reported { border-color: var(--high); border-style: dashed; }
+.trust-awaiting { border-color: var(--closed); border-style: dotted; }
 
 /* ---- Release calendar ---- */
 .calendar-controls {
