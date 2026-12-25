@@ -1010,3 +1010,29 @@ main:focus { outline: none; }
 .awaiting ul { padding-left: 18px; }
 .awaiting li { margin: 6px 0; overflow-wrap: anywhere; }
 .offline-banner { border-left: 4px solid var(--saffron); }
+
+/* ---- Pilgrimage planner ---- */
+.planner-form { border: 0; padding: 0; margin: 12px 0; display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 720px) { .planner-form { grid-template-columns: repeat(3, 1fr); align-items: end; } }
+.field input[type='date'], .field input[type='number'] {
+  min-height: 44px; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; font: inherit;
+  background: var(--paper); color: var(--ink); width: 100%;
+}
+.check-inline { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; }
+.check-inline input { width: 22px; height: 22px; }
+.itinerary { display: grid; gap: 14px; margin-top: 12px; }
+.itinerary-stop { border: 1px solid var(--line); border-radius: 16px; padding: 14px; background: var(--paper); }
+.itinerary-stop h3 { margin: 0; font-size: 1.05rem; color: var(--maroon); }
+.itinerary-stop h4 { margin: 12px 0 4px; }
+.itinerary-stop ul { margin: 0; padding-left: 18px; }
+.itinerary-stop li { margin: 4px 0; overflow-wrap: anywhere; }
+.booking-steps .badge { margin-left: 4px; }
+.row.spread { justify-content: space-between; align-items: center; }
+.print-only { display: none; }
+@media print {
+  html.print-plan body * { visibility: hidden; }
+  html.print-plan #itinerary, html.print-plan #itinerary * { visibility: visible; }
+  html.print-plan #itinerary { position: absolute; inset: 0 auto auto 0; width: 100%; }
+  html.print-plan .no-print { display: none !important; }
+  html.print-plan .print-only { display: block; }
+}

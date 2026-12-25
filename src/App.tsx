@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { PilgrimagePlanner } from './components/PilgrimagePlanner'
 import { ReleaseCalendar } from './components/ReleaseCalendar'
 import { TrustBadge } from './components/TrustBadge'
 import { DATASET_REVIEWED_ON, formatReviewedOn, templeReviewedOn, trustFromSourceKind } from './lib/trust'
@@ -922,6 +923,7 @@ export default function App() {
           <a href="#quotas">Tirumala quotas</a>
           <a href="#calendar">Release calendar</a>
           <a href="#trip-planner">Trip planner</a>
+          <a href="#pilgrimage">Pilgrimage planner</a>
           <a href="#verify-site">Verify link</a>
           <a href="#temples">20 temples</a>
         </nav>
@@ -969,6 +971,8 @@ export default function App() {
       <ReleaseCalendar now={now} onOpenTemple={setActiveId} />
 
       {flagship ? <TripMonthPlanner tirumala={flagship} now={now} /> : null}
+
+      <PilgrimagePlanner now={now} />
 
       <FakeSiteChecker onOpenTemple={setActiveId} />
 
