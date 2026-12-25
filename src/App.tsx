@@ -869,7 +869,7 @@ export default function App() {
       <header className="topbar">
         <div className="brand">
           <p className="brand-kicker">Official quota calendar · ₹0 static</p>
-          <h1>DarshanSlot</h1>
+          <h1>Darshan Slot</h1>
           <p className="credit">A Shenick Jain Product</p>
         </div>
         <div className="clock">
@@ -1058,7 +1058,7 @@ export default function App() {
       </section>
 
       <footer className="footer">
-        <p>DarshanSlot — A Shenick Jain Product · Rules last reviewed 25 Dec 2026</p>
+        <p>Darshan Slot — A Shenick Jain Product · Rules last reviewed 25 Dec 2026</p>
         <p>
           <a href="#plan">My Tirumala plan</a> · <a href="#quotas">Tirumala quotas</a> ·{' '}
           <a href="#trip-planner">Trip planner</a> · <a href="#verify-site">Verify link</a> ·{' '}

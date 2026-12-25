@@ -18,6 +18,7 @@ describe('Google Calendar link', () => {
     expect(url.searchParams.get('dates')).toBe('20270124T043000Z/20270124T050000Z')
     expect(url.searchParams.get('ctz')).toBe('Asia/Kolkata')
     expect(url.searchParams.get('details')).toContain('https://ttdevasthanams.ap.gov.in')
+    expect(url.searchParams.get('details')).toContain('Darshan Slot reminder.')
     expect(url.searchParams.get('text')).toContain('Expected:')
   })
 })

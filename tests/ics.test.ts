@@ -33,6 +33,8 @@ describe('ICS reminder generator', () => {
     expect(ics).toContain('SUMMARY:Expected:')
     expect(ics).toContain('TRIGGER:-P1D')
     expect(ics).toContain('SEQUENCE:0')
+    expect(ics).toContain('PRODID:-//Darshan Slot//Quota Reminder//EN')
+    expect(ics).toContain('Darshan Slot reminder.')
   })
 
   it('folds lines by UTF-8 bytes without splitting characters', () => {

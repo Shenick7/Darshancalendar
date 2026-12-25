@@ -20,6 +20,7 @@ describe('countdown share card', () => {
     expect(model.status).toBe('Expected date · confirm on ttdevasthanams.ap.gov.in')
     expect(model.link).toBe('darshanslot.vercel.app')
     expect(model.url).toBe('https://darshanslot.vercel.app/?temple=tirumala')
+    expect(model.fileName.startsWith('darshanslot-')).toBe(true)
     expect(model.credit).toBe('A Shenick Jain Product')
     expect(model.fileName).toBe('darshanslot-tirumala-ttd-arjitha-20270119.png')
   })

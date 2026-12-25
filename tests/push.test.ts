@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   PUSH_STORAGE_KEY,
+  PUSH_WORKER_URL,
   VAPID_PUBLIC_KEY,
   isIosDevice,
   needsIosHomeScreenInstall,
@@ -143,6 +145,11 @@ describe('push helpers', () => {
 
 describe('Cloudflare Worker quota schedule & RFC 8291 encryption', () => {
   it('detects 24h and 15m IST alert windows for Tirumala 19th–24th quotas', () => {
+    expect(PUSH_WORKER_URL).toBe('https://darshancalendar-push.darshancalendar.workers.dev')
+    expect(PUSH_STORAGE_KEY).toBe('darshancalendar:push-temples:v1')
+    const workerSource = readFileSync(new URL('../worker/darshancalendar-push.js', import.meta.url), 'utf8')
+    expect(workerSource).toContain("title: 'Darshan Slot alerts active'")
+    expect(workerSource).toContain('https://darshanslot.vercel.app')
     // 23 Jan 2027 10:00 IST = 23 Jan 2027 04:30 UTC -> exactly 24h before 24 Jan 10:00 IST (₹300 SED)
     const at24h = new Date('2027-01-23T04:30:00Z')
     const alerts24h = dueQuotaAlerts(at24h)

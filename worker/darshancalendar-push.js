@@ -1,5 +1,5 @@
 /**
- * DarshanSlot — ₹0 Web Push Reminder Worker
+ * Darshan Slot — ₹0 Web Push Reminder Worker
  * Cloudflare Workers + KV (DARSHAN_PUSH_KV) + Cron Trigger (every 15 minutes)
  *
  * Zero third-party dependencies: native Web Crypto RFC 8291 (aes128gcm) + RFC 8292 (VAPID ES256).
@@ -437,8 +437,8 @@ export default {
       if (err) return jsonResponse(request, { ok: false, error: err }, 400);
 
       const payload = {
-        title: 'DarshanSlot alerts active',
-        body: "DarshanSlot alerts active! You'll be reminded 24h & 15m before your chosen IST quotas open.",
+        title: 'Darshan Slot alerts active',
+        body: "Darshan Slot alerts active! You'll be reminded 24h & 15m before your chosen IST quotas open.",
         url: 'https://darshanslot.vercel.app',
         tag: 'darshancalendar-test',
       };

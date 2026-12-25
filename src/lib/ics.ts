@@ -53,7 +53,7 @@ function buildVeventLines(quota: UpcomingQuota, now: Date): string[] {
       : `Expected opening (trust confirms monthly): ${quota.title} for ${quota.forLabel}.`,
     quota.detail,
     `Book only on the official portal: ${quota.officialUrl}`,
-    'DarshanSlot reminder. Verify the final notice on the official site.',
+    'Darshan Slot reminder. Verify the final notice on the official site.',
   ].join('\n')
 
   return [
@@ -91,7 +91,7 @@ export function buildQuotaBundleIcs(quotas: UpcomingQuota[], now: Date = new Dat
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//DarshanSlot//Quota Reminder//EN',
+    'PRODID:-//Darshan Slot//Quota Reminder//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     ...quotas.flatMap((quota) => buildVeventLines(quota, now)),
@@ -121,7 +121,7 @@ export function googleCalendarUrl(quota: UpcomingQuota): string {
       lead,
       quota.detail,
       `Book only on the official portal: ${quota.officialUrl}`,
-      'DarshanSlot reminder. Verify the final notice on the official site.',
+      'Darshan Slot reminder. Verify the final notice on the official site.',
     ].join('\n'),
   })
   return `https://calendar.google.com/calendar/render?${params.toString()}`

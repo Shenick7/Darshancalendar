@@ -1,4 +1,4 @@
-/* DarshanSlot — Web Push Service Worker (100% native, ₹0) */
+/* Darshan Slot — Web Push Service Worker (100% native, ₹0) */
 
 self.addEventListener('install', (event) => {
   event.waitUntil(self.skipWaiting());
@@ -10,7 +10,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('push', (event) => {
   let data = {
-    title: 'DarshanSlot',
+    title: 'Darshan Slot',
     body: 'An official temple darshan quota is opening soon.',
     url: 'https://darshanslot.vercel.app',
     tag: 'darshanslot-alert',
