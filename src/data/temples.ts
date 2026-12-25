@@ -38,7 +38,7 @@ export const TEMPLES: Temple[] = [
         title: 'Srivari Arjitha Seva Electronic Dip',
         detail: 'Suprabhatam, Thomala, Archana and Ashtadala Pada Padmaradhana e-dip registration.',
         status: 'expected',
-        source: 'Expected from TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
+        source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
         cadence: { kind: 'monthly', day: 19, hour: 10, minute: 0, monthsAhead: 3 },
       },
       {
@@ -46,7 +46,7 @@ export const TEMPLES: Temple[] = [
         title: 'Kalyanotsavam / Unjal / Sahasra Deepalankara',
         detail: 'Advance seva tickets for Kalyanotsavam, Unjal Seva, Arjitha Brahmotsavam and Sahasra Deepalankara Seva.',
         status: 'expected',
-        source: 'Expected from TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
+        source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
         cadence: { kind: 'monthly', day: 22, hour: 10, minute: 0, monthsAhead: 3 },
       },
       {
@@ -54,7 +54,7 @@ export const TEMPLES: Temple[] = [
         title: 'Virtual Seva quota with darshan slots',
         detail: 'Virtual seva participation with linked darshan slots.',
         status: 'expected',
-        source: 'Expected from TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
+        source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
         cadence: { kind: 'monthly', day: 22, hour: 15, minute: 0, monthsAhead: 3 },
       },
       {
@@ -62,7 +62,7 @@ export const TEMPLES: Temple[] = [
         title: 'Angapradakshinam tokens',
         detail: 'Tirumala Angapradakshinam token quota.',
         status: 'expected',
-        source: 'Expected from TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
+        source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
         cadence: { kind: 'monthly', day: 23, hour: 10, minute: 0, monthsAhead: 3 },
       },
       {
@@ -70,7 +70,7 @@ export const TEMPLES: Temple[] = [
         title: 'SRIVANI Trust darshan',
         detail: 'SRIVANI Trust donor darshan quota, usually released at 11:00 AM IST.',
         status: 'expected',
-        source: 'Expected from TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
+        source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
         cadence: { kind: 'monthly', day: 23, hour: 11, minute: 0, monthsAhead: 3 },
       },
       {
@@ -78,7 +78,7 @@ export const TEMPLES: Temple[] = [
         title: 'Senior Citizens / Differently Abled darshan',
         detail: 'Quota for senior citizens, differently abled and chronically ill devotees.',
         status: 'expected',
-        source: 'Expected from TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
+        source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
         cadence: { kind: 'monthly', day: 23, hour: 15, minute: 0, monthsAhead: 3 },
       },
       {
@@ -86,7 +86,7 @@ export const TEMPLES: Temple[] = [
         title: '₹300 Special Entry Darshan',
         detail: 'Special Entry Darshan tickets, released about three months ahead.',
         status: 'expected',
-        source: 'Expected from TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
+        source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
         cadence: { kind: 'monthly', day: 24, hour: 10, minute: 0, monthsAhead: 3 },
       },
       {
@@ -94,7 +94,7 @@ export const TEMPLES: Temple[] = [
         title: 'Tirumala & Tirupati Accommodation',
         detail: 'Online room quota for Tirumala and Tirupati.',
         status: 'expected',
-        source: 'Expected from TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
+        source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
         cadence: { kind: 'monthly', day: 24, hour: 15, minute: 0, monthsAhead: 3 },
       },
       {
@@ -386,7 +386,7 @@ export const TEMPLES: Temple[] = [
         title: 'Makaravilakku Virtual-Q (first half)',
         detail: 'First half of the Virtual-Q slots for 30 Dec to 14 Jan. Coupons are free.',
         status: 'expected',
-        source: 'Reported by Kerala Kaumudi on 22 Dec 2026; confirm on sabarimalaonline.org',
+        source: 'reported by Kerala Kaumudi on 22 Dec 2026; confirm on sabarimalaonline.org',
         cadence: { kind: 'fixed', year: 2026, month: 12, day: 26, hour: 10, minute: 0, forLabel: '30 Dec – 14 Jan darshan' },
       },
       {
@@ -394,7 +394,7 @@ export const TEMPLES: Temple[] = [
         title: 'Makaravilakku Virtual-Q (remaining slots)',
         detail: 'Remaining Virtual-Q slots for the Makaravilakku season. Coupons are free.',
         status: 'expected',
-        source: 'Reported by Kerala Kaumudi on 22 Dec 2026; confirm on sabarimalaonline.org',
+        source: 'reported by Kerala Kaumudi on 22 Dec 2026; confirm on sabarimalaonline.org',
         cadence: { kind: 'fixed', year: 2027, month: 1, day: 7, hour: 10, minute: 0, forLabel: '30 Dec – 14 Jan darshan' },
       },
       {
