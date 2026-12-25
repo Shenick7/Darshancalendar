@@ -1,8 +1,15 @@
 import type { Temple } from '../types'
 
+export const SITE_URL = 'https://darshancalendar.vercel.app'
+
+export function templeDeepLink(temple: Temple): string {
+  return `${SITE_URL}/?temple=${encodeURIComponent(temple.id)}`
+}
+
 export function shareText(temple: Temple): string {
   return [
     `${temple.name} — official darshan notes`,
+    `Planner: ${templeDeepLink(temple)}`,
     `Official portal only: ${temple.officialUrl}`,
     `Dress code: ${temple.dressCode}`,
     `ID proof: ${temple.idProof}`,
@@ -16,5 +23,6 @@ export function whatsappShareUrl(temple: Temple): string {
 }
 
 export function xShareUrl(temple: Temple): string {
-  return `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText(temple))}`
+  const text = `${temple.name} — official quota calendar and verified portal only. ${templeDeepLink(temple)}`
+  return `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`
 }

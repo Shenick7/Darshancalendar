@@ -75,10 +75,10 @@ export const TEMPLES: Temple[] = [
         cadence: { kind: 'monthly', day: 24, hour: 15, minute: 0, monthsAhead: 3 },
       },
       {
-        id: 'ttd-general-seva',
-        title: 'General Srivari Seva quota',
-        detail: 'General Srivari Seva, Navaneeta Seva and related seva quota. Recent notice: 28th at 11:00 AM IST.',
-        cadence: { kind: 'monthly', day: 28, hour: 11, minute: 0, monthsAhead: 2 },
+        id: 'ttd-virtual-seva',
+        title: 'Srivari Virtual Seva',
+        detail: 'Virtual participation in Srivari sevas. Recent notices used the 22nd at 3:00 PM IST; TTD confirms the exact date each month.',
+        cadence: { kind: 'monthly', day: 22, hour: 15, minute: 0, monthsAhead: 3 },
       },
     ],
     peakFestivals: [

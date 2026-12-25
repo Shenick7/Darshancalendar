@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { TEMPLES, getTemple } from './data/temples'
 import { bestDaysThisMonth, CROWD_LABEL, crowdForDay, monthCrowd } from './lib/crowd'
 import { REGIONS, filterTemples } from './lib/filters'
@@ -30,7 +30,11 @@ function QuotaCard({ quota, now }: { quota: UpcomingQuota; now: Date }) {
         {quota.templeName} — {quota.title}
       </strong>
       <div className="quota-meta">
-        For {quota.forLabel} · Opens {quota.opensAtIstLabel} IST · {formatCountdown(quota.opensAt.getTime() - now.getTime())}
+        {quota.kind === 'daily-check' ? (
+          <>Daily official-site check · For {quota.forLabel} · Check {quota.opensAtIstLabel} IST · {formatCountdown(quota.opensAt.getTime() - now.getTime())}</>
+        ) : (
+          <>Expected opening — trust confirms monthly · For {quota.forLabel} · Expected {quota.opensAtIstLabel} IST · {formatCountdown(quota.opensAt.getTime() - now.getTime())}</>
+        )}
       </div>
       <p className="muted">{quota.detail}</p>
       <div className="row">
@@ -47,7 +51,7 @@ function QuotaCard({ quota, now }: { quota: UpcomingQuota; now: Date }) {
         <a className="btn secondary" href={quota.officialUrl} target="_blank" rel="noreferrer">
           Official portal
         </a>
-        {reminded ? <span className="muted">Reminder file downloaded. The alarm is 15 minutes before opening.</span> : null}
+        {reminded ? <span className="muted">Reminder file downloaded. Alarms: 1 day and 15 minutes before. Verify the final notice on the official portal.</span> : null}
       </div>
     </article>
   )
@@ -135,9 +139,33 @@ function CrowdCalendar({ temple }: { temple: Temple }) {
 
 function TempleSheet({ temple, now, onClose }: { temple: Temple; now: Date; onClose: () => void }) {
   const quotas = upcomingForTemple(temple, now)
+  const sheetRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null
+    const sheet = sheetRef.current
+    sheet?.querySelector<HTMLElement>('button, a[href]')?.focus()
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+      if (event.key !== 'Tab' || !sheet) return
+      const focusable = Array.from(sheet.querySelectorAll<HTMLElement>('button, a[href], input, [tabindex]:not([tabindex="-1"])')).filter((el) => !el.hasAttribute('disabled'))
+      if (focusable.length === 0) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus() }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus() }
+    }
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+      previouslyFocused?.focus()
+    }
+  }, [onClose])
   return (
     <div className="sheet-backdrop" onClick={onClose} role="presentation">
       <aside
+        ref={sheetRef}
         className="sheet"
         role="dialog"
         aria-modal="true"
@@ -167,6 +195,17 @@ function TempleSheet({ temple, now, onClose }: { temple: Temple; now: Date; onCl
           <a className="btn secondary" href={xShareUrl(temple)} target="_blank" rel="noreferrer">
             Share on X
           </a>
+          <button
+            className="btn secondary"
+            type="button"
+            onClick={() => {
+              const url = `${window.location.origin}/?temple=${temple.id}`
+              if (navigator.share) void navigator.share({ title: temple.name, text: `${temple.name} — official darshan planner`, url }).catch(() => undefined)
+              else void navigator.clipboard?.writeText(url)
+            }}
+          >
+            Share / copy link
+          </button>
         </div>
 
         <h3 className="section-title">Upcoming quotas</h3>
@@ -177,6 +216,7 @@ function TempleSheet({ temple, now, onClose }: { temple: Temple; now: Date; onCl
         </div>
 
         <h3 className="section-title">Crowd and best-day planner</h3>
+        <p className="muted">Planner estimate, not official live crowd data. Colours are labelled in the legend below.</p>
         <CrowdCalendar temple={temple} />
 
         <h3 className="section-title">Devotee checklist</h3>
@@ -228,19 +268,27 @@ export default function App() {
   const now = useNow()
   const [query, setQuery] = useState('')
   const [region, setRegion] = useState<Region | 'All'>('All')
-  const [activeId, setActiveId] = useState<string | null>(null)
+  const [activeId, setActiveId] = useState<string | null>(() => new URLSearchParams(window.location.search).get('temple'))
+  const [favourites, setFavourites] = useState<string[]>(() => {
+    try { return JSON.parse(window.localStorage.getItem('darshan-favourites') ?? '[]') as string[] } catch { return [] }
+  })
   const temples = useMemo(() => filterTemples(TEMPLES, query, region), [query, region])
-  const quotas = useMemo(() => upcomingQuotas(TEMPLES, now, 10), [now])
+  const allUpcoming = useMemo(() => upcomingQuotas(TEMPLES, now, 40), [now])
+  const quotas = allUpcoming.filter((q) => q.kind === 'expected-quota').slice(0, 10)
+  const dailyChecks = allUpcoming.filter((q) => q.kind === 'daily-check').slice(0, 6)
   const active = activeId ? getTemple(activeId) : undefined
   const flagship = getTemple('tirumala')
 
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setActiveId(null)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [])
+    const url = new URL(window.location.href)
+    if (activeId) url.searchParams.set('temple', activeId)
+    else url.searchParams.delete('temple')
+    window.history.replaceState(null, '', url)
+  }, [activeId])
+
+  useEffect(() => {
+    try { window.localStorage.setItem('darshan-favourites', JSON.stringify(favourites)) } catch { /* private mode */ }
+  }, [favourites])
 
   return (
     <div className="app">
@@ -264,6 +312,13 @@ export default function App() {
         </p>
       </section>
 
+      <nav className="quick-nav" aria-label="Sections">
+        <a href="#temples">Find a temple</a>
+        <a href="#quotas">Expected quota openings</a>
+        <a href="#checks">Daily checks</a>
+      </nav>
+      <p className="muted">Rules last reviewed 25 Dec 2026. Expected dates are confirmed by each trust monthly — the official portal is final.</p>
+
       <aside className="banner">
         <strong>Fake Site Check.</strong> Type the official domain yourself. Scam sites copy temple names, add words like
         “online”, “booking” or “vip”, and ask for UPI or WhatsApp payment. Trusts do not sell confirmed darshan through
@@ -282,7 +337,8 @@ export default function App() {
       ) : null}
 
       <section>
-        <h2 className="section-title">Upcoming quota releases</h2>
+        <h2 className="section-title" id="quotas">Expected quota openings</h2>
+        <p className="muted">Expected dates based on recent official notices. Each trust confirms the exact date monthly.</p>
         <div className="quota-list">
           {quotas.map((quota) => (
             <QuotaCard key={`${quota.templeId}-${quota.ruleId}`} quota={quota} now={now} />
@@ -291,7 +347,17 @@ export default function App() {
       </section>
 
       <section>
-        <h2 className="section-title">Top 20 pilgrimage temples</h2>
+        <h2 className="section-title" id="checks">Daily official-site checks</h2>
+        <p className="muted">Reminders to check the official portal. These are not confirmed quota openings.</p>
+        <div className="quota-list">
+          {dailyChecks.map((quota) => (
+            <QuotaCard key={`check-${quota.templeId}-${quota.ruleId}`} quota={quota} now={now} />
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2 className="section-title" id="temples">Top 20 pilgrimage temples</h2>
         <div className="toolbar">
           <input
             className="search"
@@ -332,15 +398,32 @@ export default function App() {
                 <a className="btn secondary" href={temple.officialUrl} target="_blank" rel="noreferrer">
                   Official site
                 </a>
+                <button
+                  className="btn secondary"
+                  type="button"
+                  aria-pressed={favourites.includes(temple.id)}
+                  onClick={() => setFavourites((prev) => prev.includes(temple.id) ? prev.filter((id) => id !== temple.id) : [...prev, temple.id])}
+                >
+                  {favourites.includes(temple.id) ? '★ Saved' : '☆ Save'}
+                </button>
               </div>
             </article>
           ))}
         </div>
-        {temples.length === 0 ? <p className="note">No temples match that search or region.</p> : null}
+        {temples.length === 0 ? (
+          <p className="note">
+            No temples match that search or region.{' '}
+            <button className="btn secondary" type="button" onClick={() => { setQuery(''); setRegion('All') }}>Reset search</button>
+          </p>
+        ) : null}
       </section>
 
       <footer className="footer">
         <p>DarshanCalendar India — A Shenick Jain Product</p>
+        <p>
+          <a href="#temples">Temples</a> · <a href="#quotas">Expected quotas</a> · <a href="#checks">Daily checks</a> ·{' '}
+          <a href="https://darshancalendar.vercel.app/">darshancalendar.vercel.app</a>
+        </p>
         <p>
           Curated public information for devotees. Quota dates can change; the linked official portal is the final
           authority. Crowd colours are planning guidance, not a live occupancy feed.

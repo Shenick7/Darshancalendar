@@ -40,4 +40,13 @@ describe('next quota IST countdown', () => {
     }
     expect(upcomingForTemple(getTemple('tirumala')!, now).some((item) => item.ruleId === 'ttd-sed')).toBe(true)
   })
+
+  it('labels daily rules as checks and monthly rules as expected quotas', () => {
+    const now = istWallTimeToUtc(2026, 12, 25, 20, 0)
+    const items = upcomingQuotas(TEMPLES, now, 60)
+    expect(items.filter((i) => i.kind === 'daily-check').length).toBeGreaterThan(0)
+    expect(items.find((i) => i.ruleId === 'ttd-sed')?.kind).toBe('expected-quota')
+    expect(items.some((i) => i.ruleId === 'ttd-general-seva')).toBe(false)
+    expect(upcomingForTemple(getTemple('tirumala')!, now).some((i) => i.ruleId === 'ttd-virtual-seva')).toBe(true)
+  })
 })
