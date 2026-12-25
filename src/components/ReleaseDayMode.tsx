@@ -117,8 +117,8 @@ export function ReleaseDayMode({ quota, now, onClose }: { quota: UpcomingQuota; 
         </fieldset>
 
         <p className="note">
-          The time is the expected opening from the trust&rsquo;s recent notices. Book only on {quota.officialDomain}; the trust never
-          sells darshan through agents.
+          This time is expected, not an official announcement{quota.source ? ` (${quota.source})` : ''}. Book only on{' '}
+          {quota.officialDomain}; the trust never sells darshan through agents.
         </p>
       </div>
     </div>
