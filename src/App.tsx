@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { TraditionMotif, TtdTimelineBar } from './components/Icons'
+import { PushReminderControl } from './components/PushReminderControl'
 import { TEMPLES, getTemple } from './data/temples'
 import { CROWD_LABEL, crowdForDay, monthCrowd, upcomingBestDays } from './lib/crowd'
 import { REGIONS, filterTemples } from './lib/filters'
 import { downloadQuotaBundleIcs, downloadQuotaIcs, googleCalendarUrl } from './lib/ics'
 import { formatCountdown, formatIstClock, formatIstMonthYear, getIstParts } from './lib/ist'
 import { planForVisit, planUrl, plannableRules, readSavedPlan, visitMonthOptions, type SavedPlan } from './lib/plan'
+import { readSubscribedTempleIds } from './lib/push'
 import { portalChecks, upcomingForTemple, upcomingQuotas } from './lib/quota'
 import { quotaShareText, whatsappShareUrl, xShareUrl } from './lib/share'
 import { buildShareCardModel, shareCardImage } from './lib/shareCard'
@@ -386,7 +388,19 @@ function CrowdCalendar({ temple }: { temple: Temple }) {
   )
 }
 
-function TempleSheet({ temple, now, onClose }: { temple: Temple; now: Date; onClose: () => void }) {
+function TempleSheet({
+  temple,
+  now,
+  onClose,
+  subscribedPushIds,
+  onSubscribedPushChange,
+}: {
+  temple: Temple
+  now: Date
+  onClose: () => void
+  subscribedPushIds: string[]
+  onSubscribedPushChange: (ids: string[]) => void
+}) {
   const quotas = upcomingForTemple(temple, now)
   const checks = portalChecks(temple)
   const sheetRef = useRef<HTMLElement>(null)
@@ -487,6 +501,14 @@ function TempleSheet({ temple, now, onClose }: { temple: Temple; now: Date; onCl
             {copied ? '✓ Copied!' : 'Share / copy link'}
           </button>
         </div>
+
+        <PushReminderControl
+          templeId={temple.id}
+          templeName={temple.shortName}
+          subscribedIds={subscribedPushIds}
+          onSubscribedChange={onSubscribedPushChange}
+          variant="sheet"
+        />
 
         <h3 className="section-title">Upcoming quotas</h3>
         {quotas.length > 0 ? (
@@ -792,6 +814,7 @@ export default function App() {
   const [filterTab, setFilterTab] = useState<FilterTab>('All')
   const [activeId, setActiveIdState] = useState<string | null>(templeFromUrl)
   const [showAllFlagship, setShowAllFlagship] = useState(false)
+  const [subscribedPushIds, setSubscribedPushIds] = useState<string[]>(() => readSubscribedTempleIds())
   const [favourites, setFavourites] = useState<string[]>(() => {
     try {
       return JSON.parse(window.localStorage.getItem('darshan-favourites') ?? '[]') as string[]
@@ -881,6 +904,13 @@ export default function App() {
 
       {flagship ? (
         <section>
+          <PushReminderControl
+            templeId={flagship.id}
+            templeName={flagship.shortName}
+            subscribedIds={subscribedPushIds}
+            onSubscribedChange={setSubscribedPushIds}
+            variant="hero"
+          />
           <TirumalaPlanner temple={flagship} now={now} />
           <h2 className="section-title" id="quotas">Tirumala flagship quotas</h2>
           <TtdTimelineBar quotas={flagshipQuotas} now={now} />
@@ -1041,7 +1071,15 @@ export default function App() {
         </p>
       </footer>
 
-      {active ? <TempleSheet temple={active} now={now} onClose={closeSheet} /> : null}
+      {active ? (
+        <TempleSheet
+          temple={active}
+          now={now}
+          onClose={closeSheet}
+          subscribedPushIds={subscribedPushIds}
+          onSubscribedPushChange={setSubscribedPushIds}
+        />
+      ) : null}
     </div>
   )
 }

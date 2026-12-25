@@ -845,3 +845,70 @@ img, svg { max-width: 100%; }
 @media (prefers-color-scheme: dark) {
   .field select { background: var(--paper); color: var(--ink); }
 }
+
+/* Web Push Phone Reminder Control */
+.push-box {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.push-box-hero {
+  border-left: 4px solid var(--saffron);
+}
+
+.push-box-sheet {
+  margin-top: 16px;
+  background: var(--ivory);
+}
+
+.push-box-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.push-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.push-actions {
+  margin-top: 0;
+}
+
+.push-ios-tip {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.push-status {
+  margin: 10px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.push-status-ok {
+  color: var(--calm);
+}
+
+.push-status-err {
+  color: var(--extreme);
+}
+
+@media (prefers-color-scheme: dark) {
+  .push-box-sheet {
+    background: var(--surface);
+  }
+  .push-status-ok {
+    color: #86efac;
+  }
+  .push-status-err {
+    color: #fca5a5;
+  }
+}
