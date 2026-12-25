@@ -4,8 +4,11 @@ import { CROWD_LABEL, crowdForDay, monthCrowd, upcomingBestDays } from './lib/cr
 import { REGIONS, filterTemples } from './lib/filters'
 import { downloadQuotaIcs, googleCalendarUrl } from './lib/ics'
 import { formatCountdown, formatIstClock, formatIstMonthYear, getIstParts } from './lib/ist'
+import { planForVisit, planUrl, plannableRules, readSavedPlan, visitMonthOptions, type SavedPlan } from './lib/plan'
 import { portalChecks, upcomingForTemple, upcomingQuotas } from './lib/quota'
-import { whatsappShareUrl, xShareUrl } from './lib/share'
+import { quotaShareText, whatsappShareUrl, xShareUrl } from './lib/share'
+import { buildShareCardModel, shareCardImage } from './lib/shareCard'
+import { SITE_URL } from './lib/site'
 import type { Region, Temple, UpcomingQuota } from './types'
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -31,6 +34,32 @@ function useNow(intervalMs = 1000): Date {
     return () => window.clearInterval(id)
   }, [intervalMs])
   return now
+}
+
+function ShareImageButton({ quota }: { quota: UpcomingQuota }) {
+  const [state, setState] = useState<'idle' | 'busy' | 'downloaded' | 'error'>('idle')
+  return (
+    <>
+      <button
+        className="btn secondary"
+        type="button"
+        disabled={state === 'busy'}
+        onClick={async () => {
+          setState('busy')
+          try {
+            const outcome = await shareCardImage(buildShareCardModel(quota, new Date()), quotaShareText(quota))
+            setState(outcome === 'downloaded' ? 'downloaded' : 'idle')
+          } catch {
+            setState('error')
+          }
+        }}
+      >
+        {state === 'busy' ? 'Making image…' : 'Share image'}
+      </button>
+      {state === 'downloaded' ? <span className="muted">Image saved. Attach it in WhatsApp or X.</span> : null}
+      {state === 'error' ? <span className="muted">This browser could not make the image.</span> : null}
+    </>
+  )
 }
 
 function QuotaCard({ quota, now }: { quota: UpcomingQuota; now: Date }) {
@@ -63,12 +92,144 @@ function QuotaCard({ quota, now }: { quota: UpcomingQuota; now: Date }) {
         >
           Download .ics
         </button>
+        <ShareImageButton quota={quota} />
         <a className="btn secondary" href={quota.officialUrl} target="_blank" rel="noreferrer">
           Official portal
         </a>
         {reminded ? <span className="muted">Reminder file downloaded. Alarms: 1 day and 15 minutes before. Verify the final notice on the official portal.</span> : null}
       </div>
     </article>
+  )
+}
+
+const PLAN_STORAGE_KEY = 'darshan-plan'
+const DEFAULT_PLAN_RULE = 'ttd-sed'
+
+function initialPlan(temple: Temple, now: Date): SavedPlan {
+  const months = visitMonthOptions(now, 7)
+  const earliest = months[0].key
+  const params = new URLSearchParams(window.location.search)
+  const fromUrl = readSavedPlan(temple, { ruleId: params.get('plan') ?? undefined, visit: params.get('visit') ?? undefined }, earliest)
+  if (fromUrl) return fromUrl
+  try {
+    const stored = readSavedPlan(temple, JSON.parse(window.localStorage.getItem(PLAN_STORAGE_KEY) ?? 'null') as SavedPlan | null, earliest)
+    if (stored) return stored
+  } catch {
+    /* ignore bad storage */
+  }
+  const firstOpen = months.find((month) => planForVisit(temple, DEFAULT_PLAN_RULE, month.year, month.month, now)?.status === 'upcoming')
+  return { ruleId: DEFAULT_PLAN_RULE, visit: (firstOpen ?? months[months.length - 1]).key }
+}
+
+function TirumalaPlanner({ temple, now }: { temple: Temple; now: Date }) {
+  const [plan, setPlan] = useState<SavedPlan>(() => initialPlan(temple, now))
+  const [copied, setCopied] = useState(false)
+  const [reminded, setReminded] = useState(false)
+  const rules = plannableRules(temple)
+  const months = visitMonthOptions(now, 7)
+  const [visitYear, visitMonth] = plan.visit.split('-').map(Number)
+  const result = planForVisit(temple, plan.ruleId, visitYear, visitMonth, now)
+
+  const sectionRef = useRef<HTMLElement>(null)
+  const pillsRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    try { window.localStorage.setItem(PLAN_STORAGE_KEY, JSON.stringify(plan)) } catch { /* private mode */ }
+  }, [plan])
+
+  // On phones the month pills scroll sideways: keep the chosen month in view.
+  useEffect(() => {
+    const pills = pillsRef.current
+    const active = pills?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (pills && active) pills.scrollLeft = active.offsetLeft - (pills.clientWidth - active.offsetWidth) / 2
+  }, [plan.visit])
+
+  // A shared plan link ends in #plan: open on the plan once it has rendered.
+  useEffect(() => {
+    if (window.location.hash === '#plan') sectionRef.current?.scrollIntoView({ block: 'start' })
+  }, [])
+
+  const update = (next: Partial<SavedPlan>) => {
+    setPlan((prev) => ({ ...prev, ...next }))
+    setCopied(false)
+    setReminded(false)
+  }
+
+  return (
+    <section className="planner panel" id="plan" aria-labelledby="plan-title" ref={sectionRef}>
+      <h2 className="section-title" id="plan-title">My Tirumala plan</h2>
+      <p className="muted">Pick when you want to visit and what you want to book. You get the exact opening time and a reminder.</p>
+      <label className="field">
+        <span>What do you want to book?</span>
+        <select value={plan.ruleId} onChange={(event) => update({ ruleId: event.target.value })}>
+          {rules.map((rule) => (
+            <option key={rule.id} value={rule.id}>
+              {rule.title}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="field">
+        <span id="visit-label">When do you want to visit?</span>
+        <div className="pills" role="group" aria-labelledby="visit-label" ref={pillsRef}>
+          {months.map((month) => (
+            <button
+              key={month.key}
+              type="button"
+              aria-pressed={plan.visit === month.key}
+              className={`pill${plan.visit === month.key ? ' active' : ''}`}
+              onClick={() => update({ visit: month.key })}
+            >
+              {month.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      {result ? (
+        <div className={`plan-result ${result.status}`} aria-live="polite">
+          {result.status === 'upcoming' ? (
+            <>
+              <p className="plan-kicker">Quota for {result.visit.label} opens</p>
+              <p className="plan-date">{result.releaseLabel} IST</p>
+              <p className="countdown plan-countdown">{formatCountdown(result.msUntil)}</p>
+              {result.rule.source ? <p className="source">Expected date · {result.rule.source}</p> : null}
+              <div className="row">
+                <a className="btn saffron" href={googleCalendarUrl(result.quota)} target="_blank" rel="noreferrer">
+                  Add to Google Calendar
+                </a>
+                <button className="btn secondary" type="button" onClick={() => { downloadQuotaIcs(result.quota); setReminded(true) }}>
+                  Download .ics
+                </button>
+                <ShareImageButton quota={result.quota} />
+                <button
+                  className="btn secondary"
+                  type="button"
+                  onClick={() => {
+                    const url = planUrl(SITE_URL, plan)
+                    if (navigator.share) void navigator.share({ title: 'My Tirumala plan', text: quotaShareText(result.quota), url }).catch(() => undefined)
+                    else void navigator.clipboard?.writeText(url).then(() => setCopied(true))
+                  }}
+                >
+                  {copied ? 'Link copied' : 'Share plan link'}
+                </button>
+              </div>
+              {reminded ? <p className="muted">Reminder file downloaded. Alarms: 1 day and 15 minutes before.</p> : null}
+            </>
+          ) : (
+            <>
+              <p className="plan-kicker">Already opened</p>
+              <p className="plan-date">The quota for {result.visit.label} has opened</p>
+              <p className="muted">Check what is left on {temple.officialDomain}, or pick a later month to get the next opening.</p>
+              <div className="row">
+                <a className="btn" href={temple.officialUrl} target="_blank" rel="noreferrer">
+                  Open official portal
+                </a>
+              </div>
+            </>
+          )}
+        </div>
+      ) : null}
+    </section>
   )
 }
 
@@ -364,6 +525,7 @@ export default function App() {
       </section>
 
       <nav className="quick-nav" aria-label="Sections">
+        <a href="#plan">My Tirumala plan</a>
         <a href="#temples">Find a temple</a>
         <a href="#quotas">Tirumala quotas</a>
         <a href="#others">Other openings</a>
@@ -378,6 +540,7 @@ export default function App() {
 
       {flagship ? (
         <section>
+          <TirumalaPlanner temple={flagship} now={now} />
           <h2 className="section-title" id="quotas">Tirumala flagship quotas</h2>
           <div className="quota-list">
             {shownFlagship.map((quota) => (

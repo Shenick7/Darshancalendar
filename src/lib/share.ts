@@ -35,3 +35,8 @@ export function xShareUrl(temple: Temple, next?: UpcomingQuota): string {
   const params = new URLSearchParams({ text: shortShareText(temple, next), url: templeUrl(temple.id) })
   return `https://twitter.com/intent/tweet?${params.toString()}`
 }
+
+/** One line for a single opening, used with the share image. */
+export function quotaShareText(quota: UpcomingQuota): string {
+  return `${quota.templeName}: ${quota.title} for ${quota.forLabel} opens ${quota.opensAtIstLabel} IST. Book only on ${quota.officialDomain}.`
+}
