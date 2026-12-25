@@ -113,7 +113,10 @@ export interface IstParts {
   weekday: number
 }
 
+export type QuotaKind = 'expected-quota' | 'daily-check'
+
 export interface UpcomingQuota {
+  kind: QuotaKind
   ruleId: string
   templeId: string
   templeName: string

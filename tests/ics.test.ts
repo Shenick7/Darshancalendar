@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getTemple } from '../src/data/temples'
-import { buildQuotaIcs, toIcsUtc } from '../src/lib/ics'
+import { buildQuotaIcs, foldLine, toIcsUtc } from '../src/lib/ics'
 import { istWallTimeToUtc } from '../src/lib/ist'
 import { upcomingForTemple } from '../src/lib/quota'
 
@@ -22,5 +22,16 @@ describe('ICS reminder generator', () => {
     expect(ics).toContain(`DTSTART:${toIcsUtc(istWallTimeToUtc(2027, 1, 24, 10, 0))}`)
     expect(ics).toContain('https://ttdevasthanams.ap.gov.in')
     expect(ics.includes('\n') && !ics.includes('\r\n')).toBe(false)
+    expect(ics).toContain('SUMMARY:Expected:')
+    expect(ics).toContain('TRIGGER:-P1D')
+    expect(ics).toContain('SEQUENCE:0')
+  })
+
+  it('folds lines by UTF-8 bytes without splitting characters', () => {
+    const folded = foldLine(`SUMMARY:${'₹'.repeat(40)}`)
+    for (const line of folded.split('\r\n')) {
+      expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75)
+    }
+    expect(folded.replace(/\r\n /g, '')).toBe(`SUMMARY:${'₹'.repeat(40)}`)
   })
 })

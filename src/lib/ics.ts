@@ -15,14 +15,24 @@ function escapeIcs(value: string): string {
   return value.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;')
 }
 
-function foldLine(line: string): string {
-  if (line.length <= 75) return line
-  const chunks = [line.slice(0, 75)]
-  let rest = line.slice(75)
-  while (rest.length > 0) {
-    chunks.push(` ${rest.slice(0, 74)}`)
-    rest = rest.slice(74)
+const encoder = new TextEncoder()
+
+// RFC 5545: fold at 75 octets, never splitting a multi-byte UTF-8 character.
+export function foldLine(line: string): string {
+  if (encoder.encode(line).length <= 75) return line
+  const chunks: string[] = []
+  let current = ''
+  let limit = 75
+  for (const char of line) {
+    if (encoder.encode(current + char).length > limit) {
+      chunks.push(current)
+      current = ` ${char}`
+      limit = 75
+    } else {
+      current += char
+    }
   }
+  if (current) chunks.push(current)
   return chunks.join('\r\n')
 }
 
@@ -30,9 +40,12 @@ export function buildQuotaIcs(quota: UpcomingQuota, now: Date = new Date()): str
   const start = quota.opensAt
   const end = new Date(start.getTime() + 30 * 60 * 1000)
   const uid = `${quota.ruleId}-${toIcsUtc(start)}@darshancalendar.india`
-  const summary = `${quota.templeName}: ${quota.title}`
+  const prefix = quota.kind === 'daily-check' ? 'Check official site: ' : 'Expected: '
+  const summary = `${prefix}${quota.templeName}: ${quota.title}`
   const description = [
-    `${quota.title} for ${quota.forLabel}.`,
+    quota.kind === 'daily-check'
+      ? `${quota.title} — daily check reminder for ${quota.forLabel}. This is not a confirmed quota opening; check the official portal.`
+      : `Expected opening (trust confirms monthly): ${quota.title} for ${quota.forLabel}.`,
     quota.detail,
     `Book only on the official portal: ${quota.officialUrl}`,
     'DarshanCalendar India reminder. Verify the final notice on the official site.',
@@ -49,12 +62,18 @@ export function buildQuotaIcs(quota: UpcomingQuota, now: Date = new Date()): str
     `DTSTAMP:${toIcsUtc(now)}`,
     `DTSTART:${toIcsUtc(start)}`,
     `DTEND:${toIcsUtc(end)}`,
+    'SEQUENCE:0',
     `SUMMARY:${escapeIcs(summary)}`,
     `DESCRIPTION:${escapeIcs(description)}`,
     `URL:${quota.officialUrl}`,
     'BEGIN:VALARM',
     'ACTION:DISPLAY',
-    `DESCRIPTION:${escapeIcs(`Quota opens in 15 minutes: ${summary}`)}`,
+    `DESCRIPTION:${escapeIcs(`Tomorrow: ${summary} — verify on the official portal`)}`,
+    'TRIGGER:-P1D',
+    'END:VALARM',
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    `DESCRIPTION:${escapeIcs(`In 15 minutes: ${summary}`)}`,
     'TRIGGER:-PT15M',
     'END:VALARM',
     'END:VEVENT',

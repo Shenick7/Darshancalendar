@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { TEMPLES, getTemple } from '../src/data/temples'
 import { istWallTimeToUtc } from '../src/lib/ist'
-import { nextOpening, upcomingForTemple, upcomingQuotas } from '../src/lib/quota'
+import { nextOpening, portalChecks, upcomingForTemple, upcomingQuotas } from '../src/lib/quota'
 
 describe('next quota IST countdown', () => {
   it('points TTD Special Entry Darshan to the next 24th 10:00 AM IST', () => {
@@ -39,5 +39,15 @@ describe('next quota IST countdown', () => {
       expect(items[index].opensAt.getTime()).toBeGreaterThanOrEqual(items[index - 1].opensAt.getTime())
     }
     expect(upcomingForTemple(getTemple('tirumala')!, now).some((item) => item.ruleId === 'ttd-sed')).toBe(true)
+  })
+
+  it('labels daily rules as checks and monthly rules as expected quotas', () => {
+    const now = istWallTimeToUtc(2026, 12, 25, 20, 0)
+    const items = upcomingQuotas(TEMPLES, now, 60)
+    expect(items.filter((i) => i.kind === 'daily-check').length).toBe(0)
+    expect(TEMPLES.some((t) => portalChecks(t).length > 0)).toBe(true)
+    expect(items.find((i) => i.ruleId === 'ttd-sed')?.kind).toBe('expected-quota')
+    expect(items.some((i) => i.ruleId === 'ttd-general-seva')).toBe(false)
+    expect(upcomingForTemple(getTemple('tirumala')!, now).some((i) => i.ruleId === 'ttd-virtual')).toBe(true)
   })
 })

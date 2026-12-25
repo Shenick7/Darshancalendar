@@ -83,6 +83,7 @@ export function upcomingQuotas(temples: Temple[], now: Date = new Date(), limit 
       const next = nextOpening(rule, now)
       if (next.opensAt.getTime() <= now.getTime() && rule.cadence.kind === 'fixed') continue
       items.push({
+        kind: rule.cadence.kind === 'daily' ? 'daily-check' : 'expected-quota',
         ruleId: rule.id,
         templeId: temple.id,
         templeName: temple.shortName,

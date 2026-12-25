@@ -4,7 +4,7 @@
   --paper: #fffdf9;
   --maroon: #7a1f2b;
   --maroon-deep: #54141d;
-  --saffron: #d97706;
+  --saffron: #b45309;
   --brass: #b0893e;
   --ink: #2a211c;
   --muted: #6b5b50;
@@ -420,4 +420,32 @@ img, svg { max-width: 100%; }
   .topbar { flex-direction: column; }
   .clock { text-align: left; width: 100%; }
   .sheet { width: 100%; }
+}
+
+/* P0/P1 audit fixes */
+.btn, .pill, .icon-btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.pill { padding: 10px 14px; }
+.search { min-height: 44px; }
+.quick-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.quick-nav a { min-height: 44px; display: inline-flex; align-items: center; padding: 0 14px; background: var(--sand); color: var(--maroon-deep); border-radius: 999px; font-weight: 700; text-decoration: none; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+@media (prefers-color-scheme: dark) {
+  :root { --ivory: #1d1713; --sand: #3a2d24; --paper: #2a211c; --ink: #f5ede4; --muted: #cbb9a8; --line: #4a3a30; --maroon: #f0b4bc; --maroon-deep: #ffd9de; --saffron: #f2b26b; }
+  body { background: var(--ivory); }
+  .search, .pill, .day { background: var(--paper); color: var(--ink); }
+  .banner { background: #3a2a18; }
+  .btn { background: #7a1f2b; color: #fff; }
+  .btn.saffron { background: #92400e; color: #fff; }
+  .day.calm { background: #234434; } .day.moderate { background: #4a3d22; }
+  .day.high { background: #54301e; } .day.extreme { background: #552222; }
+}
+.sheet { max-width: 100vw; overflow-x: hidden; }
+.sheet > *, .quota-list > *, .temple-grid > *, .check-grid > * { min-width: 0; }
+.badge { white-space: normal; overflow-wrap: anywhere; }
+.quota-card, .card { overflow-wrap: break-word; }
+html, body { overflow-x: hidden; }
+.sheet { width: min(560px, 100vw); flex: 0 1 auto; }
+.quota-list, .temple-grid, .check-grid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 760px) {
+  .temple-grid, .check-grid, .quota-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
