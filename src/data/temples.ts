@@ -1,5 +1,9 @@
 import type { Temple } from '../types'
 
+/** Date the booking rules below were last reviewed against official portals. */
+export const DATA_LAST_REVIEWED = '2026-12-25'
+export const DATA_LAST_REVIEWED_LABEL = '25 Dec 2026'
+
 export const TEMPLES: Temple[] = [
   {
     id: 'tirumala',
@@ -407,7 +411,8 @@ export const TEMPLES: Temple[] = [
     ],
     peakFestivals: [
       { name: 'Mandala season', start: '2026-11-16', end: '2026-12-27', level: 'extreme' },
-      { name: 'Makaravilakku', start: '2027-01-10', end: '2027-01-20', level: 'extreme' },
+      { name: 'Usually closed between Mandala Pooja and Makaravilakku reopening — confirm officially', start: '2026-12-28', end: '2026-12-29', level: 'closed' },
+      { name: 'Makaravilakku season (reopening to Makara Jyothi) — confirm officially', start: '2026-12-30', end: '2027-01-20', level: 'extreme' },
     ],
     checklist: [
       'Book Virtual-Q only on sabarimalaonline.org.',

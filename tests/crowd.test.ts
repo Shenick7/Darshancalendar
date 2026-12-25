@@ -60,3 +60,12 @@ describe('best-day planner & crowd scoping', () => {
     expect(jan1.reasons).toContain("New Year's Day")
   })
 })
+
+describe('Sabarimala season gap (live audit 26 Dec 2026)', () => {
+  it('late December is never calm: Mandala extreme, gap closed, Makaravilakku extreme', () => {
+    const sabarimala = getTemple('sabarimala')!
+    expect(crowdForDay(sabarimala, 2026, 12, 26).level).toBe('extreme')
+    expect(crowdForDay(sabarimala, 2026, 12, 28).level).toBe('closed')
+    expect(crowdForDay(sabarimala, 2026, 12, 31).level).toBe('extreme')
+  })
+})
