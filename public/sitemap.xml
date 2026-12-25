@@ -2,107 +2,112 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://darshanslot.vercel.app/</loc>
-    <changefreq>daily</changefreq>
+    <lastmod>2026-12-25</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://darshanslot.vercel.app/?temple=tirumala</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://darshanslot.vercel.app/temples/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://darshanslot.vercel.app/temple/tirumala/</loc>
+    <lastmod>2026-12-25</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://darshanslot.vercel.app/temple/ayodhya/</loc>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://darshanslot.vercel.app/?temple=ayodhya</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://darshanslot.vercel.app/temple/kashi/</loc>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://darshanslot.vercel.app/?temple=kashi</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://darshanslot.vercel.app/temple/mahakal/</loc>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://darshanslot.vercel.app/?temple=mahakal</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://darshanslot.vercel.app/temple/shirdi/</loc>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://darshanslot.vercel.app/?temple=shirdi</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://darshanslot.vercel.app/temple/vaishno-devi/</loc>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://darshanslot.vercel.app/?temple=vaishno-devi</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://darshanslot.vercel.app/temple/sabarimala/</loc>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://darshanslot.vercel.app/?temple=sabarimala</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://darshanslot.vercel.app/temple/somnath/</loc>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://darshanslot.vercel.app/?temple=somnath</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://darshanslot.vercel.app/temple/jagannath/</loc>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://darshanslot.vercel.app/?temple=jagannath</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://darshanslot.vercel.app/temple/rameswaram/</loc>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://darshanslot.vercel.app/?temple=rameswaram</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://darshanslot.vercel.app/temple/meenakshi/</loc>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://darshanslot.vercel.app/?temple=meenakshi</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://darshanslot.vercel.app/temple/padmanabhaswamy/</loc>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://darshanslot.vercel.app/?temple=padmanabhaswamy</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://darshanslot.vercel.app/temple/guruvayur/</loc>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://darshanslot.vercel.app/?temple=guruvayur</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://darshanslot.vercel.app/temple/siddhivinayak/</loc>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://darshanslot.vercel.app/?temple=siddhivinayak</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://darshanslot.vercel.app/temple/kedarnath-badrinath/</loc>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://darshanslot.vercel.app/?temple=kedarnath-badrinath</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://darshanslot.vercel.app/temple/golden-temple/</loc>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://darshanslot.vercel.app/?temple=golden-temple</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://darshanslot.vercel.app/temple/kamakhya/</loc>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://darshanslot.vercel.app/?temple=kamakhya</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://darshanslot.vercel.app/temple/khatu-shyam/</loc>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://darshanslot.vercel.app/?temple=khatu-shyam</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://darshanslot.vercel.app/temple/dwarka/</loc>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://darshanslot.vercel.app/?temple=dwarka</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://darshanslot.vercel.app/?temple=banke-bihari</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://darshanslot.vercel.app/temple/banke-bihari/</loc>
+    <lastmod>2026-12-25</lastmod>
     <priority>0.8</priority>
   </url>
 </urlset>

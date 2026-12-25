@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { TraditionMotif, TtdTimelineBar } from './components/Icons'
 import { PushReminderControl } from './components/PushReminderControl'
-import { TEMPLES, getTemple } from './data/temples'
+import { DATA_LAST_REVIEWED_LABEL, TEMPLES, getTemple } from './data/temples'
 import { CROWD_LABEL, crowdForDay, monthCrowd, upcomingBestDays } from './lib/crowd'
 import { REGIONS, filterTemples } from './lib/filters'
 import { downloadQuotaBundleIcs, downloadQuotaIcs, googleCalendarUrl } from './lib/ics'
@@ -10,7 +10,6 @@ import { planForVisit, planUrl, plannableRules, readSavedPlan, visitMonthOptions
 import { readSubscribedTempleIds } from './lib/push'
 import { portalChecks, upcomingForTemple, upcomingQuotas } from './lib/quota'
 import { quotaShareText, whatsappShareUrl, xShareUrl } from './lib/share'
-import { buildShareCardModel, shareCardImage } from './lib/shareCard'
 import { SITE_URL } from './lib/site'
 import { defaultTripMonthKey, planTirumalaTripMonth, tripMonthOptions } from './lib/tripPlanner'
 import { verifyPortalInput } from './lib/verifyDomain'
@@ -55,6 +54,7 @@ function ShareImageButton({ quota }: { quota: UpcomingQuota }) {
         onClick={async () => {
           setState('busy')
           try {
+            const { buildShareCardModel, shareCardImage } = await import('./lib/shareCard')
             const outcome = await shareCardImage(buildShareCardModel(quota, new Date()), quotaShareText(quota))
             setState(outcome === 'downloaded' ? 'downloaded' : 'idle')
           } catch {
@@ -79,9 +79,10 @@ function QuotaCard({ quota, now }: { quota: UpcomingQuota; now: Date }) {
   return (
     <article className={`quota-card panel${isUrgent ? ' urgent' : ''}`}>
       <div className="row">
-        <a className="badge badge-link" href={quota.officialUrl} target="_blank" rel="noreferrer">
+        <a className="badge badge-link" href={quota.officialUrl} target="_blank" rel="noopener noreferrer">
           Official · {quota.officialDomain} ↗
         </a>
+        <span className="badge">Expected · awaiting official announcement</span>
         {isUrgent ? <span className="badge urgent-badge">Within 48h</span> : null}
       </div>
       <strong>
@@ -91,10 +92,10 @@ function QuotaCard({ quota, now }: { quota: UpcomingQuota; now: Date }) {
         For {quota.forLabel} · {timePrefix} {quota.opensAtIstLabel} IST ·{' '}
         <span className="countdown">{formatCountdown(msLeft)}</span>
       </div>
-      {quota.source ? <p className="source">Expected date · {quota.source}</p> : null}
+      {quota.source ? <p className="source">Expected, awaiting official announcement · {quota.source}</p> : null}
       <p className="muted">{quota.detail}</p>
       <div className="row">
-        <a className="btn saffron" href={googleCalendarUrl(quota)} target="_blank" rel="noreferrer">
+        <a className="btn saffron" href={googleCalendarUrl(quota)} target="_blank" rel="noopener noreferrer">
           Google Calendar
         </a>
         <button
@@ -108,7 +109,7 @@ function QuotaCard({ quota, now }: { quota: UpcomingQuota; now: Date }) {
           Download .ics
         </button>
         <ShareImageButton quota={quota} />
-        <a className="btn secondary" href={quota.officialUrl} target="_blank" rel="noreferrer">
+        <a className="btn secondary" href={quota.officialUrl} target="_blank" rel="noopener noreferrer">
           Official portal
         </a>
         {reminded ? (
@@ -177,7 +178,7 @@ function TirumalaPlanner({ temple, now }: { temple: Temple; now: Date }) {
   return (
     <section className="planner panel" id="plan" aria-labelledby="plan-title" ref={sectionRef}>
       <h2 className="section-title" id="plan-title">My Tirumala plan</h2>
-      <p className="muted">Pick when you want to visit and what you want to book. You get the exact opening time and a reminder.</p>
+      <p className="muted">Pick when you want to visit and what you want to book. You get the expected opening time — labelled Expected until TTD announces it officially — and a reminder.</p>
       <label className="field">
         <span>What do you want to book?</span>
         <select value={plan.ruleId} onChange={(event) => update({ ruleId: event.target.value })}>
@@ -200,6 +201,7 @@ function TirumalaPlanner({ temple, now }: { temple: Temple; now: Date }) {
               onClick={() => update({ visit: month.key })}
             >
               {month.label}
+              {planForVisit(temple, plan.ruleId, month.year, month.month, now)?.status === 'released' ? ' (opened)' : ''}
             </button>
           ))}
         </div>
@@ -208,12 +210,12 @@ function TirumalaPlanner({ temple, now }: { temple: Temple; now: Date }) {
         <div className={`plan-result ${result.status}`} aria-live="polite">
           {result.status === 'upcoming' ? (
             <>
-              <p className="plan-kicker">Quota for {result.visit.label} opens</p>
+              <p className="plan-kicker">Expected quota opening for {result.visit.label} · awaiting official announcement</p>
               <p className="plan-date">{result.releaseLabel} IST</p>
               <p className="countdown plan-countdown">{formatCountdown(result.msUntil)}</p>
-              {result.rule.source ? <p className="source">Expected date · {result.rule.source}</p> : null}
+              {result.rule.source ? <p className="source">Expected date, awaiting official announcement · {result.rule.source}</p> : null}
               <div className="row">
-                <a className="btn saffron" href={googleCalendarUrl(result.quota)} target="_blank" rel="noreferrer">
+                <a className="btn saffron" href={googleCalendarUrl(result.quota)} target="_blank" rel="noopener noreferrer">
                   Add to Google Calendar
                 </a>
                 <button className="btn secondary" type="button" onClick={() => { downloadQuotaIcs(result.quota); setReminded(true) }}>
@@ -240,7 +242,7 @@ function TirumalaPlanner({ temple, now }: { temple: Temple; now: Date }) {
               <p className="plan-date">The quota for {result.visit.label} has opened</p>
               <p className="muted">Check what is left on {temple.officialDomain}, or pick a later month to get the next opening.</p>
               <div className="row">
-                <a className="btn" href={temple.officialUrl} target="_blank" rel="noreferrer">
+                <a className="btn" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
                   Open official portal
                 </a>
               </div>
@@ -330,7 +332,7 @@ function CrowdCalendar({ temple }: { temple: Temple }) {
                 <div className="calendar-cell" role="gridcell" key={day.date}>
                   <button
                     type="button"
-                    aria-label={`${dateNum} ${monthLabel}, ${CROWD_LABEL[day.level]}`}
+                    aria-label={`${dateNum} ${monthLabel}, ${CROWD_LABEL[day.level]}${isPast ? ', past day' : ''}`}
                     aria-pressed={isSelected}
                     aria-current={isToday ? 'date' : undefined}
                     className={`day ${day.level}${isSelected ? ' selected' : ''}${isPast ? ' past' : ''}`}
@@ -488,18 +490,21 @@ function TempleSheet({
         <p>{temple.summary}</p>
         <p className="muted">{temple.officialNote}</p>
         <div className="row">
-          <a className="btn" href={temple.officialUrl} target="_blank" rel="noreferrer">
+          <a className="btn" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
             Open official portal
           </a>
-          <a className="btn secondary" href={whatsappShareUrl(temple, quotas[0], now)} target="_blank" rel="noreferrer">
+          <a className="btn secondary" href={whatsappShareUrl(temple, quotas[0], now)} target="_blank" rel="noopener noreferrer">
             WhatsApp share
           </a>
-          <a className="btn secondary" href={xShareUrl(temple, quotas[0])} target="_blank" rel="noreferrer">
+          <a className="btn secondary" href={xShareUrl(temple, quotas[0])} target="_blank" rel="noopener noreferrer">
             Share on X
           </a>
           <button className="btn secondary" type="button" onClick={handleCopyOrShare}>
             {copied ? '✓ Copied!' : 'Share / copy link'}
           </button>
+          <a className="btn secondary" href={`/temple/${temple.id}/`}>
+            Temple guide page
+          </a>
         </div>
 
         <PushReminderControl
@@ -518,7 +523,7 @@ function TempleSheet({
             ))}
           </div>
         ) : (
-          <p className="note">No dated release we can confirm right now. Check {temple.officialDomain} for the current window.</p>
+          <p className="note">Awaiting official announcement: no dated release we can confirm right now. Check {temple.officialDomain} for the current window.</p>
         )}
         {checks.length > 0 ? (
           <div className="check-list">
@@ -770,7 +775,7 @@ function FakeSiteChecker({ onOpenTemple }: { onOpenTemple: (id: string) => void 
             {result.isInsecureHttp ? ' Always switch http:// to https:// before signing in.' : ''}
           </p>
           <div className="row">
-            <a className="btn" href={result.temple.officialUrl} target="_blank" rel="noreferrer">
+            <a className="btn" href={result.temple.officialUrl} target="_blank" rel="noopener noreferrer">
               Open safe HTTPS portal
             </a>
             <button className="btn secondary" type="button" onClick={() => onOpenTemple(result.temple!.id)}>
@@ -790,7 +795,7 @@ function FakeSiteChecker({ onOpenTemple }: { onOpenTemple: (id: string) => void 
             <div className="row">
               <span className="muted">Did you mean:</span>
               {result.suggestions.map((temple) => (
-                <a key={temple.id} className="btn secondary" href={temple.officialUrl} target="_blank" rel="noreferrer">
+                <a key={temple.id} className="btn secondary" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
                   Official {temple.shortName} ({temple.officialDomain}) ↗
                 </a>
               ))}
@@ -810,6 +815,16 @@ function FakeSiteChecker({ onOpenTemple }: { onOpenTemple: (id: string) => void 
 
 export default function App() {
   const now = useNow()
+  const [isOnline, setIsOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine)
+  useEffect(() => {
+    const update = () => setIsOnline(navigator.onLine)
+    window.addEventListener('online', update)
+    window.addEventListener('offline', update)
+    return () => {
+      window.removeEventListener('online', update)
+      window.removeEventListener('offline', update)
+    }
+  }, [])
   const [query, setQuery] = useState('')
   const [filterTab, setFilterTab] = useState<FilterTab>('All')
   const [activeId, setActiveIdState] = useState<string | null>(templeFromUrl)
@@ -866,9 +881,18 @@ export default function App() {
 
   return (
     <div className="app">
+      <a className="skip-link" href="#main">
+        Skip to main content
+      </a>
+      {!isOnline ? (
+        <p className="note offline-note" role="status">
+          You are offline. Showing saved information — rules last reviewed {DATA_LAST_REVIEWED_LABEL}. Confirm quota
+          notices on the official portal when you are back online.
+        </p>
+      ) : null}
       <header className="topbar">
         <div className="brand">
-          <p className="brand-kicker">Official quota calendar · ₹0 static</p>
+          <p className="brand-kicker">Independent quota calendar · ₹0 static</p>
           <h1>Darshan Slot</h1>
           <p className="credit">A Shenick Jain Product</p>
         </div>
@@ -877,11 +901,16 @@ export default function App() {
           <span>{formatIstClock(now)}</span>
         </div>
       </header>
+      <main id="main">
 
       <section className="hero">
         <strong>Know when official darshan quotas open in IST. Zero brokers, zero login.</strong>
         <p>
           Verified trust &amp; government portals, crowd days, dress code, ID rules, and 1-tap reminders for 20 major Indian shrines.
+        </p>
+        <p className="muted">
+          DarshanSlot is an independent, free planning aid — not a government or temple-trust platform, and it does
+          not sell tickets. Booking happens only on the official portal linked on each card.
         </p>
         <nav className="quick-nav" aria-label="Sections">
           <a href="#plan">My Tirumala plan</a>
@@ -986,6 +1015,11 @@ export default function App() {
           </div>
         </div>
 
+        {query || filterTab !== 'All' ? (
+          <p className="muted" role="status">
+            {temples.length} of {TEMPLES.length} temples shown
+          </p>
+        ) : null}
         <div className="temple-grid">
           {temples.map((temple) => {
             const isSaved = favourites.includes(temple.id)
@@ -1007,8 +1041,11 @@ export default function App() {
                   <button className="btn" type="button" onClick={() => setActiveId(temple.id)}>
                     Open planner
                   </button>
-                  <a className="btn secondary" href={temple.officialUrl} target="_blank" rel="noreferrer">
+                  <a className="btn secondary" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
                     Official site
+                  </a>
+                  <a className="btn secondary" href={`/temple/${temple.id}/`}>
+                    Guide
                   </a>
                   <button
                     className="btn secondary"
@@ -1057,8 +1094,9 @@ export default function App() {
         )}
       </section>
 
+      </main>
       <footer className="footer">
-        <p>Darshan Slot — A Shenick Jain Product · Rules last reviewed 25 Dec 2026</p>
+        <p>Darshan Slot — A Shenick Jain Product · Rules last reviewed {DATA_LAST_REVIEWED_LABEL}</p>
         <p>
           <a href="#plan">My Tirumala plan</a> · <a href="#quotas">Tirumala quotas</a> ·{' '}
           <a href="#trip-planner">Trip planner</a> · <a href="#verify-site">Verify link</a> ·{' '}
@@ -1066,8 +1104,10 @@ export default function App() {
           <a href="https://darshanslot.vercel.app/">darshanslot.vercel.app</a>
         </p>
         <p>
-          Curated public information for devotees. Expected dates are confirmed by each trust monthly; the linked official portal is the final
-          authority. Crowd colours are planning guidance, not a live occupancy feed.
+          Independent curated public information for devotees — not a government or temple-trust platform, and not
+          authorised by any temple authority. Dates marked “Expected” follow recent official notices or reports and
+          await each trust’s official announcement; the linked official portal is the final authority. Crowd colours
+          are planning guidance, not a live occupancy feed. <a href="/temples/">All temple guide pages</a>
         </p>
       </footer>
 

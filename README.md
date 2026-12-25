@@ -1,6 +1,6 @@
 # Darshan Slot
 
-A free, ₹0 India temple darshan and official quota calendar.
+A free, ₹0 independent India temple darshan quota calendar. DarshanSlot is not a government or temple-trust platform and does not sell tickets; booking happens only on the official portal linked for each temple.
 
 Darshan Slot helps families see when official online darshan and seva quotas open in IST, which days are calmer, what dress code and ID rules apply, and which verified trust or government portal to use.
 
@@ -29,6 +29,10 @@ npm test
 npm run build
 ```
 
-Quota dates can shift around festivals. The linked official portal is always the final authority.
+Quota dates can shift around festivals. Dates marked "Expected" follow recent official notices or reports and await each trust's official announcement; the linked official portal is always the final authority.
+
+## Prerendered temple pages
+
+`npm run build` runs `scripts/prerender.mjs` after Vite: it generates a readable static page per temple at `/temple/<id>/`, a `/temples/` index, `sitemap.xml`, a no-JS home fallback and the service-worker precache list, all from `src/data/temples.ts`. No extra dependencies, no server, still ₹0 static hosting. Audit and rationale: `docs/audit-2026-12-26.md`.
 
 Darshan Slot — A Shenick Jain Product

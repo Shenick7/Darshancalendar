@@ -1,11 +1,69 @@
-/* Darshan Slot — Web Push Service Worker (100% native, ₹0) */
+/* Darshan Slot — Service Worker: offline temple guides + Web Push (₹0) */
+
+const CACHE = 'darshanslot-v2';
+/* Replaced at build time by scripts/prerender.mjs with the temple page list. */
+const PRECACHE = /*__PRECACHE__*/[];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(self.skipWaiting());
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      .then((cache) =>
+        Promise.allSettled(
+          [...PRECACHE, '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/favicon.svg'].map((url) =>
+            cache.add(url),
+          ),
+        ),
+      )
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Pages: network-first so quota information is never silently stale;
+  // the cached copy (with its "rules last reviewed" date) is the offline fallback.
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then((response) => {
+          const copy = response.clone();
+          caches.open(CACHE).then((cache) => cache.put(request, copy));
+          return response;
+        })
+        .catch(async () => (await caches.match(request)) || (await caches.match('/')) || Response.error()),
+    );
+    return;
+  }
+
+  // Hashed assets and static files: cache-first, refreshed in the background.
+  event.respondWith(
+    caches.match(request).then((cached) => {
+      const network = fetch(request)
+        .then((response) => {
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => cached);
+      return cached || network;
+    }),
+  );
 });
 
 self.addEventListener('push', (event) => {

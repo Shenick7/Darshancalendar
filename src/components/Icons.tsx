@@ -86,7 +86,7 @@ export function TraditionMotif({ tradition }: { tradition: TempleTradition }) {
 const TTD_STOPS = [
   { day: 19, label: '19th', short: 'Arjitha e-Dip' },
   { day: 22, label: '22nd', short: 'Kalyanam & Virtual' },
-  { day: 23, label: '23rd', short: 'Anga · SRIVANI · Sr' },
+  { day: 23, label: '23rd', short: 'Angapradakshinam · SRIVANI · Senior quota' },
   { day: 24, label: '24th', short: '₹300 SED & Rooms' },
 ]
 

@@ -39,6 +39,13 @@ export function crowdForDay(temple: Temple, year: number, month: number, day: nu
     }
   }
 
+  // A closed window (season gap) wins over every crowd signal.
+  for (const window of temple.peakFestivals) {
+    if (window.level === 'closed' && inRange(date, window.start, window.end)) {
+      return { date, level: 'closed', reasons: [window.name] }
+    }
+  }
+
   const weekday = weekdayOfIstDate(year, month, day)
   const reasons: string[] = []
   let level: CrowdLevel = 'calm'
