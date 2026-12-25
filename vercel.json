@@ -1,0 +1,15 @@
+{
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "darshancalendar.vercel.app"
+        }
+      ],
+      "destination": "https://darshanslot.vercel.app/:path*",
+      "permanent": true
+    }
+  ]
+}

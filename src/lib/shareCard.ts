@@ -46,7 +46,7 @@ export function buildShareCardModel(quota: UpcomingQuota, now: Date = new Date()
     link: SITE_URL.replace(/^https?:\/\//, ''),
     credit: 'A Shenick Jain Product',
     url: templeUrl(quota.templeId),
-    fileName: `darshancalendar-${quota.templeId}-${quota.ruleId}-${day}.png`,
+    fileName: `darshanslot-${quota.templeId}-${quota.ruleId}-${day}.png`,
   }
 }
 

@@ -53,7 +53,9 @@ describe('My Tirumala plan', () => {
   it('makes reminders at the plan’s exact UTC time', () => {
     const plan = planForVisit(tirumala, 'ttd-rooms', 2027, 4, istWallTimeToUtc(2026, 12, 25, 22, 0))!
     expect(googleCalendarUrl(plan.quota)).toContain('dates=20270124T093000Z%2F20270124T100000Z')
+    expect(new URL(googleCalendarUrl(plan.quota)).searchParams.get('details')).toContain('Darshan Slot reminder.')
     expect(buildQuotaIcs(plan.quota)).toContain('DTSTART:20270124T093000Z')
+    expect(buildQuotaIcs(plan.quota)).toContain('PRODID:-//Darshan Slot//Quota Reminder//EN')
   })
 
   it('reads a saved plan only when the quota and month are valid and not in the past', () => {
@@ -66,8 +68,8 @@ describe('My Tirumala plan', () => {
   })
 
   it('builds a shareable plan link', () => {
-    expect(planUrl('https://darshancalendar.vercel.app', { ruleId: 'ttd-sed', visit: '2027-04' })).toBe(
-      'https://darshancalendar.vercel.app/?plan=ttd-sed&visit=2027-04#plan',
+    expect(planUrl('https://darshanslot.vercel.app', { ruleId: 'ttd-sed', visit: '2027-04' })).toBe(
+      'https://darshanslot.vercel.app/?plan=ttd-sed&visit=2027-04#plan',
     )
   })
 })

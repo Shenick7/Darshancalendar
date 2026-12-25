@@ -18,10 +18,11 @@ describe('countdown share card', () => {
     expect(model.forLine).toBe('For April 2027')
     expect(model.countdown).toBe('24 days 11 hr to go · as of 25 Dec')
     expect(model.status).toBe('Expected date · confirm on ttdevasthanams.ap.gov.in')
-    expect(model.link).toBe('darshancalendar.vercel.app')
-    expect(model.url).toBe('https://darshancalendar.vercel.app/?temple=tirumala')
+    expect(model.link).toBe('darshanslot.vercel.app')
+    expect(model.url).toBe('https://darshanslot.vercel.app/?temple=tirumala')
+    expect(model.fileName.startsWith('darshanslot-')).toBe(true)
     expect(model.credit).toBe('A Shenick Jain Product')
-    expect(model.fileName).toBe('darshancalendar-tirumala-ttd-arjitha-20270119.png')
+    expect(model.fileName).toBe('darshanslot-tirumala-ttd-arjitha-20270119.png')
   })
 
   it('uses the IST date in the file name, not the UTC one', () => {

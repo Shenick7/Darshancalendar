@@ -1,5 +1,5 @@
 /**
- * DarshanCalendar India — ₹0 Web Push Reminder Worker
+ * Darshan Slot — ₹0 Web Push Reminder Worker
  * Cloudflare Workers + KV (DARSHAN_PUSH_KV) + Cron Trigger (every 15 minutes)
  *
  * Zero third-party dependencies: native Web Crypto RFC 8291 (aes128gcm) + RFC 8292 (VAPID ES256).
@@ -39,6 +39,8 @@ const MONTH_NAMES = [
 
 function isAllowedOrigin(origin) {
   if (!origin) return false;
+  if (origin === 'https://darshanslot.vercel.app') return true;
+  if (/^https:\/\/darshanslot-[a-z0-9-]+\.vercel\.app$/i.test(origin)) return true;
   if (origin === 'https://darshancalendar.vercel.app') return true;
   if (/^https:\/\/darshancalendar-[a-z0-9-]+\.vercel\.app$/i.test(origin)) return true;
   if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return true;
@@ -47,7 +49,7 @@ function isAllowedOrigin(origin) {
 
 function corsHeaders(request) {
   const origin = request.headers.get('Origin') || '';
-  const allowOrigin = isAllowedOrigin(origin) ? origin : 'https://darshancalendar.vercel.app';
+  const allowOrigin = isAllowedOrigin(origin) ? origin : 'https://darshanslot.vercel.app';
   return {
     'Access-Control-Allow-Origin': allowOrigin,
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
@@ -435,9 +437,9 @@ export default {
       if (err) return jsonResponse(request, { ok: false, error: err }, 400);
 
       const payload = {
-        title: 'DarshanCalendar alerts active',
-        body: "DarshanCalendar alerts active! You'll be reminded 24h & 15m before your chosen IST quotas open.",
-        url: 'https://darshancalendar.vercel.app',
+        title: 'Darshan Slot alerts active',
+        body: "Darshan Slot alerts active! You'll be reminded 24h & 15m before your chosen IST quotas open.",
+        url: 'https://darshanslot.vercel.app',
         tag: 'darshancalendar-test',
       };
       const result = await sendWebPush(body.subscription, payload, env);

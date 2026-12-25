@@ -869,7 +869,7 @@ export default function App() {
       <header className="topbar">
         <div className="brand">
           <p className="brand-kicker">Official quota calendar · ₹0 static</p>
-          <h1>DarshanCalendar India</h1>
+          <h1>Darshan Slot</h1>
           <p className="credit">A Shenick Jain Product</p>
         </div>
         <div className="clock">
@@ -1058,12 +1058,12 @@ export default function App() {
       </section>
 
       <footer className="footer">
-        <p>DarshanCalendar India — A Shenick Jain Product · Rules last reviewed 25 Dec 2026</p>
+        <p>Darshan Slot — A Shenick Jain Product · Rules last reviewed 25 Dec 2026</p>
         <p>
           <a href="#plan">My Tirumala plan</a> · <a href="#quotas">Tirumala quotas</a> ·{' '}
           <a href="#trip-planner">Trip planner</a> · <a href="#verify-site">Verify link</a> ·{' '}
           <a href="#temples">Temples</a> ·{' '}
-          <a href="https://darshancalendar.vercel.app/">darshancalendar.vercel.app</a>
+          <a href="https://darshanslot.vercel.app/">darshanslot.vercel.app</a>
         </p>
         <p>
           Curated public information for devotees. Expected dates are confirmed by each trust monthly; the linked official portal is the final
