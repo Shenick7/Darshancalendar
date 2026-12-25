@@ -66,8 +66,8 @@ describe('My Tirumala plan', () => {
   })
 
   it('builds a shareable plan link', () => {
-    expect(planUrl('https://darshancalendar.vercel.app', { ruleId: 'ttd-sed', visit: '2027-04' })).toBe(
-      'https://darshancalendar.vercel.app/?plan=ttd-sed&visit=2027-04#plan',
+    expect(planUrl('https://darshanslot.vercel.app', { ruleId: 'ttd-sed', visit: '2027-04' })).toBe(
+      'https://darshanslot.vercel.app/?plan=ttd-sed&visit=2027-04#plan',
     )
   })
 })

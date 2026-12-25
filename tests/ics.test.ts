@@ -79,7 +79,7 @@ describe('ICS reminder generator', () => {
     expect(bundle.match(/END:VEVENT/g)?.length).toBe(8)
     expect(bundle.match(/BEGIN:VCALENDAR/g)?.length).toBe(1)
     expect(bundle.match(/END:VCALENDAR/g)?.length).toBe(1)
-    expect(bundleIcsFileName(quotas, 'ttd-2027-04')).toBe('darshancalendar-ttd-2027-04-20270119.ics')
+    expect(bundleIcsFileName(quotas, 'ttd-2027-04')).toBe('darshanslot-ttd-2027-04-20270119.ics')
   })
 
   it('formats countdowns under 1 minute in seconds instead of "in 0 min"', () => {

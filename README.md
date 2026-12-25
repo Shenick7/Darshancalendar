@@ -1,8 +1,8 @@
-# DarshanCalendar India
+# DarshanSlot
 
 A free, ₹0 India temple darshan and official quota calendar.
 
-DarshanCalendar India helps families see when official online darshan and seva quotas open in IST, which days are calmer, what dress code and ID rules apply, and which verified trust or government portal to use.
+DarshanSlot helps families see when official online darshan and seva quotas open in IST, which days are calmer, what dress code and ID rules apply, and which verified trust or government portal to use.
 
 ## What it includes
 
@@ -31,4 +31,4 @@ npm run build
 
 Quota dates can shift around festivals. The linked official portal is always the final authority.
 
-DarshanCalendar India — A Shenick Jain Product
+DarshanSlot — A Shenick Jain Product

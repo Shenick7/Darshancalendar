@@ -44,7 +44,7 @@ export function foldLine(line: string): string {
 function buildVeventLines(quota: UpcomingQuota, now: Date): string[] {
   const start = quota.opensAt
   const end = new Date(start.getTime() + 30 * 60 * 1000)
-  const uid = `${quota.ruleId}-${toIcsUtc(start)}@darshancalendar.india`
+  const uid = `${quota.ruleId}-${toIcsUtc(start)}@darshanslot`
   const prefix = quota.kind === 'daily-check' ? 'Check official site: ' : 'Expected: '
   const summary = `${prefix}${quota.templeName}: ${quota.title}`
   const description = [
@@ -53,7 +53,7 @@ function buildVeventLines(quota: UpcomingQuota, now: Date): string[] {
       : `Expected opening (trust confirms monthly): ${quota.title} for ${quota.forLabel}.`,
     quota.detail,
     `Book only on the official portal: ${quota.officialUrl}`,
-    'DarshanCalendar India reminder. Verify the final notice on the official site.',
+    'DarshanSlot reminder. Verify the final notice on the official site.',
   ].join('\n')
 
   return [
@@ -91,7 +91,7 @@ export function buildQuotaBundleIcs(quotas: UpcomingQuota[], now: Date = new Dat
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//DarshanCalendar India//Quota Reminder//EN',
+    'PRODID:-//DarshanSlot//Quota Reminder//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     ...quotas.flatMap((quota) => buildVeventLines(quota, now)),
@@ -121,7 +121,7 @@ export function googleCalendarUrl(quota: UpcomingQuota): string {
       lead,
       quota.detail,
       `Book only on the official portal: ${quota.officialUrl}`,
-      'DarshanCalendar India reminder. Verify the final notice on the official site.',
+      'DarshanSlot reminder. Verify the final notice on the official site.',
     ].join('\n'),
   })
   return `https://calendar.google.com/calendar/render?${params.toString()}`
@@ -136,7 +136,7 @@ export function bundleIcsFileName(quotas: UpcomingQuota[], slug = 'ttd-bundle'):
   const safeSlug = slug.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '') || 'bundle'
   const first = quotas[0]
   const stamp = first ? istDateStamp(first.opensAt) : istDateStamp(new Date())
-  return `darshancalendar-${safeSlug}-${stamp}.ics`
+  return `darshanslot-${safeSlug}-${stamp}.ics`
 }
 
 function triggerIcsDownload(content: string, filename: string): void {

@@ -1,6 +1,6 @@
 {
-  "name": "DarshanCalendar India",
-  "short_name": "DarshanCalendar",
+  "name": "DarshanSlot",
+  "short_name": "DarshanSlot",
   "description": "Official Indian temple darshan and seva quota release calendar in IST, with crowd calendars and reminders.",
   "start_url": "/",
   "display": "standalone",

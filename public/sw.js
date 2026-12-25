@@ -1,4 +1,4 @@
-/* DarshanCalendar India — Web Push Service Worker (100% native, ₹0) */
+/* DarshanSlot — Web Push Service Worker (100% native, ₹0) */
 
 self.addEventListener('install', (event) => {
   event.waitUntil(self.skipWaiting());
@@ -10,10 +10,10 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('push', (event) => {
   let data = {
-    title: 'DarshanCalendar India',
+    title: 'DarshanSlot',
     body: 'An official temple darshan quota is opening soon.',
-    url: 'https://darshancalendar.vercel.app',
-    tag: 'darshancalendar-alert',
+    url: 'https://darshanslot.vercel.app',
+    tag: 'darshanslot-alert',
   };
 
   if (event.data) {
@@ -32,10 +32,10 @@ self.addEventListener('push', (event) => {
     body: data.body,
     icon: '/icon-192.png',
     badge: '/icon-192.png',
-    tag: data.tag || 'darshancalendar-alert',
+    tag: data.tag || 'darshanslot-alert',
     renotify: true,
     data: {
-      url: data.url || 'https://darshancalendar.vercel.app',
+      url: data.url || 'https://darshanslot.vercel.app',
     },
   };
 
@@ -46,7 +46,7 @@ self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const targetUrl =
     (event.notification.data && event.notification.data.url) ||
-    'https://darshancalendar.vercel.app';
+    'https://darshanslot.vercel.app';
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
