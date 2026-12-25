@@ -127,3 +127,31 @@ export function monthName(month: number): string {
     new Date(Date.UTC(2027, month - 1, 1)),
   )
 }
+
+/** "Tue, 19 Jan 2027" in IST. */
+export function formatIstDate(date: Date): string {
+  return new Intl.DateTimeFormat('en-IN', {
+    timeZone: IST,
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
+    .format(date)
+    .replace(/,\s*(\d{4})$/, ' $1')
+}
+
+/** "10:00 am" in IST. */
+export function formatIstTime(date: Date): string {
+  return new Intl.DateTimeFormat('en-IN', {
+    timeZone: IST,
+    hour: 'numeric',
+    minute: '2-digit',
+    hourCycle: 'h12',
+  }).format(date)
+}
+
+/** "25 Dec" in IST. */
+export function formatIstDayMonth(date: Date): string {
+  return new Intl.DateTimeFormat('en-IN', { timeZone: IST, day: 'numeric', month: 'short' }).format(date)
+}
