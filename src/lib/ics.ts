@@ -1,0 +1,82 @@
+import type { UpcomingQuota } from '../types'
+
+function pad(value: number): string {
+  return String(value).padStart(2, '0')
+}
+
+export function toIcsUtc(date: Date): string {
+  return (
+    `${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(date.getUTCDate())}` +
+    `T${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(date.getUTCSeconds())}Z`
+  )
+}
+
+function escapeIcs(value: string): string {
+  return value.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;')
+}
+
+function foldLine(line: string): string {
+  if (line.length <= 75) return line
+  const chunks = [line.slice(0, 75)]
+  let rest = line.slice(75)
+  while (rest.length > 0) {
+    chunks.push(` ${rest.slice(0, 74)}`)
+    rest = rest.slice(74)
+  }
+  return chunks.join('\r\n')
+}
+
+export function buildQuotaIcs(quota: UpcomingQuota, now: Date = new Date()): string {
+  const start = quota.opensAt
+  const end = new Date(start.getTime() + 30 * 60 * 1000)
+  const uid = `${quota.ruleId}-${toIcsUtc(start)}@darshancalendar.india`
+  const summary = `${quota.templeName}: ${quota.title}`
+  const description = [
+    `${quota.title} for ${quota.forLabel}.`,
+    quota.detail,
+    `Book only on the official portal: ${quota.officialUrl}`,
+    'DarshanCalendar India reminder — verify the final notice on the official site.',
+  ].join('\n')
+
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//DarshanCalendar India//Quota Reminder//EN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'BEGIN:VEVENT',
+    `UID:${uid}`,
+    `DTSTAMP:${toIcsUtc(now)}`,
+    `DTSTART:${toIcsUtc(start)}`,
+    `DTEND:${toIcsUtc(end)}`,
+    `SUMMARY:${escapeIcs(summary)}`,
+    `DESCRIPTION:${escapeIcs(description)}`,
+    `URL:${quota.officialUrl}`,
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    `DESCRIPTION:${escapeIcs(`Quota opens in 15 minutes: ${summary}`)}`,
+    'TRIGGER:-PT15M',
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ]
+
+  return `${lines.map(foldLine).join('\r\n')}\r\n`
+}
+
+export function icsFileName(quota: UpcomingQuota): string {
+  const stamp = toIcsUtc(quota.opensAt).slice(0, 8)
+  return `${quota.templeId}-${quota.ruleId}-${stamp}.ics`
+}
+
+export function downloadQuotaIcs(quota: UpcomingQuota): void {
+  const blob = new Blob([buildQuotaIcs(quota)], { type: 'text/calendar;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = icsFileName(quota)
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  URL.revokeObjectURL(url)
+}

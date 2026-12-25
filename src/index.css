@@ -1,0 +1,360 @@
+:root {
+  --ivory: #faf7f2;
+  --sand: #f1e6d4;
+  --paper: #fffdf9;
+  --maroon: #7a1f2b;
+  --maroon-deep: #54141d;
+  --saffron: #d97706;
+  --brass: #b0893e;
+  --ink: #2a211c;
+  --muted: #6b5b50;
+  --line: #e4d5c3;
+  --calm: #2f6f4e;
+  --moderate: #b0893e;
+  --high: #c05621;
+  --extreme: #9b1c1c;
+  --shadow: 0 10px 30px rgba(84, 20, 29, 0.08);
+  font-family: "Source Sans 3", "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--ivory);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; min-height: 100%; }
+body { background: var(--ivory); }
+button, input { font: inherit; }
+a { color: var(--maroon); }
+img, svg { max-width: 100%; }
+
+.app {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: 16px 14px 48px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 8px 0 16px;
+}
+
+.brand-kicker {
+  margin: 0;
+  color: var(--saffron);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.brand h1 {
+  margin: 2px 0 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(28px, 7vw, 44px);
+  line-height: 0.95;
+  color: var(--maroon);
+}
+
+.credit {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.clock {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+  min-width: 148px;
+  text-align: right;
+  box-shadow: var(--shadow);
+}
+
+.clock strong {
+  display: block;
+  color: var(--maroon);
+  font-size: 15px;
+}
+
+.clock span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.hero, .panel, .banner, .card, .sheet {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+.hero {
+  padding: 18px 16px;
+  background:
+    linear-gradient(180deg, rgba(217, 119, 6, 0.08), transparent 42%),
+    var(--paper);
+}
+
+.hero p { margin: 8px 0 0; color: var(--muted); }
+
+.banner {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-color: #e8c9a0;
+  background: #fff6ea;
+}
+
+.banner strong { color: var(--maroon); }
+
+.section-title {
+  margin: 26px 0 10px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 28px;
+  color: var(--maroon);
+}
+
+.quota-list, .temple-grid, .check-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.quota-card, .card {
+  padding: 14px;
+}
+
+.quota-card {
+  display: grid;
+  gap: 8px;
+}
+
+.quota-meta, .muted { color: var(--muted); font-size: 14px; }
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.btn, .pill, .icon-btn {
+  border: 0;
+  cursor: pointer;
+  border-radius: 999px;
+}
+
+.btn {
+  background: var(--maroon);
+  color: white;
+  padding: 10px 14px;
+  font-weight: 700;
+}
+
+.btn.secondary {
+  background: var(--sand);
+  color: var(--maroon-deep);
+}
+
+.btn.saffron {
+  background: var(--saffron);
+  color: white;
+}
+
+.btn:focus-visible, .pill:focus-visible, .icon-btn:focus-visible, input:focus-visible {
+  outline: 3px solid rgba(217, 119, 6, 0.45);
+  outline-offset: 2px;
+}
+
+.toolbar {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 14px;
+}
+
+.search {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill {
+  background: white;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 8px 12px;
+  white-space: nowrap;
+}
+
+.pill.active {
+  background: var(--maroon);
+  border-color: var(--maroon);
+  color: white;
+}
+
+.temple-grid {
+  grid-template-columns: 1fr;
+}
+
+.card h3 {
+  margin: 0 0 4px;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 24px;
+  color: var(--maroon);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #edf6ef;
+  color: #1f5a3a;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.flagship {
+  background: #fff1d6;
+  color: #8a4b08;
+}
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(42, 33, 28, 0.46);
+  z-index: 20;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.sheet {
+  width: min(560px, 100%);
+  height: 100%;
+  overflow: auto;
+  border-radius: 0;
+  padding: 16px 14px 32px;
+}
+
+.sheet h2 {
+  margin: 8px 0;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  color: var(--maroon);
+  font-size: 32px;
+}
+
+.check-grid {
+  grid-template-columns: 1fr;
+  margin: 12px 0;
+}
+
+.check {
+  background: var(--ivory);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.check h4 {
+  margin: 0 0 4px;
+  color: var(--maroon);
+}
+
+.calendar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 8px;
+}
+
+.calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.dow, .day {
+  text-align: center;
+  font-size: 12px;
+}
+
+.day {
+  min-height: 52px;
+  border: 0;
+  border-radius: 10px;
+  background: white;
+  padding: 4px 2px;
+}
+
+.day.calm { background: #e5f3ea; }
+.day.moderate { background: #f6edd8; }
+.day.high { background: #f8e0d2; }
+.day.extreme { background: #f6d5d5; }
+.day.selected { outline: 2px solid var(--maroon); }
+.day.empty { background: transparent; }
+.day.past { opacity: 0.45; }
+
+.legend, .best-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  align-items: center;
+}
+
+.best-days strong {
+  flex: 1 0 100%;
+}
+
+.swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.footer {
+  margin-top: 28px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.note {
+  margin-top: 12px;
+  padding: 12px;
+  background: var(--ivory);
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@media (min-width: 760px) {
+  .app { padding: 24px 24px 64px; }
+  .temple-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .check-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quota-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 420px) {
+  .topbar { flex-direction: column; }
+  .clock { text-align: left; width: 100%; }
+  .sheet { width: 100%; }
+}
