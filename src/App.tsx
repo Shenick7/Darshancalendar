@@ -202,12 +202,14 @@ function TirumalaPlanner({ temple, now }: { temple: Temple; now: Date }) {
             </>
           ) : (
             <>
-              <p className="plan-kicker">Quota for {result.visit.label} has opened</p>
-              <p className="plan-date">It was expected on {result.releaseLabel} IST</p>
+              <p className="plan-kicker">Already opened</p>
+              <p className="plan-date">The quota for {result.visit.label} has opened</p>
               <p className="muted">Check what is left on {temple.officialDomain}, or pick a later month to get the next opening.</p>
-              <a className="btn" href={temple.officialUrl} target="_blank" rel="noreferrer">
-                Open official portal
-              </a>
+              <div className="row">
+                <a className="btn" href={temple.officialUrl} target="_blank" rel="noreferrer">
+                  Open official portal
+                </a>
+              </div>
             </>
           )}
         </div>
