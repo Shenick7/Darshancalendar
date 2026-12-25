@@ -449,3 +449,31 @@ html, body { overflow-x: hidden; }
 @media (min-width: 760px) {
   .temple-grid, .check-grid, .quota-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* My Tirumala plan */
+.planner { margin-top: 18px; padding: 4px 16px 16px; display: grid; gap: 12px; }
+.planner .section-title { margin: 14px 0 0; }
+.planner > .muted { margin: 0; }
+.field { display: grid; gap: 6px; font-weight: 600; }
+.field select {
+  min-height: 48px;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+}
+.field .pills { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+.plan-result { display: grid; gap: 8px; padding: 14px; border-radius: 16px; background: var(--ivory); border: 1px solid var(--line); }
+.plan-result.upcoming { border-left: 6px solid var(--saffron); }
+.plan-result.released { border-left: 6px solid var(--muted); }
+.plan-result p { margin: 0; }
+.plan-kicker { color: var(--saffron); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.plan-date { font-family: "Cormorant Garamond", Georgia, serif; font-size: clamp(26px, 6.5vw, 34px); font-weight: 700; color: var(--maroon); line-height: 1.1; }
+.plan-countdown { font-size: 18px; }
+.btn:disabled { opacity: 0.6; cursor: progress; }
+@media (prefers-color-scheme: dark) {
+  .field select { background: var(--paper); color: var(--ink); }
+}
