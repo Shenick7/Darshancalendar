@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest'
+import { TEMPLES } from '../src/data/temples'
+import { verifyPortalInput } from '../src/lib/verifyDomain'
+
+describe('Fake Site Checker domain verifier', () => {
+  it('verifies exact official domains with https, www, bare domain, paths and query strings', () => {
+    const r1 = verifyPortalInput('https://ttdevasthanams.ap.gov.in/home?lang=en', TEMPLES)
+    expect(r1.status).toBe('verified')
+    expect(r1.temple?.id).toBe('tirumala')
+    expect(r1.isInsecureHttp).toBe(false)
+
+    const r2 = verifyPortalInput('www.shreejagannatha.in', TEMPLES)
+    expect(r2.status).toBe('verified')
+    expect(r2.temple?.id).toBe('jagannath')
+
+    const r3 = verifyPortalInput('online.sai.org.in/booking', TEMPLES)
+    expect(r3.status).toBe('verified')
+    expect(r3.temple?.id).toBe('shirdi')
+  })
+
+  it('flags insecure http:// on an otherwise official domain', () => {
+    const r = verifyPortalInput('http://ttdevasthanams.ap.gov.in', TEMPLES)
+    expect(r.status).toBe('verified')
+    expect(r.isInsecureHttp).toBe(true)
+  })
+
+  it('rejects subdomain spoofs and lookalike broker domains', () => {
+    const spoof1 = verifyPortalInput('https://ttdevasthanams.ap.gov.in.scam.com/darshan', TEMPLES)
+    expect(spoof1.status).toBe('unverified')
+    expect(spoof1.normalizedHost).toBe('ttdevasthanams.ap.gov.in.scam.com')
+
+    const spoof2 = verifyPortalInput('https://fake-ttdevasthanams.ap.gov.in', TEMPLES)
+    expect(spoof2.status).toBe('unverified')
+
+    const broker = verifyPortalInput('tirupati-vip-darshan-booking.in', TEMPLES)
+    expect(broker.status).toBe('unverified')
+    expect(broker.suggestions.some((t) => t.id === 'tirumala')).toBe(true)
+  })
+
+  it('extracts a URL from a pasted WhatsApp message', () => {
+    const msg = 'Book Tirupati VIP darshan fast at https://ttdevasthanams.ap.gov.in/home today'
+    const res = verifyPortalInput(msg, TEMPLES)
+    expect(res.status).toBe('verified')
+    expect(res.temple?.id).toBe('tirumala')
+  })
+
+  it('handles empty and invalid inputs gracefully', () => {
+    expect(verifyPortalInput('   ', TEMPLES).status).toBe('empty')
+    expect(verifyPortalInput('not a domain', TEMPLES).status).toBe('invalid')
+  })
+})

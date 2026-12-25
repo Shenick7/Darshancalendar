@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { getTemple } from '../src/data/temples'
 import { bestDaysThisMonth, crowdForDay, upcomingBestDays } from '../src/lib/crowd'
 
-describe('best-day planner', () => {
+describe('best-day planner & crowd scoping', () => {
   it('omits days that have already passed in the current month', () => {
     const temple = getTemple('tirumala')!
     const days = bestDaysThisMonth(temple, 2027, 1, '2027-01-10')
@@ -24,5 +24,39 @@ describe('best-day planner', () => {
     const temple = getTemple('tirumala')!
     expect(crowdForDay(temple, 2026, 12, 25).reasons).toContain('Vaikunta Dwara Darshanam (20–29 Dec)')
     expect(crowdForDay(temple, 2026, 12, 19).reasons.join(' ')).not.toContain('Dwara Darshanam')
+  })
+
+  it('marks Kedarnath & Badrinath as closed in winter and never recommends closed days as best days', () => {
+    const kedar = getTemple('kedarnath-badrinath')!
+    const winterDay = crowdForDay(kedar, 2026, 12, 26)
+    expect(winterDay.level).toBe('closed')
+    expect(bestDaysThisMonth(kedar, 2026, 12, '2026-12-25')).toHaveLength(0)
+    const upcoming = upcomingBestDays(kedar, 2026, 12, '2026-12-25')
+    expect(upcoming.days).toHaveLength(0)
+    // Open season (May–Oct) still works normally.
+    expect(crowdForDay(kedar, 2027, 9, 15).level).not.toBe('closed')
+  })
+
+  it('keeps Sabarimala Mandala Pooja and Vaikunta Ekadashi scoped to relevant shrines without duplicates', () => {
+    const golden = getTemple('golden-temple')!
+    const dec27 = crowdForDay(golden, 2026, 12, 27)
+    expect(dec27.reasons.join(' ')).not.toContain('Sabarimala')
+    expect(dec27.level).toBe('high') // Sunday weekend rush, not extreme Sabarimala festival
+
+    const dec20Golden = crowdForDay(golden, 2026, 12, 20)
+    expect(dec20Golden.reasons.join(' ')).not.toContain('Vaikunta')
+
+    const tirumala = getTemple('tirumala')!
+    const dec20Ttd = crowdForDay(tirumala, 2026, 12, 20)
+    expect(dec20Ttd.level).toBe('extreme')
+    const vaikuntaMentions = dec20Ttd.reasons.filter((r) => r.includes('Vaikunta Ekadashi') || r.includes('Mokshada'))
+    expect(vaikuntaMentions).toHaveLength(1)
+  })
+
+  it('marks New Year Day (1 Jan 2027) as extreme across major shrines', () => {
+    const shirdi = getTemple('shirdi')!
+    const jan1 = crowdForDay(shirdi, 2027, 1, 1)
+    expect(jan1.level).toBe('extreme')
+    expect(jan1.reasons).toContain("New Year's Day")
   })
 })

@@ -3,6 +3,7 @@ import type { CrowdLevel, DayCrowd, Temple } from '../types'
 import { daysInMonth, isoDate, weekdayOfIstDate } from './ist'
 
 const LEVEL_RANK: Record<CrowdLevel, number> = {
+  closed: -1,
   calm: 0,
   moderate: 1,
   high: 2,
@@ -14,7 +15,7 @@ function raise(current: CrowdLevel, next: CrowdLevel): CrowdLevel {
 }
 
 function isSummerHoliday(month: number, day: number): boolean {
-  return (month === 5 && day >= 10) || month === 6 && day <= 20
+  return (month === 5 && day >= 10) || (month === 6 && day <= 20)
 }
 
 function isShravanMonday(year: number, month: number, day: number, weekday: number): boolean {
@@ -26,6 +27,18 @@ function isShravanMonday(year: number, month: number, day: number, weekday: numb
 
 export function crowdForDay(temple: Temple, year: number, month: number, day: number): DayCrowd {
   const date = isoDate(year, month, day)
+
+  if (temple.id === 'kedarnath-badrinath') {
+    const open = month >= 5 && month <= 10
+    if (!open) {
+      return {
+        date,
+        level: 'closed',
+        reasons: ['Temples are usually closed for winter (Nov–Apr); confirm seasonal opening dates officially'],
+      }
+    }
+  }
+
   const weekday = weekdayOfIstDate(year, month, day)
   const reasons: string[] = []
   let level: CrowdLevel = 'calm'
@@ -41,8 +54,14 @@ export function crowdForDay(temple: Temple, year: number, month: number, day: nu
   const ekadashi = lookupNamed(EKADASHI, date)
   if (ekadashi) {
     const vishnuFamily = ['vishnu', 'krishna', 'rama', 'ayyappa'].includes(temple.tradition)
-    level = raise(level, vishnuFamily ? 'high' : 'moderate')
-    reasons.push(ekadashi.name)
+    if (vishnuFamily) {
+      const isVaikunta = ekadashi.name.toLowerCase().includes('vaikunta')
+      level = raise(level, isVaikunta ? 'extreme' : 'high')
+      reasons.push(ekadashi.name)
+    } else if (!ekadashi.name.toLowerCase().includes('vaikunta')) {
+      level = raise(level, 'moderate')
+      reasons.push(ekadashi.name)
+    }
   }
 
   const purnima = lookupNamed(PURNIMA, date)
@@ -85,17 +104,6 @@ export function crowdForDay(temple: Temple, year: number, month: number, day: nu
     }
   }
 
-  if (temple.id === 'kedarnath-badrinath') {
-    const open = month >= 5 && month <= 10
-    if (!open) {
-      return {
-        date,
-        level: 'calm',
-        reasons: ['Temples are usually closed for winter; confirm seasonal dates officially'],
-      }
-    }
-  }
-
   if (reasons.length === 0) {
     reasons.push('Regular weekday darshan')
   }
@@ -122,7 +130,7 @@ export function bestDaysThisMonth(
 
 /**
  * Best days from `fromDate` onward. When none are left this month, look at next month
- * so the planner never ends on "no good days".
+ * so the planner never ends on "no good days" unless the shrine is closed seasonally.
  */
 export function upcomingBestDays(
   temple: Temple,
@@ -134,7 +142,11 @@ export function upcomingBestDays(
   if (days.length > 0 || !fromDate) return { year, month, days, rolledOver: false }
   const nextYear = month === 12 ? year + 1 : year
   const nextMonth = month === 12 ? 1 : month + 1
-  return { year: nextYear, month: nextMonth, days: bestDaysThisMonth(temple, nextYear, nextMonth), rolledOver: true }
+  const nextDays = bestDaysThisMonth(temple, nextYear, nextMonth)
+  if (nextDays.length === 0) {
+    return { year, month, days: [], rolledOver: false }
+  }
+  return { year: nextYear, month: nextMonth, days: nextDays, rolledOver: true }
 }
 
 export const CROWD_LABEL: Record<CrowdLevel, string> = {
@@ -142,4 +154,5 @@ export const CROWD_LABEL: Record<CrowdLevel, string> = {
   moderate: 'Moderate',
   high: 'High / Weekend',
   extreme: 'Extreme / Festival',
+  closed: 'Closed (winter)',
 }

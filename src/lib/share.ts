@@ -5,10 +5,11 @@ import { templeUrl } from './site'
 function nextLine(next: UpcomingQuota | undefined, now: Date): string | null {
   if (!next) return null
   const when = formatCountdown(next.opensAt.getTime() - now.getTime())
-  return `Next: ${next.title} for ${next.forLabel} opens ${next.opensAtIstLabel} IST (${when}).`
+  const verb = next.kind === 'daily-check' ? 'check' : 'expected'
+  return `Next: ${next.title} for ${next.forLabel} (${verb} ${next.opensAtIstLabel} IST, ${when}).`
 }
 
-/** WhatsApp text: the next opening, the official portal, and a link back to plan. */
+/** WhatsApp text: the next expected opening, the official portal, and a link back to plan. */
 export function shareText(temple: Temple, next?: UpcomingQuota, now: Date = new Date()): string {
   return [
     `${temple.shortName}: darshan quota dates`,
@@ -23,7 +24,9 @@ export function shareText(temple: Temple, next?: UpcomingQuota, now: Date = new 
 
 /** X allows 280 characters, so keep it to the essentials. */
 export function shortShareText(temple: Temple, next?: UpcomingQuota): string {
-  const opening = next ? `${next.title} for ${next.forLabel} opens ${next.opensAtIstLabel} IST.` : 'Official quota dates and crowd calendar.'
+  const opening = next
+    ? `${next.title} for ${next.forLabel} — expected ${next.opensAtIstLabel} IST.`
+    : 'Official quota dates and crowd calendar.'
   return `${temple.shortName}: ${opening} Book only on ${temple.officialDomain}.`
 }
 
@@ -38,5 +41,5 @@ export function xShareUrl(temple: Temple, next?: UpcomingQuota): string {
 
 /** One line for a single opening, used with the share image. */
 export function quotaShareText(quota: UpcomingQuota): string {
-  return `${quota.templeName}: ${quota.title} for ${quota.forLabel} opens ${quota.opensAtIstLabel} IST. Book only on ${quota.officialDomain}.`
+  return `${quota.templeName}: ${quota.title} for ${quota.forLabel} — expected ${quota.opensAtIstLabel} IST. Book only on ${quota.officialDomain}.`
 }
