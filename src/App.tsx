@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ReleaseCalendar } from './components/ReleaseCalendar'
+import { TrustBadge } from './components/TrustBadge'
+import { DATASET_REVIEWED_ON, formatReviewedOn, templeReviewedOn, trustFromSourceKind } from './lib/trust'
 import { TraditionMotif, TtdTimelineBar } from './components/Icons'
 import { PushReminderControl } from './components/PushReminderControl'
 import { TEMPLES, getTemple } from './data/temples'
@@ -74,7 +77,8 @@ function QuotaCard({ quota, now }: { quota: UpcomingQuota; now: Date }) {
   const [reminded, setReminded] = useState(false)
   const msLeft = quota.opensAt.getTime() - now.getTime()
   const isUrgent = msLeft > 0 && msLeft <= FORTY_EIGHT_HOURS_MS
-  const timePrefix = quota.kind === 'daily-check' ? 'Daily check' : 'Expected'
+  const trust = trustFromSourceKind(quota.sourceKind)
+  const timePrefix = quota.kind === 'daily-check' ? 'Daily check' : trust.kind === 'confirmed' ? 'Opens' : trust.label
 
   return (
     <article className={`quota-card panel${isUrgent ? ' urgent' : ''}`}>
@@ -82,7 +86,8 @@ function QuotaCard({ quota, now }: { quota: UpcomingQuota; now: Date }) {
         <a className="badge badge-link" href={quota.officialUrl} target="_blank" rel="noreferrer">
           Official · {quota.officialDomain} ↗
         </a>
-        {isUrgent ? <span className="badge urgent-badge">Within 48h</span> : null}
+        {quota.kind === 'daily-check' ? null : <TrustBadge trust={trust} />}
+        {isUrgent ? <span className="badge urgent-badge">⏰ Within 48h</span> : null}
       </div>
       <strong>
         {quota.templeName} — {quota.title}
@@ -91,7 +96,7 @@ function QuotaCard({ quota, now }: { quota: UpcomingQuota; now: Date }) {
         For {quota.forLabel} · {timePrefix} {quota.opensAtIstLabel} IST ·{' '}
         <span className="countdown">{formatCountdown(msLeft)}</span>
       </div>
-      {quota.source ? <p className="source">Expected date · {quota.source}</p> : null}
+      {quota.source ? <p className="source">Source: {quota.source}</p> : null}
       <p className="muted">{quota.detail}</p>
       <div className="row">
         <a className="btn saffron" href={googleCalendarUrl(quota)} target="_blank" rel="noreferrer">
@@ -522,7 +527,8 @@ function TempleSheet({
         )}
         {checks.length > 0 ? (
           <div className="check-list">
-            <h4>Check on the official site</h4>
+            <h4>Awaiting official announcement</h4>
+            <p className="muted">No dated release we can stand behind for these. Check {temple.officialDomain}.</p>
             <ul>
               {checks.map((rule) => (
                 <li key={rule.id}>
@@ -576,6 +582,10 @@ function TempleSheet({
         </ul>
         <p className="note">
           Temple trusts occasionally shift quota dates around major festivals. Always verify the final release notice on {temple.officialDomain}.
+        </p>
+        <p className="muted small">
+          Rules last reviewed {formatReviewedOn(templeReviewedOn(temple))} · Source: {temple.officialDomain} ·{' '}
+          <a href={`/temples/${temple.id}/`}>Printable temple guide</a>
         </p>
       </aside>
     </div>
@@ -866,9 +876,10 @@ export default function App() {
 
   return (
     <div className="app">
+      <a className="skip-link" href="#main">Skip to content</a>
       <header className="topbar">
         <div className="brand">
-          <p className="brand-kicker">Official quota calendar · ₹0 static</p>
+          <p className="brand-kicker">Independent guide to official temple quotas · Free</p>
           <h1>Darshan Slot</h1>
           <p className="credit">A Shenick Jain Product</p>
         </div>
@@ -878,6 +889,7 @@ export default function App() {
         </div>
       </header>
 
+      <main id="main" tabIndex={-1}>
       <section className="hero">
         <strong>Know when official darshan quotas open in IST. Zero brokers, zero login.</strong>
         <p>
@@ -886,6 +898,7 @@ export default function App() {
         <nav className="quick-nav" aria-label="Sections">
           <a href="#plan">My Tirumala plan</a>
           <a href="#quotas">Tirumala quotas</a>
+          <a href="#calendar">Release calendar</a>
           <a href="#trip-planner">Trip planner</a>
           <a href="#verify-site">Verify link</a>
           <a href="#temples">20 temples</a>
@@ -930,6 +943,8 @@ export default function App() {
           </p>
         </section>
       ) : null}
+
+      <ReleaseCalendar now={now} onOpenTemple={setActiveId} />
 
       {flagship ? <TripMonthPlanner tirumala={flagship} now={now} /> : null}
 
@@ -1057,17 +1072,24 @@ export default function App() {
         )}
       </section>
 
+      </main>
+
       <footer className="footer">
-        <p>Darshan Slot — A Shenick Jain Product · Rules last reviewed 25 Dec 2026</p>
+        <p>Darshan Slot — A Shenick Jain Product · Rules last reviewed {formatReviewedOn(DATASET_REVIEWED_ON)}</p>
         <p>
           <a href="#plan">My Tirumala plan</a> · <a href="#quotas">Tirumala quotas</a> ·{' '}
-          <a href="#trip-planner">Trip planner</a> · <a href="#verify-site">Verify link</a> ·{' '}
-          <a href="#temples">Temples</a> ·{' '}
+          <a href="#calendar">Release calendar</a> · <a href="#trip-planner">Trip planner</a> ·{' '}
+          <a href="#verify-site">Verify link</a> · <a href="#temples">Temples</a> · <a href="/temples/">Temple guides</a> ·{' '}
           <a href="https://darshanslot.vercel.app/">darshanslot.vercel.app</a>
         </p>
         <p>
           Curated public information for devotees. Expected dates are confirmed by each trust monthly; the linked official portal is the final
           authority. Crowd colours are planning guidance, not a live occupancy feed.
+        </p>
+        <p className="disclaimer">
+          Darshan Slot is an independent, free planning guide. It is not run by, endorsed by or affiliated with any temple trust,
+          devasthanam or government body, and it never sells tickets or takes payments. Book only on the official portal linked on each
+          temple.
         </p>
       </footer>
 
