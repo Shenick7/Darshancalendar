@@ -96,6 +96,7 @@ export function upcomingQuotas(temples: Temple[], now: Date = new Date(), limit 
         forLabel: next.forLabel,
         msUntil: next.opensAt.getTime() - now.getTime(),
         source: rule.source,
+        sourceKind: rule.sourceKind,
       })
     }
   }
