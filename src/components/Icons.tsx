@@ -1,21 +1,10 @@
 import type { TempleTradition, UpcomingQuota } from '../types'
+import { localizeForLabel, type Locale, type Translator } from '../i18n'
 import { getIstParts } from '../lib/ist'
 
-const MOTIF_LABEL: Record<TempleTradition, string> = {
-  vishnu: 'Vaishnava tilak emblem',
-  shiva: 'Trishul emblem',
-  devi: 'Shakti lotus emblem',
-  krishna: 'Krishna flute and plume emblem',
-  sikh: 'Khanda emblem',
-  sai: 'Shirdi lamp emblem',
-  ayyappa: 'Ayyappa diya emblem',
-  ganesha: 'Ganesha arch emblem',
-  rama: 'Rama bow emblem',
-}
-
-export function TraditionMotif({ tradition }: { tradition: TempleTradition }) {
+export function TraditionMotif({ tradition, label }: { tradition: TempleTradition; label: string }) {
   return (
-    <span className="motif" title={MOTIF_LABEL[tradition]} aria-hidden="true">
+    <span className="motif" title={label} aria-hidden="true">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         {tradition === 'vishnu' && (
           <>
@@ -84,13 +73,13 @@ export function TraditionMotif({ tradition }: { tradition: TempleTradition }) {
 }
 
 const TTD_STOPS = [
-  { day: 19, label: '19th', short: 'Arjitha e-Dip' },
-  { day: 22, label: '22nd', short: 'Kalyanam & Virtual' },
-  { day: 23, label: '23rd', short: 'Angapradakshinam · SRIVANI · Senior quota' },
-  { day: 24, label: '24th', short: '₹300 SED & Rooms' },
-]
+  { day: 19, labelKey: 'timeline19', shortKey: 'timelineStop19' },
+  { day: 22, labelKey: 'timeline22', shortKey: 'timelineStop22' },
+  { day: 23, labelKey: 'timeline23', shortKey: 'timelineStop23' },
+  { day: 24, labelKey: 'timeline24', shortKey: 'timelineStop24' },
+] as const
 
-export function TtdTimelineBar({ quotas, now }: { quotas: UpcomingQuota[]; now: Date }) {
+export function TtdTimelineBar({ quotas, now, locale, t }: { quotas: UpcomingQuota[]; now: Date; locale: Locale; t: Translator }) {
   const nextQuota = quotas[0]
   if (!nextQuota) return null
   const nextParts = getIstParts(nextQuota.opensAt)
@@ -99,10 +88,10 @@ export function TtdTimelineBar({ quotas, now }: { quotas: UpcomingQuota[]; now: 
   const sameReleaseMonth = nowParts.year === nextParts.year && nowParts.month === nextParts.month
 
   return (
-    <div className="ttd-timeline" aria-label="Tirumala monthly 19th to 24th quota timeline">
+    <div className="ttd-timeline" aria-label={t('timelineAria')}>
       <div className="ttd-timeline-head">
-        <strong>TTD 19th–24th IST cycle</strong>
-        <span className="muted">Next window for {nextQuota.forLabel}</span>
+        <strong>{t('timelineHead')}</strong>
+        <span className="muted">{t('timelineNext', { label: localizeForLabel(locale, nextQuota.forLabel) })}</span>
       </div>
       <ol className="ttd-stops">
         {TTD_STOPS.map((stop) => {
@@ -112,8 +101,8 @@ export function TtdTimelineBar({ quotas, now }: { quotas: UpcomingQuota[]; now: 
           return (
             <li key={stop.day} className={`ttd-stop ${state}`}>
               <span className="ttd-stop-dot" aria-hidden="true" />
-              <strong>{stop.label}</strong>
-              <span>{stop.short}</span>
+              <strong>{t(stop.labelKey)}</strong>
+              <span>{t(stop.shortKey)}</span>
             </li>
           )
         })}
