@@ -29,7 +29,6 @@ export const QUOTA_RULES = [
   { id: 'ttd-rooms', templeId: 'tirumala', templeName: 'Tirumala TTD', title: 'Tirumala & Tirupati Accommodation', officialUrl: 'https://ttdevasthanams.ap.gov.in', cadence: { kind: 'monthly', day: 24, hour: 15, minute: 0, monthsAhead: 3 } },
   // Sabarimala Makaravilakku Virtual-Q
   { id: 'sabarimala-makara-1', templeId: 'sabarimala', templeName: 'Sabarimala', title: 'Makaravilakku Virtual-Q (first half)', officialUrl: 'https://sabarimalaonline.org', cadence: { kind: 'fixed', year: 2026, month: 12, day: 26, hour: 10, minute: 0, forLabel: '30 Dec – 14 Jan darshan' } },
-  { id: 'sabarimala-makara-2', templeId: 'sabarimala', templeName: 'Sabarimala', title: 'Makaravilakku Virtual-Q (remaining slots)', officialUrl: 'https://sabarimalaonline.org', cadence: { kind: 'fixed', year: 2027, month: 1, day: 7, hour: 10, minute: 0, forLabel: '30 Dec – 14 Jan darshan' } },
 ];
 
 const MONTH_NAMES = [

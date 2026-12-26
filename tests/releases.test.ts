@@ -26,7 +26,7 @@ describe('release calendar', () => {
   })
 
   it('marks press-reported dates as Reported, never Confirmed', () => {
-    const { from, to } = monthRange(2027, 1)
+    const { from, to } = monthRange(2026, 12)
     const sabari = releasesBetween(TEMPLES, from, to, now).filter((event) => event.templeId === 'sabarimala')
     expect(sabari.length).toBeGreaterThan(0)
     expect(sabari.every((event) => event.trust.kind === 'reported')).toBe(true)
