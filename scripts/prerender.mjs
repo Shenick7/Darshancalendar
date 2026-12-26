@@ -370,7 +370,7 @@ ${m.items.map(row).join('\n')}
 </ul></section>`)
     .join('\n')
   const awaitingHtml = awaiting.length
-    ? `<section class="fest-month fest-undated"><h2>${escapeHtml(t('festAwaitingSummary', { n: awaiting.length }))}</h2>
+    ? `<section class="fest-month fest-undated"><h2>${escapeHtml(t('festAwaitingSummary', { n: '\u0000' })).replace('\u0000', `<span class="undated-count">${awaiting.length}</span>`)}</h2>
 <p>${escapeHtml(t('festAwaitingNote'))}</p>
 <ul>
 ${awaiting
