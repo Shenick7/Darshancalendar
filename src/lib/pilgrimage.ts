@@ -28,6 +28,10 @@ export interface BookingStep {
   /** When the quota for this visit opens; null when no date can be stood behind. */
   opensAt: Date | null
   opensLabel: string
+  /** Structured form of opensLabel so the UI can localize it. */
+  opensKind: 'monthly' | 'fixed' | 'daily' | 'awaiting'
+  forLabel?: string
+  dailyTime?: string
   passed: boolean
   source?: string
 }
@@ -117,20 +121,22 @@ export function bookingForVisit(rule: QuotaRule, date: string, now: Date): Booki
       ...base,
       opensAt,
       passed,
+      opensKind: 'monthly',
+      forLabel: `${monthName(visit.month)} ${visit.year}`,
       opensLabel: `${passed ? 'Opened' : `${trust.label}:`} ${formatIstDateTime(opensAt)} IST (quota for ${monthName(visit.month)} ${visit.year})`,
     }
   }
   if (rule.status === 'expected' && c.kind === 'fixed') {
     const opensAt = istWallTimeToUtc(c.year, c.month, c.day, c.hour, c.minute)
     const passed = opensAt.getTime() <= now.getTime()
-    return { ...base, opensAt, passed, opensLabel: `${passed ? 'Opened' : `${trust.label}:`} ${formatIstDateTime(opensAt)} IST (${c.forLabel})` }
+    return { ...base, opensAt, passed, opensKind: 'fixed', forLabel: c.forLabel, opensLabel: `${passed ? 'Opened' : `${trust.label}:`} ${formatIstDateTime(opensAt)} IST (${c.forLabel})` }
   }
   if (rule.status === 'expected' && (c.kind === 'daily' || c.kind === 'daysAhead')) {
     const h = c.hour % 12 === 0 ? 12 : c.hour % 12
     const label = `${h}:${String(c.minute).padStart(2, '0')} ${c.hour < 12 ? 'AM' : 'PM'}`
-    return { ...base, opensAt: null, passed: false, opensLabel: `Opens daily at ${label} IST` }
+    return { ...base, opensAt: null, passed: false, opensKind: 'daily', dailyTime: label, opensLabel: `Opens daily at ${label} IST` }
   }
-  return { ...base, opensAt: null, passed: false, opensLabel: 'Awaiting official announcement — check the official portal' }
+  return { ...base, opensAt: null, passed: false, opensKind: 'awaiting', opensLabel: 'Awaiting official announcement — check the official portal' }
 }
 
 const SENIOR_HINT = /senior|differently abled/i

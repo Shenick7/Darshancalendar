@@ -68,8 +68,9 @@ export function istDateStamp(date: Date): string {
   return `${parts.year}${String(parts.month).padStart(2, '0')}${String(parts.day).padStart(2, '0')}`
 }
 
-export function formatIstClock(date: Date = new Date()): string {
-  return new Intl.DateTimeFormat('en-IN', {
+export function formatIstClock(date: Date = new Date(), localeTag = 'en-IN'): string {
+  return new Intl.DateTimeFormat(localeTag, {
+    numberingSystem: 'latn',
     timeZone: IST,
     weekday: 'short',
     day: '2-digit',
@@ -82,8 +83,9 @@ export function formatIstClock(date: Date = new Date()): string {
   }).format(date)
 }
 
-export function formatIstDateTime(date: Date): string {
-  return new Intl.DateTimeFormat('en-IN', {
+export function formatIstDateTime(date: Date, localeTag = 'en-IN'): string {
+  return new Intl.DateTimeFormat(localeTag, {
+    numberingSystem: 'latn',
     timeZone: IST,
     weekday: 'short',
     day: 'numeric',
@@ -95,8 +97,9 @@ export function formatIstDateTime(date: Date): string {
   }).format(date)
 }
 
-export function formatIstMonthYear(year: number, month: number): string {
-  return new Intl.DateTimeFormat('en-IN', {
+export function formatIstMonthYear(year: number, month: number, localeTag = 'en-IN'): string {
+  return new Intl.DateTimeFormat(localeTag, {
+    numberingSystem: 'latn',
     timeZone: IST,
     month: 'long',
     year: 'numeric',
@@ -116,30 +119,50 @@ export function weekdayOfIstDate(year: number, month: number, day: number): numb
   return getIstParts(istWallTimeToUtc(year, month, day, 12, 0)).weekday
 }
 
-export function formatCountdown(msUntil: number): string {
-  if (msUntil <= 0) return 'opening now'
+export interface CountdownLabels {
+  now: string
+  sec: (n: number) => string
+  daysHours: (d: number, h: number) => string
+  dayHours: (d: number, h: number) => string
+  hoursMin: (h: number, m: number) => string
+  min: (m: number) => string
+}
+
+const EN_COUNTDOWN: CountdownLabels = {
+  now: 'opening now',
+  sec: (n) => `in ${n} sec`,
+  daysHours: (d, h) => `in ${d} days ${h} hr`,
+  dayHours: (d, h) => `in ${d} day ${h} hr`,
+  hoursMin: (h, m) => `in ${h} hr ${m} min`,
+  min: (m) => `in ${m} min`,
+}
+
+/** Countdown text; the millisecond value is timezone/locale independent. */
+export function formatCountdown(msUntil: number, labels: CountdownLabels = EN_COUNTDOWN): string {
+  if (msUntil <= 0) return labels.now
   if (msUntil < 60000) {
     const seconds = Math.max(1, Math.ceil(msUntil / 1000))
-    return `in ${seconds} sec`
+    return labels.sec(seconds)
   }
   const totalMinutes = Math.floor(msUntil / 60000)
   const days = Math.floor(totalMinutes / (60 * 24))
   const hours = Math.floor((totalMinutes % (60 * 24)) / 60)
   const minutes = totalMinutes % 60
-  if (days > 0) return `in ${days} day${days === 1 ? '' : 's'} ${hours} hr`
-  if (hours > 0) return `in ${hours} hr ${minutes} min`
-  return `in ${minutes} min`
+  if (days > 0) return days === 1 ? labels.dayHours(days, hours) : labels.daysHours(days, hours)
+  if (hours > 0) return labels.hoursMin(hours, minutes)
+  return labels.min(minutes)
 }
 
-export function monthName(month: number): string {
-  return new Intl.DateTimeFormat('en-IN', { month: 'long', timeZone: 'UTC' }).format(
+export function monthName(month: number, localeTag = 'en-IN'): string {
+  return new Intl.DateTimeFormat(localeTag, { month: 'long', timeZone: 'UTC', numberingSystem: 'latn' }).format(
     new Date(Date.UTC(2027, month - 1, 1)),
   )
 }
 
 /** "Tue, 19 Jan 2027" in IST. */
-export function formatIstDate(date: Date): string {
-  return new Intl.DateTimeFormat('en-IN', {
+export function formatIstDate(date: Date, localeTag = 'en-IN'): string {
+  return new Intl.DateTimeFormat(localeTag, {
+    numberingSystem: 'latn',
     timeZone: IST,
     weekday: 'short',
     day: 'numeric',
@@ -151,8 +174,9 @@ export function formatIstDate(date: Date): string {
 }
 
 /** "10:00 am" in IST. */
-export function formatIstTime(date: Date): string {
-  return new Intl.DateTimeFormat('en-IN', {
+export function formatIstTime(date: Date, localeTag = 'en-IN'): string {
+  return new Intl.DateTimeFormat(localeTag, {
+    numberingSystem: 'latn',
     timeZone: IST,
     hour: 'numeric',
     minute: '2-digit',
@@ -161,6 +185,6 @@ export function formatIstTime(date: Date): string {
 }
 
 /** "25 Dec" in IST. */
-export function formatIstDayMonth(date: Date): string {
-  return new Intl.DateTimeFormat('en-IN', { timeZone: IST, day: 'numeric', month: 'short' }).format(date)
+export function formatIstDayMonth(date: Date, localeTag = 'en-IN'): string {
+  return new Intl.DateTimeFormat(localeTag, { timeZone: IST, day: 'numeric', month: 'short', numberingSystem: 'latn' }).format(date)
 }

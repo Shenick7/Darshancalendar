@@ -168,7 +168,7 @@ ${rule.source ? `<p class="source"><strong>Source:</strong> ${escapeHtml(rule.so
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><p class="kicker">Darshan Slot · independent temple quota guide</p>
-<p><a href="/">Home</a> · <a href="/temples/">All temple guides</a> · <a href="/?temple=${temple.id}">Open interactive planner</a></p></header>
+<p><a href="/">Home</a> · <a href="/temples/">All temple guides</a> · <a href="/?temple=${temple.id}">Open interactive planner</a></p><nav aria-label="Language / भाषा"><p>Planner in your language: <a href="/?lang=ta" lang="ta">தமிழ்</a> · <a href="/?lang=te" lang="te">తెలుగు</a> · <a href="/?lang=hi" lang="hi">हिन्दी</a> · <a href="/?lang=kn" lang="kn">ಕನ್ನಡ</a> · <a href="/?lang=mr" lang="mr">मराठी</a> · <a href="/?lang=bn" lang="bn">বাংলা</a> · <a href="/">English</a>. This guide page is in English.</p></nav></header>
 <main id="main">
 <h1>${escapeHtml(temple.name)}</h1>
 <p class="meta">${escapeHtml(temple.city)}, ${escapeHtml(temple.state)} · ${escapeHtml(temple.deity)}</p>
@@ -225,7 +225,7 @@ export function renderTemplesIndex(temples, { lastReviewedLabel } = {}) {
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><p class="kicker">Darshan Slot · independent temple quota guide</p>
-<p><a href="/">Home</a></p></header>
+<p><a href="/">Home</a></p><nav aria-label="Language / भाषा"><p>Planner in your language: <a href="/?lang=ta" lang="ta">தமிழ்</a> · <a href="/?lang=te" lang="te">తెలుగు</a> · <a href="/?lang=hi" lang="hi">हिन्दी</a> · <a href="/?lang=kn" lang="kn">ಕನ್ನಡ</a> · <a href="/?lang=mr" lang="mr">मराठी</a> · <a href="/?lang=bn" lang="bn">বাংলা</a> · <a href="/">English</a>. This guide page is in English.</p></nav></header>
 <main id="main">
 <h1>Temple darshan guides</h1>
 <p>Quota status, dress code, ID rules and the verified official booking portal for 20 major Indian shrines. Rules last reviewed ${escapeHtml(lastReviewedLabel)}.</p>

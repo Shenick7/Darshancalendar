@@ -9,9 +9,6 @@ export const DEFAULT_LEAD_MINUTES = [1440, 15] as const
 /** The reminder worker's QUOTA_RULES cover only these shrines (tests keep the two in step). */
 export const PUSH_COVERED_TEMPLE_IDS = ['tirumala', 'sabarimala'] as const
 
-export const PUSH_UNSUPPORTED_NOTE =
-  'Phone alerts cover only Tirumala and Sabarimala for now. Use the calendar reminder on any quota below instead.'
-
 export function isPushCoveredTemple(templeId: string): boolean {
   return (PUSH_COVERED_TEMPLE_IDS as readonly string[]).includes(templeId)
 }

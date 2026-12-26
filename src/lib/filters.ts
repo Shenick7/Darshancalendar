@@ -17,7 +17,7 @@ export function normalizeSearch(value: string): string {
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
-    .replace(/[^a-z0-9.]+/g, ' ')
+    .replace(/[^\p{L}\p{M}\p{N}.]+/gu, ' ')
     .trim()
 }
 

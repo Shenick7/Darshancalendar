@@ -1,8 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import { TEMPLES } from '../data/temples'
-import { CROWD_LABEL } from '../lib/crowd'
 import { downloadQuotaIcs } from '../lib/ics'
 import { formatIstDateTime } from '../lib/ist'
+import {
+  crowdLabelText,
+  displayTempleName,
+  intlTag,
+  localizeForLabel,
+  quotaTitle,
+  trustLabel,
+  type I18nProps,
+} from '../i18n'
 import {
   MAX_STOPS,
   buildItinerary,
@@ -67,7 +75,7 @@ function Counter({ label, value, onChange }: { label: string; value: number; onC
   )
 }
 
-export function PilgrimagePlanner({ now }: { now: Date }) {
+export function PilgrimagePlanner({ now, locale, t }: { now: Date } & I18nProps) {
   const [input, setInput] = useState<PilgrimageInput>(initialInput)
   const [addId, setAddId] = useState(TEMPLES[0].id)
   const [addDate, setAddDate] = useState('')
@@ -104,7 +112,7 @@ export function PilgrimagePlanner({ now }: { now: Date }) {
     const url = `${SITE_URL}/#${HASH_KEY}${encodePlan(input)}`
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'My pilgrimage plan · Darshan Slot', url })
+        await navigator.share({ title: t('pilShareTitle'), url })
         return
       }
       await navigator.clipboard.writeText(url)
@@ -127,100 +135,117 @@ export function PilgrimagePlanner({ now }: { now: Date }) {
 
   return (
     <section className="panel tool-panel" id="pilgrimage" aria-labelledby="pilgrimage-title">
-      <p className="brand-kicker">Up to {MAX_STOPS} temples · no login</p>
+      <p className="brand-kicker">{t('pilKicker', { n: MAX_STOPS })}</p>
       <h2 className="section-title compact" id="pilgrimage-title">
-        Pilgrimage planner
+        {t('pilTitle')}
       </h2>
-      <p className="muted">
-        Add temples and visit dates. You get when to book, what to carry and what to check, from the same reviewed data. Saved on this
-        device only.
-      </p>
+      <p className="muted">{t('pilIntro')}</p>
+      {locale !== 'en' ? <p className="muted">{t('detailsEnglishNote')}</p> : null}
 
       <fieldset className="planner-form">
-        <legend className="sr-only">Add a temple visit</legend>
+        <legend className="sr-only">{t('pilAddLegend')}</legend>
         <label className="field">
-          <span>Temple</span>
+          <span>{t('calTemple')}</span>
           <select value={addId} onChange={(event) => setAddId(event.target.value)}>
             {TEMPLES.map((temple) => (
               <option key={temple.id} value={temple.id}>
-                {temple.shortName} — {temple.city}
+                {displayTempleName(locale, temple).short} — {displayTempleName(locale, temple).place}
               </option>
             ))}
           </select>
         </label>
         <label className="field">
-          <span>Visit date</span>
+          <span>{t('pilVisitDate')}</span>
           <input type="date" min={minDate} value={addDate} onChange={(event) => setAddDate(event.target.value)} />
         </label>
         <button className="btn" type="button" onClick={addStop} disabled={!addDate || input.stops.length >= MAX_STOPS}>
-          Add to plan
+          {t('pilAdd')}
         </button>
       </fieldset>
-      {input.stops.length >= MAX_STOPS ? <p className="muted small">Plans hold up to {MAX_STOPS} temples.</p> : null}
+      {input.stops.length >= MAX_STOPS ? <p className="muted small">{t('pilMaxNote', { n: MAX_STOPS })}</p> : null}
 
       <fieldset className="planner-form">
-        <legend className="sr-only">Travellers and needs</legend>
-        <Counter label="Adults" value={input.adults} onChange={(adults) => update({ adults })} />
-        <Counter label="Children" value={input.children} onChange={(children) => update({ children })} />
-        <Counter label="Senior citizens" value={input.seniors} onChange={(seniors) => update({ seniors })} />
+        <legend className="sr-only">{t('pilTravellersLegend')}</legend>
+        <Counter label={t('pilAdults')} value={input.adults} onChange={(adults) => update({ adults })} />
+        <Counter label={t('pilChildren')} value={input.children} onChange={(children) => update({ children })} />
+        <Counter label={t('pilSeniors')} value={input.seniors} onChange={(seniors) => update({ seniors })} />
         <label className="field">
-          <span>Travel by</span>
+          <span>{t('pilTravelBy')}</span>
           <select value={input.transport} onChange={(event) => update({ transport: event.target.value as Transport })}>
-            <option value="train">Train</option>
-            <option value="flight">Flight</option>
-            <option value="road">Road</option>
+            <option value="train">{t('pilTrain')}</option>
+            <option value="flight">{t('pilFlight')}</option>
+            <option value="road">{t('pilRoad')}</option>
           </select>
         </label>
         <label className="check-inline">
-          <input type="checkbox" checked={input.needsStay} onChange={(event) => update({ needsStay: event.target.checked })} /> Need a stay
+          <input type="checkbox" checked={input.needsStay} onChange={(event) => update({ needsStay: event.target.checked })} /> {t('pilNeedStay')}
         </label>
         <label className="check-inline">
           <input type="checkbox" checked={input.accessibility} onChange={(event) => update({ accessibility: event.target.checked })} />{' '}
-          Wheelchair or limited walking
+          {t('pilAccessibility')}
         </label>
       </fieldset>
 
       {itinerary.length === 0 ? (
-        <p className="note empty">No temples in your plan yet. Pick a temple and a date above.</p>
+        <p className="note empty">{t('pilEmpty')}</p>
       ) : (
         <div className="itinerary" id="itinerary">
-          <h3 className="print-only">Darshan Slot pilgrimage plan</h3>
+          <h3 className="print-only">{t('pilPrintTitle')}</h3>
           {itinerary.map((stop, index) => (
             <article className="itinerary-stop" key={`${stop.temple.id}-${stop.date}-${index}`}>
               <div className="row spread">
                 <h3>
-                  {index + 1}. {stop.temple.shortName} · {stop.dateLabel}
+                  {index + 1}. {displayTempleName(locale, stop.temple).short} ·{' '}
+                  {new Intl.DateTimeFormat(intlTag(locale), {
+                    timeZone: 'UTC',
+                    weekday: 'long',
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric',
+                    numberingSystem: 'latn',
+                  }).format(new Date(`${stop.date}T00:00:00Z`))}
                 </h3>
                 <button
                   className="btn secondary small-btn no-print"
                   type="button"
-                  aria-label={`Remove ${stop.temple.shortName} on ${stop.dateLabel}`}
+                  aria-label={t('pilRemoveAria', { name: displayTempleName(locale, stop.temple).short, date: stop.dateLabel })}
                   onClick={() =>
                     update({ stops: input.stops.filter((item) => !(item.templeId === stop.temple.id && item.date === stop.date)) })
                   }
                 >
-                  Remove
+                  {t('pilRemove')}
                 </button>
               </div>
               <p className="muted">
-                Crowd estimate: {CROWD_LABEL[stop.crowd.level]}
-                {stop.crowd.reasons.length > 0 ? ` (${stop.crowd.reasons.join('; ')})` : ''}. Rule-of-thumb from weekends and
-                festival dates, not live data.
+                {t('pilCrowd', { level: crowdLabelText(t, stop.crowd.level) })}
+                {stop.crowd.reasons.length > 0 ? ` (${stop.crowd.reasons.join('; ')})` : ''}. {t('pilCrowdNote')}
               </p>
-              <h4>When to book</h4>
+              <h4>{t('pilWhenBook')}</h4>
               <ul className="booking-steps">
                 {stop.booking.map((step) => {
                   const quota = asQuota(stop, step)
                   return (
                     <li key={step.ruleId}>
-                      <strong>{step.title}</strong> <TrustBadge trust={step.trust} />
+                      <strong>{quotaTitle(locale, step.ruleId) ?? step.title}</strong>{' '}
+                      <TrustBadge trust={step.trust} t={t} />
+                      {locale !== 'en' ? <small className="orig-name">{step.title}</small> : null}
                       <br />
-                      {step.opensLabel}
+                      {step.opensKind === 'awaiting'
+                        ? t('bookAwaiting')
+                        : step.opensKind === 'daily'
+                          ? t('bookDaily', { time: step.dailyTime ?? '' })
+                          : step.opensAt
+                            ? t(step.passed ? (step.opensKind === 'monthly' ? 'bookOpened' : 'bookOpenedFixed') : step.opensKind === 'monthly' ? 'bookTrustOpens' : 'bookTrustFixed', {
+                                trust: trustLabel(t, step.trust.kind),
+                                date: formatIstDateTime(step.opensAt, intlTag(locale)),
+                                label: localizeForLabel(locale, step.forLabel ?? ''),
+                              })
+                            : step.opensLabel}
                       {quota ? (
                         <>
                           {' '}
                           <button className="btn secondary small-btn no-print" type="button" onClick={() => downloadQuotaIcs(quota)}>
-                            Reminder (.ics)
+                            {t('pilReminderIcs')}
                           </button>
                         </>
                       ) : null}
@@ -230,42 +255,73 @@ export function PilgrimagePlanner({ now }: { now: Date }) {
               </ul>
               <p>
                 <a href={stop.temple.officialUrl} target="_blank" rel="noopener noreferrer">
-                  Book only on {stop.temple.officialDomain} ↗
+                  {t('pilBookOnly', { domain: stop.temple.officialDomain })}
                 </a>
               </p>
-              <h4>Carry</h4>
+              <h4>{t('pilCarry')}</h4>
               <ul>
-                {stop.documents.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
+                <li>
+                  {input.adults + input.seniors > 0 ? `${input.adults + input.seniors} × ` : ''}
+                  {stop.temple.idProof}
+                </li>
+                {input.children > 0 ? (
+                  <li>{t('docChildren', { n: input.children, domain: stop.temple.officialDomain })}</li>
+                ) : null}
+                <li>{t('docConfirmation')}</li>
               </ul>
-              <h4>Travel and notes</h4>
+              <h4>{t('pilTravelNotes')}</h4>
               <ul>
-                <li>{stop.travel}</li>
-                {stop.notes.map((note) => (
-                  <li key={note}>{note}</li>
-                ))}
+                <li>
+                  {input.transport === 'flight'
+                    ? t('travelAirport', { place: stop.temple.nearestAirport })
+                    : input.transport === 'train'
+                      ? t('travelRail', { place: stop.temple.nearestRail })
+                      : t('travelRoad', { place: stop.temple.nearestRail })}
+                </li>
+                <li>{t('noteDress', { text: stop.temple.dressCode })}</li>
+                <li>{t('noteLocker', { text: stop.temple.lockerRules })}</li>
+                {input.seniors > 0 ? (
+                  <li>
+                    {(() => {
+                      const rule = stop.temple.quotas.find((q) => /senior|differently abled/i.test(q.title))
+                      return rule
+                        ? t('noteSeniorRule', { title: quotaTitle(locale, rule.id) ?? rule.title })
+                        : t('noteSeniorNone', { domain: stop.temple.officialDomain })
+                    })()}
+                  </li>
+                ) : null}
+                {input.accessibility ? <li>{t('noteAccessibility', { domain: stop.temple.officialDomain })}</li> : null}
+                {input.needsStay ? (
+                  <li>
+                    {(() => {
+                      const rule = stop.temple.quotas.find((q) => /room|accommodation|sarai|stay/i.test(q.title))
+                      return rule
+                        ? t('noteStayRule', {
+                            title: quotaTitle(locale, rule.id) ?? rule.title,
+                            domain: stop.temple.officialDomain,
+                          })
+                        : t('noteStayNone')
+                    })()}
+                  </li>
+                ) : null}
               </ul>
             </article>
           ))}
           <div className="row no-print">
             <button className="btn saffron" type="button" onClick={share}>
-              Share plan link
+              {t('pilShare')}
             </button>
             <button className="btn secondary" type="button" onClick={print}>
-              Print plan
+              {t('pilPrint')}
             </button>
             <button className="btn secondary" type="button" onClick={() => update({ stops: [] })}>
-              Clear plan
+              {t('pilClear')}
             </button>
             <span role="status" className="muted">
-              {shareState === 'copied' ? 'Link copied.' : shareState === 'error' ? 'Could not share. Copy the address bar instead.' : ''}
+              {shareState === 'copied' ? t('pilShareCopied') : shareState === 'error' ? t('pilShareError') : ''}
             </span>
           </div>
-          <p className="muted small">
-            Built from Darshan Slot’s reviewed data. Booking dates marked Expected or Reported can change; the official portal is the final
-            authority.
-          </p>
+          <p className="muted small">{t('pilFootnote')}</p>
         </div>
       )}
     </section>

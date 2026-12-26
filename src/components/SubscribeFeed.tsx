@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { FEED_PATHS, feedUrl, googleSubscribeUrl, webcalUrl } from '../lib/site'
+import type { Translator } from '../i18n'
 
 /**
  * Subscribe once: the calendar app keeps re-reading the feed, so when a date is
  * corrected on Darshan Slot the phone's calendar updates by itself.
  */
-export function SubscribeFeed() {
+export function SubscribeFeed({ t }: { t: Translator }) {
   const [copied, setCopied] = useState(false)
   const path = FEED_PATHS.tirumala
 
@@ -19,28 +20,23 @@ export function SubscribeFeed() {
 
   return (
     <section className="panel feed-panel" aria-labelledby="feed-title">
-      <p className="brand-kicker">Subscribe once</p>
+      <p className="brand-kicker">{t('feedKicker')}</p>
       <h2 className="section-title compact" id="feed-title">
-        Every Tirumala quota opening, in your calendar
+        {t('feedTitle')}
       </h2>
-      <p className="muted">
-        Add it once. Each month&rsquo;s expected openings for the next six months appear with 1-day and 15-minute alarms, and they
-        update by themselves when TTD&rsquo;s notice changes a date.
-      </p>
+      <p className="muted">{t('feedBody')}</p>
       <div className="row">
         <a className="btn saffron" href={googleSubscribeUrl(path)} target="_blank" rel="noreferrer">
-          Add to Google Calendar
+          {t('addGoogleCalendar')}
         </a>
         <a className="btn secondary" href={webcalUrl(path)}>
-          Add to iPhone or Mac
+          {t('feedApple')}
         </a>
         <button className="btn secondary" type="button" onClick={copyLink}>
-          {copied ? 'Link copied' : 'Copy calendar link'}
+          {copied ? t('linkCopied') : t('feedCopy')}
         </button>
       </div>
-      <p className="note">
-        Google can take up to a day to pick up a change. Dates stay marked &ldquo;Expected&rdquo; until TTD confirms them.
-      </p>
+      <p className="note">{t('feedNote')}</p>
     </section>
   )
 }

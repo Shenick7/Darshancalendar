@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { PUSH_COVERED_TEMPLE_IDS, PUSH_UNSUPPORTED_NOTE, isPushCoveredTemple } from '../src/lib/push'
+import { en } from '../src/i18n/en'
+import { PUSH_COVERED_TEMPLE_IDS, isPushCoveredTemple } from '../src/lib/push'
 
 describe('phone alert coverage', () => {
   it('offers phone alerts only for the temples the reminder worker sends', () => {
@@ -13,6 +14,6 @@ describe('phone alert coverage', () => {
     expect(isPushCoveredTemple('tirumala')).toBe(true)
     expect(isPushCoveredTemple('sabarimala')).toBe(true)
     expect(isPushCoveredTemple('kashi')).toBe(false)
-    expect(PUSH_UNSUPPORTED_NOTE).toContain('Tirumala and Sabarimala')
+    expect(en.pushTempleNotCovered).toContain('Tirumala and Sabarimala')
   })
 })

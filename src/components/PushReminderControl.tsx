@@ -6,6 +6,7 @@ import {
   subscribeTemplePush,
   unsubscribeTemplePush,
 } from '../lib/push'
+import type { Translator } from '../i18n'
 
 interface PushReminderControlProps {
   templeId: string
@@ -13,6 +14,7 @@ interface PushReminderControlProps {
   subscribedIds: string[]
   onSubscribedChange: (ids: string[]) => void
   variant?: 'hero' | 'sheet'
+  t: Translator
 }
 
 export function PushReminderControl({
@@ -21,6 +23,7 @@ export function PushReminderControl({
   subscribedIds,
   onSubscribedChange,
   variant = 'hero',
+  t,
 }: PushReminderControlProps) {
   const [busy, setBusy] = useState<'toggle' | 'test' | null>(null)
   const [status, setStatus] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null)
@@ -36,20 +39,20 @@ export function PushReminderControl({
       if (isSubscribed) {
         const res = await unsubscribeTemplePush(templeId)
         onSubscribedChange(res.templeIds)
-        setStatus({ tone: 'ok', text: `Phone alerts turned off for ${templeName}.` })
+        setStatus({ tone: 'ok', text: t('pushTurnedOff', { name: templeName }) })
       } else {
         const nextIds = [...new Set([...subscribedIds, templeId])]
         const res = await subscribeTemplePush(nextIds)
         onSubscribedChange(res.templeIds)
         setStatus({
           tone: 'ok',
-          text: `Alerts active for ${templeName} — you will get a lock-screen reminder 24h & 15m before IST opening.`,
+          text: t('pushActive', { name: templeName }),
         })
       }
     } catch (err) {
       setStatus({
         tone: 'err',
-        text: err instanceof Error ? err.message : 'Could not update phone reminders.',
+        text: err instanceof Error ? err.message : t('pushUpdateFail'),
       })
     } finally {
       setBusy(null)
@@ -62,14 +65,14 @@ export function PushReminderControl({
     try {
       const res = await sendTestPush()
       if (res.ok) {
-        setStatus({ tone: 'ok', text: 'Test alert sent — check your phone notifications.' })
+        setStatus({ tone: 'ok', text: t('pushTestSent') })
       } else {
-        setStatus({ tone: 'err', text: res.error || 'Could not send test alert.' })
+        setStatus({ tone: 'err', text: res.error || t('pushTestFail') })
       }
     } catch (err) {
       setStatus({
         tone: 'err',
-        text: err instanceof Error ? err.message : 'Could not send test alert.',
+        text: err instanceof Error ? err.message : t('pushTestFail'),
       })
     } finally {
       setBusy(null)
@@ -81,16 +84,16 @@ export function PushReminderControl({
       <div className="push-box-head">
         <div>
           <strong>
-            {variant === 'hero'
-              ? 'Free lock-screen quota alerts (24h & 15m before IST)'
-              : `Phone alerts for ${templeName}`}
+            {variant === 'hero' ? t('pushHeroTitle') : t('pushSheetTitle', { name: templeName })}
           </strong>
           <p className="muted push-sub">
             {isSubscribed
-              ? `Subscribed on this device (${subscribedIds.length} shrine${subscribedIds.length === 1 ? '' : 's'}). No login or phone number.`
+              ? subscribedIds.length === 1
+                ? t('pushSubscribedOne')
+                : t('pushSubscribed', { n: subscribedIds.length })
               : variant === 'hero'
-                ? 'Covers Tirumala’s 19th–24th monthly quotas and Sabarimala releases. No login, and it works even when the tab is closed.'
-                : 'Native browser push — zero login, zero WhatsApp fees, works even when the tab is closed.'}
+                ? t('pushHeroCoverage')
+                : t('pushNotSubscribed')}
           </p>
         </div>
         <div className="row push-actions">
@@ -100,11 +103,7 @@ export function PushReminderControl({
             disabled={busy !== null || (!supported && !iosNeedsInstall)}
             onClick={() => void handleToggle()}
           >
-            {busy === 'toggle'
-              ? 'Updating…'
-              : isSubscribed
-                ? '✓ Alerts on · Turn off'
-                : '🔔 Remind me on this phone'}
+            {busy === 'toggle' ? t('pushUpdating') : isSubscribed ? t('pushAlertsOn') : t('pushRemind')}
           </button>
           {isSubscribed ? (
             <button
@@ -113,26 +112,23 @@ export function PushReminderControl({
               disabled={busy !== null}
               onClick={() => void handleTest()}
             >
-              {busy === 'test' ? 'Sending…' : 'Send test alert'}
+              {busy === 'test' ? t('pushSending') : t('pushSendTest')}
             </button>
           ) : null}
         </div>
       </div>
 
-      <p className="muted push-privacy">
-        Turning alerts on saves this browser&rsquo;s push address (no name or phone number) on our reminder server for up to 180 days.
-        Turning them off deletes it.
-      </p>
+      <p className="muted push-privacy">{t('pushPrivacy')}</p>
 
       {iosNeedsInstall ? (
         <p className="push-ios-tip">
-          On iPhone, tap Share → Add to Home Screen first for lock-screen alerts.
+          {t('pushIosTip')}
         </p>
       ) : null}
 
       {!supported && !iosNeedsInstall ? (
         <p className="muted push-status">
-          This browser does not support Web Push — use the Google Calendar or .ics reminder buttons below.
+          {t('pushUnsupported')}
         </p>
       ) : null}
 

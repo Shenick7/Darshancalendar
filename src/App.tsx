@@ -9,12 +9,35 @@ import { PushReminderControl } from './components/PushReminderControl'
 import { ReleaseBanner, ReleaseDayMode } from './components/ReleaseDayMode'
 import { SubscribeFeed } from './components/SubscribeFeed'
 import { DATA_LAST_REVIEWED_LABEL, TEMPLES, getTemple } from './data/temples'
-import { CROWD_LABEL, crowdForDay, monthCrowd, upcomingBestDays } from './lib/crowd'
+import { crowdForDay, monthCrowd, upcomingBestDays } from './lib/crowd'
 import { REGIONS, filterTemples } from './lib/filters'
 import { downloadQuotaBundleIcs, downloadQuotaIcs, googleCalendarUrl } from './lib/ics'
-import { formatCountdown, formatIstClock, formatIstMonthYear, getIstParts } from './lib/ist'
+import {
+  formatCountdown,
+  formatIstClock,
+  formatIstDateTime,
+  formatIstMonthYear,
+  getIstParts,
+} from './lib/ist'
+import {
+  LANG_STORAGE_KEY,
+  LOCALES,
+  intlTag,
+  loadLocale,
+  localizeForLabel,
+  localizeSource,
+  makeTranslator,
+  quotaDetail,
+  quotaTitle,
+  resolveLocale,
+  templeName,
+  trustExplain,
+  countdownLabelsFor,
+  type Locale,
+  type Translator,
+} from './i18n'
 import { planForVisit, planUrl, plannableRules, readSavedPlan, visitMonthOptions, type SavedPlan } from './lib/plan'
-import { isPushCoveredTemple, PUSH_UNSUPPORTED_NOTE, readSubscribedTempleIds } from './lib/push'
+import { isPushCoveredTemple, readSubscribedTempleIds } from './lib/push'
 import { portalChecks, upcomingForTemple, upcomingQuotas } from './lib/quota'
 import { quotaShareText, whatsappShareUrl, xShareUrl } from './lib/share'
 import { SITE_URL, templeUrl } from './lib/site'
@@ -23,7 +46,46 @@ import { RELEASE_WINDOW_AFTER_MS, currentRelease, inReleaseWindow } from './lib/
 import { verifyPortalInput } from './lib/verifyDomain'
 import type { CrowdLevel, DayCrowd, Region, Temple, UpcomingQuota } from './types'
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+interface I18n {
+  locale: Locale
+  t: Translator
+}
+
+
+function crowdLabel(t: Translator, level: CrowdLevel): string {
+  return t(
+    level === 'calm'
+      ? 'crowdCalm'
+      : level === 'moderate'
+        ? 'crowdModerate'
+        : level === 'high'
+          ? 'crowdHigh'
+          : level === 'extreme'
+            ? 'crowdExtreme'
+            : 'crowdClosed',
+  )
+}
+
+/** Native-script temple name (transliterated); English kept for portal matching. */
+function displayName(locale: Locale, temple: Temple) {
+  const native = templeName(locale, temple.id)
+  return {
+    short: native?.short ?? temple.shortName,
+    name: native?.name ?? temple.name,
+    place: native?.place ?? `${temple.city}, ${temple.state}`,
+    deity: native?.deity ?? temple.deity,
+  }
+}
+
+function displayQuotaTitle(locale: Locale, ruleId: string, englishTitle: string): string {
+  return quotaTitle(locale, ruleId) ?? englishTitle
+}
+
+function weekdayLabels(locale: Locale): string[] {
+  const fmt = new Intl.DateTimeFormat(intlTag(locale), { weekday: 'short', timeZone: 'UTC' })
+  // 2023-01-01 was a Sunday.
+  return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(Date.UTC(2023, 0, 1 + i))))
+}
 const FLAGSHIP_PREVIEW = 4
 const FORTY_EIGHT_HOURS_MS = 48 * 60 * 60 * 1000
 
@@ -54,7 +116,29 @@ function useNow(intervalMs = 1000): Date {
   return now
 }
 
-function ShareImageButton({ quota }: { quota: UpcomingQuota }) {
+function motifLabel(t: Translator, tradition: Temple['tradition']): string {
+  return t(
+    tradition === 'vishnu'
+      ? 'motifVishnu'
+      : tradition === 'shiva'
+        ? 'motifShiva'
+        : tradition === 'devi'
+          ? 'motifDevi'
+          : tradition === 'krishna'
+            ? 'motifKrishna'
+            : tradition === 'sikh'
+              ? 'motifSikh'
+              : tradition === 'sai'
+                ? 'motifSai'
+                : tradition === 'ayyappa'
+                  ? 'motifAyyappa'
+                  : tradition === 'ganesha'
+                    ? 'motifGanesha'
+                    : 'motifRama',
+  )
+}
+
+function ShareImageButton({ quota, t }: { quota: UpcomingQuota; t: Translator }) {
   const [state, setState] = useState<'idle' | 'busy' | 'downloaded' | 'error'>('idle')
   return (
     <>
@@ -73,43 +157,67 @@ function ShareImageButton({ quota }: { quota: UpcomingQuota }) {
           }
         }}
       >
-        {state === 'busy' ? 'Making image…' : 'Share image'}
+        {state === 'busy' ? t('makingImage') : t('shareImage')}
       </button>
-      {state === 'downloaded' ? <span className="muted">Image saved. Attach it in WhatsApp or X.</span> : null}
-      {state === 'error' ? <span className="muted">This browser could not make the image.</span> : null}
+      {state === 'downloaded' ? <span className="muted">{t('imageSaved')}</span> : null}
+      {state === 'error' ? <span className="muted">{t('imageError')}</span> : null}
     </>
   )
 }
 
-function QuotaCard({ quota, now }: { quota: UpcomingQuota; now: Date }) {
+function QuotaCard({ quota, now, locale, t }: { quota: UpcomingQuota; now: Date } & I18n) {
   const [reminded, setReminded] = useState(false)
   const msLeft = quota.opensAt.getTime() - now.getTime()
   const isUrgent = msLeft > 0 && msLeft <= FORTY_EIGHT_HOURS_MS
   const trust = trustFromSourceKind(quota.sourceKind)
-  const timePrefix = quota.kind === 'daily-check' ? 'Daily check' : trust.kind === 'confirmed' ? 'Opens' : trust.label
+  const timePrefix =
+    quota.kind === 'daily-check'
+      ? t('dailyCheck')
+      : trust.kind === 'confirmed'
+        ? t('prefixOpens')
+        : trust.kind === 'reported'
+          ? t('prefixReported')
+          : t('trustExpected')
   const openReleaseMode = useContext(ReleaseModeContext)
+  const temple = getTemple(quota.templeId)
+  const nativeTemple = temple ? displayName(locale, temple).short : quota.templeName
+  const nativeTitle = displayQuotaTitle(locale, quota.ruleId, quota.title)
+  const detail = quotaDetail(locale, quota.ruleId) ?? quota.detail
 
   return (
     <article className={`quota-card panel${isUrgent ? ' urgent' : ''}`}>
       <div className="row">
         <a className="badge badge-link" href={quota.officialUrl} target="_blank" rel="noopener noreferrer">
-          Official · {quota.officialDomain} ↗
+          {t('officialBadge', { domain: quota.officialDomain })} ↗
         </a>
-        {quota.kind === 'daily-check' ? null : <TrustBadge trust={trust} />}
-        {isUrgent ? <span className="badge urgent-badge">Within 48h</span> : null}
+        {quota.kind === 'daily-check' ? null : <TrustBadge trust={trust} t={t} />}
+        {isUrgent ? <span className="badge urgent-badge">{t('within48')}</span> : null}
       </div>
       <strong>
-        {quota.templeName} — {quota.title}
+        {nativeTemple} — {nativeTitle}
       </strong>
+      {locale !== 'en' ? (
+        <small className="orig-name">
+          {quota.templeName} — {quota.title}
+        </small>
+      ) : null}
       <div className="quota-meta">
-        For {quota.forLabel} · {timePrefix} {quota.opensAtIstLabel} IST ·{' '}
-        <span className="countdown">{formatCountdown(msLeft)}</span>
+        {t('quotaFor', {
+          label: localizeForLabel(locale, quota.forLabel),
+          prefix: timePrefix,
+          date: formatIstDateTime(quota.opensAt, intlTag(locale)),
+        })}{' '}
+        <span className="countdown">{formatCountdown(msLeft, countdownLabelsFor(t))}</span>
       </div>
-      {quota.source ? <p className="source">{trust.explain} Source: {quota.source}</p> : null}
-      <p className="muted">{quota.detail}</p>
+      {quota.source ? (
+        <p className="source">
+          {t('sourceLine', { explain: trustExplain(t, trust.kind), source: localizeSource(locale, quota.source) })}
+        </p>
+      ) : null}
+      <p className="muted">{detail}</p>
       <div className="row">
         <a className="btn saffron" href={googleCalendarUrl(quota)} target="_blank" rel="noopener noreferrer">
-          Google Calendar
+          {t('googleCalendar')}
         </a>
         <button
           className="btn secondary"
@@ -119,20 +227,20 @@ function QuotaCard({ quota, now }: { quota: UpcomingQuota; now: Date }) {
             setReminded(true)
           }}
         >
-          Download .ics
+          {t('downloadIcs')}
         </button>
-        <ShareImageButton quota={quota} />
+        <ShareImageButton quota={quota} t={t} />
         {inReleaseWindow(quota, now) ? (
           <button className="btn" type="button" onClick={() => openReleaseMode(quota)}>
-            Release-day mode
+            {t('releaseDayMode')}
           </button>
         ) : null}
         <a className="btn secondary" href={quota.officialUrl} target="_blank" rel="noopener noreferrer">
-          Official portal
+          {t('officialPortal')}
         </a>
         {reminded ? (
           <span className="muted" role="status">
-            Saved .ics (1-day &amp; 15-min alarms). Verify final notice on {quota.officialDomain}.
+            {t('icsSaved', { domain: quota.officialDomain })}
           </span>
         ) : null}
       </div>
@@ -159,7 +267,7 @@ function initialPlan(temple: Temple, now: Date): SavedPlan {
   return { ruleId: DEFAULT_PLAN_RULE, visit: (firstOpen ?? months[months.length - 1]).key }
 }
 
-function TirumalaPlanner({ temple, now }: { temple: Temple; now: Date }) {
+function TirumalaPlanner({ temple, now, locale, t }: { temple: Temple; now: Date } & I18n) {
   const [plan, setPlan] = useState<SavedPlan>(() => initialPlan(temple, now))
   const [copied, setCopied] = useState(false)
   const [reminded, setReminded] = useState(false)
@@ -195,20 +303,21 @@ function TirumalaPlanner({ temple, now }: { temple: Temple; now: Date }) {
 
   return (
     <section className="planner panel" id="plan" aria-labelledby="plan-title" ref={sectionRef}>
-      <h2 className="section-title" id="plan-title">My Tirumala plan</h2>
-      <p className="muted">Pick when you want to visit and what you want to book. You get the expected opening time — labelled Expected until TTD announces it officially — and a reminder.</p>
+      <h2 className="section-title" id="plan-title">{t('planTitle')}</h2>
+      <p className="muted">{t('planIntro')}</p>
       <label className="field">
-        <span>What do you want to book?</span>
+        <span>{t('planWhat')}</span>
         <select value={plan.ruleId} onChange={(event) => update({ ruleId: event.target.value })}>
           {rules.map((rule) => (
             <option key={rule.id} value={rule.id}>
-              {rule.title}
+              {displayQuotaTitle(locale, rule.id, rule.title)}
+              {locale !== 'en' ? ` (${rule.title})` : ''}
             </option>
           ))}
         </select>
       </label>
       <div className="field">
-        <span id="visit-label">When do you want to visit?</span>
+        <span id="visit-label">{t('planWhen')}</span>
         <div className="pills" role="group" aria-labelledby="visit-label" ref={pillsRef}>
           {months.map((month) => (
             <button
@@ -218,8 +327,10 @@ function TirumalaPlanner({ temple, now }: { temple: Temple; now: Date }) {
               className={`pill${plan.visit === month.key ? ' active' : ''}`}
               onClick={() => update({ visit: month.key })}
             >
-              {month.label}
-              {planForVisit(temple, plan.ruleId, month.year, month.month, now)?.status === 'released' ? ' (opened)' : ''}
+              {localizeForLabel(locale, month.label)}
+              {planForVisit(temple, plan.ruleId, month.year, month.month, now)?.status === 'released'
+                ? t('openedSuffix')
+                : ''}
             </button>
           ))}
         </div>
@@ -228,40 +339,42 @@ function TirumalaPlanner({ temple, now }: { temple: Temple; now: Date }) {
         <div className={`plan-result ${result.status}`} aria-live="polite">
           {result.status === 'upcoming' ? (
             <>
-              <p className="plan-kicker">Expected quota opening for {result.visit.label} · awaiting official announcement</p>
-              <p className="plan-date">{result.releaseLabel} IST</p>
-              <p className="countdown plan-countdown">{formatCountdown(result.msUntil)}</p>
-              {result.rule.source ? <p className="source">Expected date, awaiting official announcement · {result.rule.source}</p> : null}
+              <p className="plan-kicker">{t('planExpectedOpening', { label: localizeForLabel(locale, result.visit.label) })}</p>
+              <p className="plan-date">{formatIstDateTime(result.quota.opensAt, intlTag(locale))} IST</p>
+              <p className="countdown plan-countdown">{formatCountdown(result.msUntil, countdownLabelsFor(t))}</p>
+              {result.rule.source ? (
+                <p className="source">{t('planSource', { source: localizeSource(locale, result.rule.source) })}</p>
+              ) : null}
               <div className="row">
                 <a className="btn saffron" href={googleCalendarUrl(result.quota)} target="_blank" rel="noopener noreferrer">
-                  Add to Google Calendar
+                  {t('addGoogleCalendar')}
                 </a>
                 <button className="btn secondary" type="button" onClick={() => { downloadQuotaIcs(result.quota); setReminded(true) }}>
-                  Download .ics
+                  {t('downloadIcs')}
                 </button>
-                <ShareImageButton quota={result.quota} />
+                <ShareImageButton quota={result.quota} t={t} />
                 <button
                   className="btn secondary"
                   type="button"
                   onClick={() => {
                     const url = planUrl(SITE_URL, plan)
-                    if (navigator.share) void navigator.share({ title: 'My Tirumala plan', text: quotaShareText(result.quota), url }).catch(() => undefined)
+                    if (navigator.share) void navigator.share({ title: t('planTitle'), text: quotaShareText(result.quota), url }).catch(() => undefined)
                     else void navigator.clipboard?.writeText(url).then(() => setCopied(true))
                   }}
                 >
-                  {copied ? 'Link copied' : 'Share plan link'}
+                  {copied ? t('linkCopied') : t('sharePlanLink')}
                 </button>
               </div>
-              {reminded ? <p className="muted">Reminder file downloaded. Alarms: 1 day and 15 minutes before.</p> : null}
+              {reminded ? <p className="muted">{t('reminderDownloaded')}</p> : null}
             </>
           ) : (
             <>
-              <p className="plan-kicker">Already opened</p>
-              <p className="plan-date">The quota for {result.visit.label} has opened</p>
-              <p className="muted">Check what is left on {temple.officialDomain}, or pick a later month to get the next opening.</p>
+              <p className="plan-kicker">{t('alreadyOpened')}</p>
+              <p className="plan-date">{t('quotaOpened', { label: localizeForLabel(locale, result.visit.label) })}</p>
+              <p className="muted">{t('checkLeft', { domain: temple.officialDomain })}</p>
               <div className="row">
                 <a className="btn" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
-                  Open official portal
+                  {t('openOfficialPortal')}
                 </a>
               </div>
             </>
@@ -272,7 +385,7 @@ function TirumalaPlanner({ temple, now }: { temple: Temple; now: Date }) {
   )
 }
 
-function CrowdCalendar({ temple }: { temple: Temple }) {
+function CrowdCalendar({ temple, locale, t }: { temple: Temple } & I18n) {
   const today = getIstParts()
   const [year, setYear] = useState(today.year)
   const [month, setMonth] = useState(today.month)
@@ -283,7 +396,7 @@ function CrowdCalendar({ temple }: { temple: Temple }) {
   const best = useMemo(() => upcomingBestDays(temple, year, month, fromDate), [temple, year, month, fromDate])
   const selectedCrowd = crowdForDay(temple, year, month, selected)
   const firstWeekday = new Date(Date.UTC(year, month - 1, 1)).getUTCDay()
-  const monthLabel = formatIstMonthYear(year, month)
+  const monthLabel = formatIstMonthYear(year, month, intlTag(locale))
 
   const shift = (delta: number) => {
     const next = new Date(Date.UTC(year, month - 1 + delta, 1))
@@ -321,16 +434,16 @@ function CrowdCalendar({ temple }: { temple: Temple }) {
     <section>
       <div className="calendar-head">
         <button className="btn secondary" type="button" onClick={() => shift(-1)}>
-          Previous
+          {t('previous')}
         </button>
         <strong>{monthLabel}</strong>
         <button className="btn secondary" type="button" onClick={() => shift(1)}>
-          Next
+          {t('next')}
         </button>
       </div>
-      <div className="calendar" role="grid" aria-label={`Crowd calendar for ${temple.shortName}, ${monthLabel}`}>
+      <div className="calendar" role="grid" aria-label={t('crowdCalendarAria', { name: displayName(locale, temple).short, month: monthLabel })}>
         <div className="calendar-row" role="row">
-          {WEEKDAYS.map((day) => (
+          {weekdayLabels(locale).map((day) => (
             <div className="dow" role="columnheader" key={day}>
               {day}
             </div>
@@ -350,14 +463,14 @@ function CrowdCalendar({ temple }: { temple: Temple }) {
                 <div className="calendar-cell" role="gridcell" key={day.date}>
                   <button
                     type="button"
-                    aria-label={`${dateNum} ${monthLabel}, ${CROWD_LABEL[day.level]}${isPast ? ', past day' : ''}`}
+                    aria-label={`${dateNum} ${monthLabel}, ${crowdLabel(t, day.level)}${isPast ? t('pastDaySuffix') : ''}`}
                     aria-pressed={isSelected}
                     aria-current={isToday ? 'date' : undefined}
                     className={`day ${day.level}${isSelected ? ' selected' : ''}${isPast ? ' past' : ''}`}
                     onClick={() => setSelected(dateNum)}
                   >
                     <span>{dateNum}</span>
-                    {day.level === 'closed' ? <small className="closed-mark">Closed</small> : null}
+                    {day.level === 'closed' ? <small className="closed-mark">{t('closedMark')}</small> : null}
                   </button>
                 </div>
               )
@@ -369,24 +482,22 @@ function CrowdCalendar({ temple }: { temple: Temple }) {
         {legendLevels.map((level) => (
           <span className="swatch" key={level}>
             <span className={`dot dot-${level}`} />
-            {CROWD_LABEL[level]}
+            {crowdLabel(t, level)}
           </span>
         ))}
       </div>
       <p className="note">
-        {selected} {monthLabel} · {CROWD_LABEL[selectedCrowd.level]} · {selectedCrowd.reasons.join(' · ')}
+        {selected} {monthLabel} · {crowdLabel(t, selectedCrowd.level)} · {selectedCrowd.reasons.join(' · ')}
       </p>
       <div className="best-days">
         <strong>
           {best.rolledOver
-            ? `No calmer days left this month. Best days in ${formatIstMonthYear(best.year, best.month)} (tap to jump):`
-            : 'Best days to visit this month:'}
+            ? t('bestDaysNext', { month: formatIstMonthYear(best.year, best.month, intlTag(locale)) })
+            : t('bestDays')}
         </strong>
         {best.days.length === 0 ? (
           <span className="muted">
-            {temple.id === 'kedarnath-badrinath'
-              ? 'Shrines are closed for winter (Nov–Apr). Check May–Oct for seasonal opening.'
-              : 'No calm or moderate days in this planner.'}
+            {temple.id === 'kedarnath-badrinath' ? t('noCalmWinter') : t('noCalm')}
           </span>
         ) : (
           best.days.map((day) => {
@@ -398,7 +509,7 @@ function CrowdCalendar({ temple }: { temple: Temple }) {
                 key={day.date}
                 onClick={() => jumpToDay(best.year, best.month, dayNum)}
               >
-                {dayNum} · {CROWD_LABEL[day.level]}
+                {dayNum} · {crowdLabel(t, day.level)}
               </button>
             )
           })
@@ -414,13 +525,16 @@ function TempleSheet({
   onClose,
   subscribedPushIds,
   onSubscribedPushChange,
+  locale,
+  t,
 }: {
   temple: Temple
   now: Date
   onClose: () => void
   subscribedPushIds: string[]
   onSubscribedPushChange: (ids: string[]) => void
-}) {
+} & I18n) {
+  const native = displayName(locale, temple)
   const quotas = upcomingForTemple(temple, now)
   const checks = portalChecks(temple)
   const sheetRef = useRef<HTMLElement>(null)
@@ -468,7 +582,7 @@ function TempleSheet({
   const handleCopyOrShare = () => {
     const url = templeUrl(temple.id)
     if (navigator.share) {
-      void navigator.share({ title: temple.name, text: `${temple.name} — official darshan planner`, url }).catch(() => undefined)
+      void navigator.share({ title: native.name, text: t('shareTempleText', { name: native.name }), url }).catch(() => undefined)
       return
     }
     if (navigator.clipboard?.writeText) {
@@ -491,110 +605,113 @@ function TempleSheet({
       >
         <div className="sheet-top">
           <button className="btn secondary" type="button" onClick={onClose}>
-            Close
+            {t('close')}
           </button>
         </div>
-        <p className="brand-kicker">
-          {temple.city}, {temple.state}
-        </p>
+        <p className="brand-kicker">{native.place}</p>
         <div className="title-with-motif">
-          <TraditionMotif tradition={temple.tradition} />
-          <h2 id="temple-title">{temple.name}</h2>
+          <TraditionMotif tradition={temple.tradition} label={motifLabel(t, temple.tradition)} />
+          <h2 id="temple-title">{native.name}</h2>
         </div>
+        {locale !== 'en' ? <p className="orig-name">{temple.name}</p> : null}
         <div className="row">
           <span className={`badge${temple.domainUnconfirmed ? ' badge-warn' : ''}`}>
-            {temple.domainUnconfirmed ? 'Site unconfirmed' : 'Official domain only'} · {temple.officialDomain}
+            {temple.domainUnconfirmed
+              ? t('siteUnconfirmedBadge', { domain: temple.officialDomain })
+              : t('officialDomainOnly', { domain: temple.officialDomain })}
           </span>
-          {temple.flagship ? <span className="badge flagship">Flagship showcase</span> : null}
+          {temple.flagship ? <span className="badge flagship">{t('flagshipShowcase')}</span> : null}
         </div>
         <p>{temple.summary}</p>
         <p className="muted">{temple.officialNote}</p>
         <div className="row">
           <a className="btn" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
-            Open official portal
+            {t('openOfficialPortal')}
           </a>
           <a className="btn secondary" href={whatsappShareUrl(temple, quotas[0], now)} target="_blank" rel="noopener noreferrer">
-            WhatsApp share
+            {t('whatsappShare')}
           </a>
           <a className="btn secondary" href={xShareUrl(temple, quotas[0])} target="_blank" rel="noopener noreferrer">
-            Share on X
+            {t('shareOnX')}
           </a>
           <button className="btn secondary" type="button" onClick={handleCopyOrShare}>
-            {copied ? '✓ Copied!' : 'Share / copy link'}
+            {copied ? t('copied') : t('shareCopyLink')}
           </button>
           <a className="btn secondary" href={`/temple/${temple.id}/`}>
-            Temple guide page
+            {t('templeGuidePage')}
           </a>
         </div>
 
         {isPushCoveredTemple(temple.id) ? (
           <PushReminderControl
             templeId={temple.id}
-            templeName={temple.shortName}
+            templeName={native.short}
             subscribedIds={subscribedPushIds}
+            t={t}
             onSubscribedChange={onSubscribedPushChange}
             variant="sheet"
           />
         ) : (
-          <p className="note push-note">{PUSH_UNSUPPORTED_NOTE}</p>
+          <p className="note push-note">{t('pushTempleNotCovered')}</p>
         )}
 
-        <h3 className="section-title">Upcoming quotas</h3>
+        <h3 className="section-title">{t('upcomingQuotas')}</h3>
         {quotas.length > 0 ? (
           <div className="quota-list">
             {quotas.map((quota) => (
-              <QuotaCard key={quota.ruleId} quota={quota} now={now} />
+              <QuotaCard key={quota.ruleId} quota={quota} now={now} locale={locale} t={t} />
             ))}
           </div>
         ) : (
-          <p className="note">Awaiting official announcement: no dated release we can confirm right now. Check {temple.officialDomain} for the current window.</p>
+          <p className="note">{t('awaitingNote', { domain: temple.officialDomain })}</p>
         )}
         {checks.length > 0 ? (
           <div className="check-list">
-            <h4>Check on the official site</h4>
+            <h4>{t('checkOfficialSite')}</h4>
             <ul>
               {checks.map((rule) => (
                 <li key={rule.id}>
-                  <strong>{rule.title}.</strong> {rule.detail}
+                  <strong>{displayQuotaTitle(locale, rule.id, rule.title)}.</strong>{' '}
+                  {quotaDetail(locale, rule.id) ?? rule.detail}
                 </li>
               ))}
             </ul>
           </div>
         ) : null}
 
-        <h3 className="section-title">Crowd and best-day planner</h3>
-        <p className="muted">Planner estimate, not official live crowd data. Colours are labelled in the legend below.</p>
-        <CrowdCalendar temple={temple} />
+        <h3 className="section-title">{t('crowdTitle')}</h3>
+        <p className="muted">{t('crowdNote')}</p>
+        <CrowdCalendar temple={temple} locale={locale} t={t} />
 
-        <h3 className="section-title">Devotee checklist</h3>
+        <h3 className="section-title">{t('checklistTitle')}</h3>
         <div className="check-grid">
           <div className="check">
-            <h4>Dress code</h4>
+            <h4>{t('dressCode')}</h4>
             <p>{temple.dressCode}</p>
           </div>
           <div className="check">
-            <h4>ID proof</h4>
+            <h4>{t('idProof')}</h4>
             <p>{temple.idProof}</p>
           </div>
           <div className="check">
-            <h4>Mobile / camera / locker</h4>
+            <h4>{t('lockerRules')}</h4>
             <p>{temple.lockerRules}</p>
           </div>
           <div className="check">
-            <h4>Darshan timings</h4>
+            <h4>{t('darshanTimings')}</h4>
             <p>{temple.darshanTimings}</p>
           </div>
           <div className="check">
-            <h4>Nearest train</h4>
+            <h4>{t('nearestTrain')}</h4>
             <p>{temple.nearestRail}</p>
           </div>
           <div className="check">
-            <h4>Nearest airport</h4>
+            <h4>{t('nearestAirport')}</h4>
             <p>{temple.nearestAirport}</p>
           </div>
         </div>
         <div className="check">
-          <h4>Free darshan and booking notes</h4>
+          <h4>{t('freeNotes')}</h4>
           <p>{temple.freeDarshan}</p>
           <p>{temple.bookingNotes}</p>
         </div>
@@ -603,15 +720,14 @@ function TempleSheet({
             <li key={item}>{item}</li>
           ))}
         </ul>
-        <p className="note">
-          Temple trusts occasionally shift quota dates around major festivals. Always verify the final release notice on {temple.officialDomain}.
-        </p>
+        {locale !== 'en' ? <p className="muted">{t('detailsEnglishNote')}</p> : null}
+        <p className="note">{t('verifyFinalNote', { domain: temple.officialDomain })}</p>
       </aside>
     </div>
   )
 }
 
-function TripMonthPlanner({ tirumala, now }: { tirumala: Temple; now: Date }) {
+function TripMonthPlanner({ tirumala, now, locale, t }: { tirumala: Temple; now: Date } & I18n) {
   const options = useMemo(() => tripMonthOptions(now, 12), [now])
   const [selectedKey, setSelectedKey] = useState(() => defaultTripMonthKey(now))
   const [bundleDone, setBundleDone] = useState(false)
@@ -647,13 +763,13 @@ function TripMonthPlanner({ tirumala, now }: { tirumala: Temple; now: Date }) {
     <section className="panel tool-panel" id="trip-planner" aria-labelledby="trip-planner-title">
       <div className="tool-head">
         <div>
-          <p className="brand-kicker">Reverse planner + 1-tap bundle</p>
+          <p className="brand-kicker">{t('tripKicker')}</p>
           <h2 className="section-title compact" id="trip-planner-title">
-            My Trip Month — When do I book Tirumala?
+            {t('tripTitle')}
           </h2>
         </div>
         <label className="month-picker">
-          <span>Target visit month</span>
+          <span>{t('tripTargetMonth')}</span>
           <select
             value={selectedOption.key}
             onChange={(event) => {
@@ -669,7 +785,7 @@ function TripMonthPlanner({ tirumala, now }: { tirumala: Temple; now: Date }) {
           >
             {options.map((opt) => (
               <option key={opt.key} value={opt.key}>
-                {opt.label}
+                {localizeForLabel(locale, opt.label)}
               </option>
             ))}
           </select>
@@ -677,24 +793,26 @@ function TripMonthPlanner({ tirumala, now }: { tirumala: Temple; now: Date }) {
       </div>
 
       <p className="trip-answer">
-        To visit Tirumala in <strong>{plan.visitLabel}</strong>, your expected TTD booking window is{' '}
-        <strong>{plan.bookingWindowLabel} (IST)</strong>.
+        {t('tripAnswer', {
+          visit: localizeForLabel(locale, plan.visitLabel),
+          window: localizeForLabel(locale, plan.bookingWindowLabel),
+        })}
       </p>
 
       <div className="best-days">
-        <strong>Calmest weekdays in {plan.visitLabel} (planner estimate):</strong>
+        <strong>{t('tripCalmest', { label: localizeForLabel(locale, plan.visitLabel) })}</strong>
         {plan.calmDays.length === 0 ? (
-          <span className="muted">Peak holiday month — expect heavy crowds most days.</span>
+          <span className="muted">{t('tripPeak')}</span>
         ) : (
           plan.calmDays.map((day) => (
             <span className="tag" key={day.date}>
-              {Number(day.date.slice(-2))} {plan.visitLabel.split(' ')[0]} · {CROWD_LABEL[day.level]}
+              {Number(day.date.slice(-2))} {localizeForLabel(locale, plan.visitLabel).split(' ')[0]} · {crowdLabel(t, day.level)}
             </span>
           ))
         )}
       </div>
 
-      <div className="bundle-list" role="group" aria-label="Select Tirumala quotas for calendar bundle">
+      <div className="bundle-list" role="group" aria-label={t('tripSelectAria')}>
         {plan.quotas.map((quota) => {
           const checked = activeSelection.includes(quota.ruleId)
           return (
@@ -705,9 +823,10 @@ function TripMonthPlanner({ tirumala, now }: { tirumala: Temple; now: Date }) {
                 onChange={() => toggleRule(quota.ruleId)}
               />
               <span>
-                <strong>{quota.title}</strong>
+                <strong>{displayQuotaTitle(locale, quota.ruleId, quota.title)}</strong>
                 <small>
-                  Expected {quota.opensAtIstLabel} IST{quota.passed ? ' (window passed)' : ''}
+                  {t('tripExpectedAt', { date: formatIstDateTime(quota.opensAt, intlTag(locale)) })}
+                  {quota.passed ? t('windowPassed') : ''}
                 </small>
               </span>
             </label>
@@ -725,7 +844,9 @@ function TripMonthPlanner({ tirumala, now }: { tirumala: Temple; now: Date }) {
             setBundleDone(true)
           }}
         >
-          Download {selectedQuotas.length} TTD reminder{selectedQuotas.length === 1 ? '' : 's'} (.ics bundle)
+          {selectedQuotas.length === 1
+            ? t('downloadBundleOne')
+            : t('downloadBundle', { n: selectedQuotas.length })}
         </button>
         <button
           className="btn secondary"
@@ -737,11 +858,11 @@ function TripMonthPlanner({ tirumala, now }: { tirumala: Temple; now: Date }) {
             )
           }}
         >
-          {activeSelection.length === plan.quotas.length ? 'Clear all' : 'Select all 8'}
+          {activeSelection.length === plan.quotas.length ? t('clearAll') : t('selectAll8')}
         </button>
         {bundleDone ? (
           <span className="muted" role="status">
-            Downloaded 1 multi-event .ics with 1-day &amp; 15-min alarms. Verify final dates on {tirumala.officialDomain}.
+            {t('bundleDone', { domain: tirumala.officialDomain })}
           </span>
         ) : null}
       </div>
@@ -749,36 +870,34 @@ function TripMonthPlanner({ tirumala, now }: { tirumala: Temple; now: Date }) {
   )
 }
 
-function FakeSiteChecker({ onOpenTemple }: { onOpenTemple: (id: string) => void }) {
+function FakeSiteChecker({ onOpenTemple, locale, t }: { onOpenTemple: (id: string) => void } & I18n) {
   const [input, setInput] = useState('')
   const result = useMemo(() => verifyPortalInput(input, TEMPLES), [input])
 
   return (
     <section className="panel tool-panel" id="verify-site" aria-labelledby="verify-site-title">
-      <p className="brand-kicker">Zero-broker safety tool</p>
+      <p className="brand-kicker">{t('checkerKicker')}</p>
       <h2 className="section-title compact" id="verify-site-title">
-        Fake Site Checker — Verify a booking link
+        {t('checkerTitle')}
       </h2>
-      <p className="muted">
-        Paste any temple booking link or WhatsApp forward. We compare the exact address with the trust and government sites we have checked.
-      </p>
+      <p className="muted">{t('checkerIntro')}</p>
       <div className="verifier-bar">
         <input
           className="search"
           type="text"
           value={input}
           onChange={(event) => setInput(event.target.value)}
-          placeholder="Paste a link or domain (e.g. ttdevasthanams.ap.gov.in)"
-          aria-label="Paste booking URL or domain to verify"
+          placeholder={t('checkerPlaceholder')}
+          aria-label={t('checkerAria')}
         />
         {input ? (
           <button className="btn secondary" type="button" onClick={() => setInput('')}>
-            Clear
+            {t('clear')}
           </button>
         ) : null}
       </div>
       <div className="row verifier-examples">
-        <span className="muted">Try:</span>
+        <span className="muted">{t('tryLabel')}</span>
         <button type="button" className="tag tag-btn" onClick={() => setInput('https://ttdevasthanams.ap.gov.in')}>
           ttdevasthanams.ap.gov.in
         </button>
@@ -792,18 +911,21 @@ function FakeSiteChecker({ onOpenTemple }: { onOpenTemple: (id: string) => void 
 
       {result.status === 'verified' && result.temple ? (
         <div className="verdict verified" role="status">
-          <strong>VERIFIED OFFICIAL PORTAL — {result.temple.name}</strong>
+          <strong>{t('verifiedTitle', { name: displayName(locale, result.temple).name })}</strong>
           <p>
-            <code>{result.normalizedHost}</code> matches the official trust/government domain for{' '}
-            <strong>{result.temple.shortName}</strong> ({result.temple.city}, {result.temple.state}).
-            {result.isInsecureHttp ? ' Always switch http:// to https:// before signing in.' : ''}
+            {t('verifiedBody', {
+              host: result.normalizedHost ?? '',
+              name: displayName(locale, result.temple).short,
+              place: displayName(locale, result.temple).place,
+            })}
+            {result.isInsecureHttp ? t('verifiedInsecure') : ''}
           </p>
           <div className="row">
             <a className="btn" href={result.temple.officialUrl} target="_blank" rel="noopener noreferrer">
-              Open safe HTTPS portal
+              {t('openSafePortal')}
             </a>
             <button className="btn secondary" type="button" onClick={() => onOpenTemple(result.temple!.id)}>
-              Open planner
+              {t('openPlanner')}
             </button>
           </div>
         </div>
@@ -811,24 +933,28 @@ function FakeSiteChecker({ onOpenTemple }: { onOpenTemple: (id: string) => void 
 
       {result.status === 'unconfirmed' && result.temple ? (
         <div className="verdict unverified" role="status">
-          <strong>LISTED, BUT NOT CONFIRMED AS OFFICIAL</strong>
+          <strong>{t('checkerUnconfirmedTitle')}</strong>
           <p>
-            <code>{result.normalizedHost}</code> is the site we list for <strong>{result.temple.shortName}</strong>, but we could not
-            confirm the temple committee runs it. Do not pay for darshan here.
+            {t('checkerUnconfirmedBody', {
+              host: result.normalizedHost ?? '',
+              name: displayName(locale, result.temple).short,
+            })}
           </p>
         </div>
       ) : null}
 
       {result.status === 'lookalike' && result.temple ? (
         <div className="verdict unverified" role="status">
-          <strong>COPIES AN OFFICIAL ADDRESS — LIKELY FAKE</strong>
+          <strong>{t('checkerLookalikeTitle')}</strong>
           <p>
-            <code>{result.normalizedHost}</code> uses the name of {result.temple.shortName}&rsquo;s official site but is not it. Do not pay
-            via UPI or WhatsApp here.
+            {t('checkerLookalikeBody', {
+              host: result.normalizedHost ?? '',
+              name: displayName(locale, result.temple).short,
+            })}
           </p>
           <div className="row">
             <a className="btn" href={result.temple.officialUrl} target="_blank" rel="noopener noreferrer">
-              Open the real site ({result.temple.officialDomain}) ↗
+              {t('openRealSite', { domain: result.temple.officialDomain })}
             </a>
           </div>
         </div>
@@ -836,17 +962,14 @@ function FakeSiteChecker({ onOpenTemple }: { onOpenTemple: (id: string) => void 
 
       {result.status === 'unverified' ? (
         <div className="verdict caution" role="status">
-          <strong>NOT IN OUR LIST — CHECK CAREFULLY</strong>
-          <p>
-            <code>{result.normalizedHost}</code> is not one of the temple sites we have checked. Trusts do not sell darshan through agents,
-            so never pay by UPI or WhatsApp to a site you can&rsquo;t confirm.
-          </p>
+          <strong>{t('checkerNotListedTitle')}</strong>
+          <p>{t('checkerNotListedBody', { host: result.normalizedHost ?? '' })}</p>
           {result.suggestions.length > 0 ? (
             <div className="row">
-              <span className="muted">Official sites:</span>
+              <span className="muted">{t('officialSitesLabel')}</span>
               {result.suggestions.map((temple) => (
                 <a key={temple.id} className="btn secondary" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
-                  {temple.shortName} ({temple.officialDomain}) ↗
+                  {t('officialNameDomain', { name: displayName(locale, temple).short, domain: temple.officialDomain })}
                 </a>
               ))}
             </div>
@@ -856,7 +979,7 @@ function FakeSiteChecker({ onOpenTemple }: { onOpenTemple: (id: string) => void 
 
       {result.status === 'invalid' ? (
         <div className="verdict invalid" role="status">
-          <strong>Could not read a valid domain.</strong> Paste a full link like <code>https://online.sai.org.in</code> or a domain name.
+          <strong>{t('invalidTitle')}</strong> {t('invalidBody')}
         </div>
       ) : null}
     </section>
@@ -865,9 +988,60 @@ function FakeSiteChecker({ onOpenTemple }: { onOpenTemple: (id: string) => void 
 
 export default function App() {
   const now = useNow()
-  // Static shell in index.html owns the header, hero and <main>; React portals the live clock and footer into it.
+  // Static shell in index.html owns the header, hero and <main>; React portals the live clock,
+  // language bar and footer into it, and localizes shell text via data-i18n attributes.
   const clockTarget = typeof document === 'undefined' ? null : document.getElementById('shell-clock')
   const footerTarget = typeof document === 'undefined' ? null : document.getElementById('shell-footer')
+  const langTarget = typeof document === 'undefined' ? null : document.getElementById('shell-lang')
+  const [locale, setLocale] = useState<Locale>(() =>
+    resolveLocale({
+      stored: window.localStorage.getItem(LANG_STORAGE_KEY),
+      urlParam: new URLSearchParams(window.location.search).get('lang'),
+      browserLangs: navigator.languages,
+    }),
+  )
+  const t = useMemo(() => makeTranslator(locale), [locale])
+  const [localeLoaded, setLocaleLoaded] = useState(0)
+  const langBarRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    // Centre the active language by scrolling the bar itself; scrollIntoView
+    // would move the keyboard focus starting point past the skip link.
+    const bar = langBarRef.current
+    const active = bar?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (bar && active) bar.scrollLeft = Math.max(0, active.offsetLeft - (bar.clientWidth - active.clientWidth) / 2)
+  }, [locale])
+  useEffect(() => {
+    let cancelled = false
+    void loadLocale(locale).then(() => {
+      if (!cancelled) setLocaleLoaded((n) => n + 1)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [locale])
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(LANG_STORAGE_KEY, locale)
+    } catch {
+      /* private mode */
+    }
+    document.documentElement.lang = locale
+    document.title = t('metaTitle')
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute('content', t('metaDescription'))
+    document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
+      el.textContent = t(el.dataset.i18n as Parameters<Translator>[0])
+    })
+    document.querySelectorAll<HTMLElement>('[data-i18n-aria]').forEach((el) => {
+      el.setAttribute('aria-label', t(el.dataset.i18nAria as Parameters<Translator>[0]))
+    })
+    const url = new URL(window.location.href)
+    if (locale === 'en') url.searchParams.delete('lang')
+    else url.searchParams.set('lang', locale)
+    window.history.replaceState(null, '', url)
+  }, [locale, t, localeLoaded])
   const [isOnline, setIsOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine)
   useEffect(() => {
     const update = () => setIsOnline(navigator.onLine)
@@ -900,8 +1074,21 @@ export default function App() {
   const temples = useMemo(() => {
     const base = filterTab === 'Saved' ? savedTemples : TEMPLES
     const regionFilter: Region | 'All' = filterTab === 'Saved' ? 'All' : filterTab
-    return filterTemples(base, query, regionFilter)
-  }, [query, filterTab, savedTemples])
+    const hasNativeScript = [...query].some((ch) => (ch.codePointAt(0) ?? 0) > 127)
+    const matched = hasNativeScript && locale !== 'en' ? [] : filterTemples(base, query, regionFilter)
+    const needle = query.trim()
+    if (!needle || locale === 'en') return matched
+    const seen = new Set(matched.map((temple) => temple.id))
+    const nativeMatches = base.filter((temple) => {
+      if (seen.has(temple.id)) return false
+      if (regionFilter !== 'All' && temple.region !== regionFilter) return false
+      const native = displayName(locale, temple)
+      return [native.short, native.name, native.place, native.deity].some((value) =>
+        value.includes(needle),
+      )
+    })
+    return [...matched, ...nativeMatches]
+  }, [query, filterTab, savedTemples, locale])
 
   const others = useMemo(
     () => upcomingQuotas(TEMPLES.filter((temple) => !temple.flagship), now, 6),
@@ -950,25 +1137,42 @@ export default function App() {
 
   return (
     <ReleaseModeContext.Provider value={openReleaseMode}>
-      {clockTarget ? createPortal(formatIstClock(now), clockTarget) : null}
+      {clockTarget ? createPortal(formatIstClock(now, intlTag(locale)), clockTarget) : null}
+      {langTarget
+        ? createPortal(
+            <nav className="lang-bar" aria-label={t('language')} ref={langBarRef}>
+              {LOCALES.map((item) => (
+                <button
+                  key={item.code}
+                  type="button"
+                  lang={item.code}
+                  aria-pressed={locale === item.code}
+                  className={`lang-btn${locale === item.code ? ' active' : ''}`}
+                  onClick={() => setLocale(item.code)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </nav>,
+            langTarget,
+          )
+        : null}
       {!isOnline ? (
         <p className="note offline-note" role="status">
-          You are offline. Showing saved information — rules last reviewed {DATA_LAST_REVIEWED_LABEL}. Confirm quota
-          notices on the official portal when you are back online.
+          {t('offlineNote', { date: DATA_LAST_REVIEWED_LABEL })}
         </p>
       ) : null}
 
       {bannerRelease ? (
-        <ReleaseBanner quota={bannerRelease} now={now} onOpen={() => openReleaseMode(bannerRelease)} />
+        <ReleaseBanner quota={bannerRelease} now={now} onOpen={() => openReleaseMode(bannerRelease)} locale={locale} t={t} />
       ) : null}
 
       <details className="trust-strip">
-        <summary>
-          <strong>Fake Site Check:</strong> Verify the domain in your address bar — trusts never sell darshan via agents.
+        <summary data-details={t('detailsLabel')} data-hide={t('hideLabel')}>
+          <strong>{t('trustStripTitle')}</strong> {t('trustStripSummary')}
         </summary>
         <p>
-          Scam sites copy temple names, add words like “online”, “booking” or “vip”, and ask for UPI or WhatsApp payment.
-          Always check the official domain shown on each card or paste any link into the <a href="#verify-site">Fake Site Checker</a> below.
+          {t('trustStripBody')} <a href="#verify-site">{t('trustStripLink')}</a> {t('trustStripBodyEnd')}
         </p>
       </details>
 
@@ -976,46 +1180,45 @@ export default function App() {
         <section>
           <PushReminderControl
             templeId={flagship.id}
-            templeName={flagship.shortName}
+            templeName={displayName(locale, flagship).short}
             subscribedIds={subscribedPushIds}
             onSubscribedChange={setSubscribedPushIds}
             variant="hero"
+            t={t}
           />
-          <TirumalaPlanner temple={flagship} now={now} />
-          <h2 className="section-title" id="quotas">Tirumala flagship quotas</h2>
-          <TtdTimelineBar quotas={flagshipQuotas} now={now} />
+          <TirumalaPlanner temple={flagship} now={now} locale={locale} t={t} />
+          <h2 className="section-title" id="quotas">{t('flagshipQuotas')}</h2>
+          <TtdTimelineBar quotas={flagshipQuotas} now={now} locale={locale} t={t} />
           <div className="quota-list">
             {shownFlagship.map((quota) => (
-              <QuotaCard key={quota.ruleId} quota={quota} now={now} />
+              <QuotaCard key={quota.ruleId} quota={quota} now={now} locale={locale} t={t} />
             ))}
           </div>
           {flagshipQuotas.length > FLAGSHIP_PREVIEW ? (
             <button className="btn secondary more" type="button" onClick={() => setShowAllFlagship((value) => !value)}>
-              {showAllFlagship ? 'Show fewer' : `Show all ${flagshipQuotas.length} Tirumala quotas`}
+              {showAllFlagship ? t('showFewer') : t('showAllQuotas', { n: flagshipQuotas.length })}
             </button>
           ) : null}
-          <p className="note">
-            Dates marked “Expected” follow TTD’s last two notices. TTD confirms each month’s dates about a week
-            ahead on {flagship.officialDomain}.
-          </p>
-          <SubscribeFeed />
+          <p className="note">{t('expectedNote', { domain: flagship.officialDomain })}</p>
+          <SubscribeFeed t={t} />
         </section>
       ) : null}
 
-      <ReleaseCalendar now={now} onOpenTemple={setActiveId} />
+      <ReleaseCalendar now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
 
-      {flagship ? <TripMonthPlanner tirumala={flagship} now={now} /> : null}
+      {flagship ? <TripMonthPlanner tirumala={flagship} now={now} locale={locale} t={t} /> : null}
 
-      <PilgrimagePlanner now={now} />
+      <PilgrimagePlanner now={now} locale={locale} t={t} />
 
-      <FakeSiteChecker onOpenTemple={setActiveId} />
+      <FakeSiteChecker onOpenTemple={setActiveId} locale={locale} t={t} />
 
       <section>
-        <h2 className="section-title" id="temples">Top 20 pilgrimage temples</h2>
+        <h2 className="section-title" id="temples">{t('templesTitle')}</h2>
+        {locale !== 'en' ? <p className="muted">{t('detailsEnglishNote')}</p> : null}
 
         {savedTemples.length > 0 ? (
-          <div className="saved-strip" aria-label="Saved temples">
-            <strong>★ Saved ({savedTemples.length}):</strong>
+          <div className="saved-strip" aria-label={t('savedTemplesLabel')}>
+            <strong>{t('savedStrip', { n: savedTemples.length })}</strong>
             {savedTemples.map((temple) => (
               <button
                 key={temple.id}
@@ -1023,7 +1226,7 @@ export default function App() {
                 className="tag tag-btn"
                 onClick={() => setActiveId(temple.id)}
               >
-                {temple.shortName}
+                {displayName(locale, temple).short}
               </button>
             ))}
           </div>
@@ -1035,10 +1238,10 @@ export default function App() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             type="search"
-            placeholder="Search temple, city or deity (e.g. Tirupati, Kashi, Balaji)"
-            aria-label="Search temples"
+            placeholder={t('searchPlaceholder')}
+            aria-label={t('searchLabel')}
           />
-          <div className="pills" role="group" aria-label="Filter by region or saved">
+          <div className="pills" role="group" aria-label={t('filterLabel')}>
             {REGIONS.map((item) => (
               <button
                 key={item}
@@ -1047,7 +1250,23 @@ export default function App() {
                 className={`pill${filterTab === item ? ' active' : ''}`}
                 onClick={() => setFilterTab(item)}
               >
-                {item}
+                {t(
+                  item === 'All'
+                    ? 'regionAll'
+                    : item === 'South'
+                      ? 'regionSouth'
+                      : item === 'North'
+                        ? 'regionNorth'
+                        : item === 'West'
+                          ? 'regionWest'
+                          : item === 'East'
+                            ? 'regionEast'
+                            : item === 'Central'
+                              ? 'regionCentral'
+                              : item === 'Himalaya'
+                                ? 'regionHimalaya'
+                                : 'regionNortheast',
+                )}
               </button>
             ))}
             <button
@@ -1056,44 +1275,48 @@ export default function App() {
               className={`pill${filterTab === 'Saved' ? ' active' : ''}`}
               onClick={() => setFilterTab('Saved')}
             >
-              ★ Saved ({savedTemples.length})
+              {t('savedFilter', { n: savedTemples.length })}
             </button>
           </div>
         </div>
 
         {query || filterTab !== 'All' ? (
           <p className="muted" role="status">
-            {temples.length} of {TEMPLES.length} temples shown
+            {t('shownCount', { n: temples.length, total: TEMPLES.length })}
           </p>
         ) : null}
         <div className="temple-grid">
           {temples.map((temple) => {
             const isSaved = favourites.includes(temple.id)
+            const native = displayName(locale, temple)
             return (
               <article className="card" key={temple.id}>
                 <div className="row">
                   <span className={`badge${temple.domainUnconfirmed ? ' badge-warn' : ''}`}>
-                    {temple.domainUnconfirmed ? 'Site unconfirmed' : 'Official'} · {temple.officialDomain}
+                    {temple.domainUnconfirmed
+                      ? t('siteUnconfirmedBadge', { domain: temple.officialDomain })
+                      : t('officialBadge', { domain: temple.officialDomain })}
                   </span>
-                  {temple.flagship ? <span className="badge flagship">Flagship</span> : null}
+                  {temple.flagship ? <span className="badge flagship">{t('flagship')}</span> : null}
                 </div>
                 <div className="title-with-motif">
-                  <TraditionMotif tradition={temple.tradition} />
-                  <h3>{temple.shortName}</h3>
+                  <TraditionMotif tradition={temple.tradition} label={motifLabel(t, temple.tradition)} />
+                  <h3>{native.short}</h3>
                 </div>
+                {locale !== 'en' ? <p className="orig-name">{temple.shortName}</p> : null}
                 <p className="muted">
-                  {temple.city}, {temple.state} · {temple.deity}
+                  {native.place} · {native.deity}
                 </p>
                 <p>{temple.summary}</p>
                 <div className="row">
                   <button className="btn" type="button" onClick={() => setActiveId(temple.id)}>
-                    Open planner
+                    {t('openPlanner')}
                   </button>
                   <a className="btn secondary" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
-                    Official site
+                    {t('officialSite')}
                   </a>
                   <a className="btn secondary" href={`/temple/${temple.id}/`}>
-                    Guide
+                    {t('guide')}
                   </a>
                   <button
                     className="btn secondary"
@@ -1101,7 +1324,7 @@ export default function App() {
                     aria-pressed={isSaved}
                     onClick={() => toggleFavourite(temple.id)}
                   >
-                    {isSaved ? '★ Saved' : '☆ Save'}
+                    {isSaved ? t('saved') : t('save')}
                   </button>
                 </div>
               </article>
@@ -1111,9 +1334,7 @@ export default function App() {
         {temples.length === 0 ? (
           <div className="note empty">
             <p>
-              {filterTab === 'Saved' && savedTemples.length === 0
-                ? 'You have not saved any temples yet. Tap ☆ Save on any temple card to pin it here.'
-                : 'No temples match that search or filter.'}
+              {filterTab === 'Saved' && savedTemples.length === 0 ? t('emptySaved') : t('emptySearch')}
             </p>
             <button
               className="btn secondary"
@@ -1123,48 +1344,45 @@ export default function App() {
                 setFilterTab('All')
               }}
             >
-              Show all 20 temples
+              {t('showAll20')}
             </button>
           </div>
         ) : null}
       </section>
 
       <section>
-        <h2 className="section-title" id="others">Other temples: next expected openings</h2>
+        <h2 className="section-title" id="others">{t('othersTitle')}</h2>
         {others.length > 0 ? (
           <div className="quota-list">
             {others.map((quota) => (
-              <QuotaCard key={`${quota.templeId}-${quota.ruleId}`} quota={quota} now={now} />
+              <QuotaCard key={`${quota.templeId}-${quota.ruleId}`} quota={quota} now={now} locale={locale} t={t} />
             ))}
           </div>
         ) : (
-          <p className="note">No other dated releases we can confirm right now. Open a temple’s planner for how to book.</p>
+          <p className="note">{t('othersEmpty')}</p>
         )}
       </section>
 
       {footerTarget
         ? createPortal(
             <footer className="footer">
-        <p>Darshan Slot — A Shenick Jain Product · Rules last reviewed {DATA_LAST_REVIEWED_LABEL}</p>
+        <p>{t('footerReviewed', { date: DATA_LAST_REVIEWED_LABEL })}</p>
         <p>
-          <a href="#plan">My Tirumala plan</a> · <a href="#quotas">Tirumala quotas</a> ·{' '}
-          <a href="#calendar">Release calendar</a> · <a href="#trip-planner">Trip planner</a> ·{' '}
-          <a href="#pilgrimage">Pilgrimage planner</a> · <a href="#verify-site">Verify link</a> ·{' '}
-          <a href="#temples">Temples</a> ·{' '}
+          <a href="#plan">{t('navPlan')}</a> · <a href="#quotas">{t('navQuotas')}</a> ·{' '}
+          <a href="#calendar">{t('navCalendar')}</a> · <a href="#trip-planner">{t('navTrip')}</a> ·{' '}
+          <a href="#pilgrimage">{t('navPilgrimage')}</a> · <a href="#verify-site">{t('navVerify')}</a> ·{' '}
+          <a href="#temples">{t('footerTemples')}</a> ·{' '}
           <a href="https://darshanslot.vercel.app/">darshanslot.vercel.app</a>
         </p>
         <p>
-          Independent curated public information for devotees — not a government or temple-trust platform, and not
-          authorised by any temple authority. Dates marked “Expected” follow recent official notices or reports and
-          await each trust’s official announcement; the linked official portal is the final authority. Crowd colours
-          are planning guidance, not a live occupancy feed. <a href="/temples/">All temple guide pages</a>
+          {t('footerDisclaimer')} <a href="/temples/">{t('allGuides')}</a>
         </p>
       </footer>,
             footerTarget,
           )
         : null}
 
-      {releaseQuota ? <ReleaseDayMode quota={releaseQuota} now={now} onClose={() => setReleaseKey(null)} /> : null}
+      {releaseQuota ? <ReleaseDayMode quota={releaseQuota} now={now} onClose={() => setReleaseKey(null)} locale={locale} t={t} /> : null}
 
       {active ? (
         <TempleSheet
@@ -1173,6 +1391,8 @@ export default function App() {
           onClose={closeSheet}
           subscribedPushIds={subscribedPushIds}
           onSubscribedPushChange={setSubscribedPushIds}
+          locale={locale}
+          t={t}
         />
       ) : null}
     </ReleaseModeContext.Provider>

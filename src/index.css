@@ -27,7 +27,7 @@
   --tag-bg: #ffffff;
   --tag-ink: #2a211c;
   --shadow: 0 10px 30px rgba(84, 20, 29, 0.08);
-  font-family: "Source Sans 3", "Segoe UI", sans-serif;
+  font-family: "Source Sans 3", "Segoe UI", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Bengali", "Tamil Sangam MN", "Telugu Sangam MN", "Devanagari Sangam MN", "Kannada Sangam MN", "Bangla Sangam MN", sans-serif;
   color: var(--ink);
   background: var(--ivory);
   font-variant-numeric: tabular-nums;
@@ -156,13 +156,13 @@ img, svg { max-width: 100%; }
 
 .trust-strip summary::-webkit-details-marker { display: none; }
 .trust-strip summary::after {
-  content: "Details ▾";
+  content: attr(data-details);
   margin-left: auto;
   color: var(--maroon);
   font-weight: 700;
   font-size: 13px;
 }
-.trust-strip[open] summary::after { content: "Hide ▴"; }
+.trust-strip[open] summary::after { content: attr(data-hide); }
 .trust-strip strong { color: var(--maroon); }
 .trust-strip p { margin: 8px 0 0; color: var(--ink); }
 
@@ -1138,6 +1138,39 @@ main:focus { outline: none; }
 .clock-time { display: block; min-height: 1.5em; }
 @media (min-width: 421px) { .clock { min-width: 220px; } }
 main:focus { outline: none; }
+/* Language switcher + transliterated names */
+.lang-bar {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 12px;
+  scrollbar-width: thin;
+  mask-image: linear-gradient(to right, #000 92%, transparent);
+}
+.lang-btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.lang-btn.active {
+  background: var(--pill-active-bg);
+  border-color: var(--pill-active-bg);
+  color: var(--pill-active-ink);
+}
+.lang-btn:focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
+.orig-name {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin: 2px 0 0;
+}
 
 .push-note {
   margin-top: 12px;
