@@ -140,3 +140,34 @@ describe('temple prose overlays', () => {
     expect(proseTemplate('ta', 'shareTitle', { temple: 'X' }, 'en')).toContain('X')
   })
 })
+
+describe('dress text agrees with the checked dress rules', () => {
+  // Garments the checked rules for these temples do not list. Older prose named them, and a
+  // pilgrim reading it could arrive in clothes the temple turns away.
+  const NOT_IN_RULE = [
+    /kurta/i, /salwar/i, /dupatta/i,
+    /குர்தா/, /சல்வார்/, /துப்பட்டா/,
+    /కుర్తా/, /సల్వార్/, /దుపట్టా/,
+    /कुर्ता/, /सलवार/, /दुपट्टा/,
+    /ಕುರ್ತಾ/, /ಸಲ್ವಾರ್/, /ದುಪಟ್ಟಾ/,
+    /কুর্তা/, /সালোয়ার/, /সালওয়ার/, /ওড়না/,
+  ]
+  const checked = ['tirumala', 'padmanabhaswamy', 'guruvayur']
+
+  it('English and every regional dress line for temples with a checked rule names no garment outside the rule', () => {
+    for (const id of checked) {
+      const english = getTemple(id)!.dressCode
+      for (const word of NOT_IN_RULE) expect(english, `${id} en`).not.toMatch(word)
+      for (const { code, prose } of LOCALES) {
+        const text = prose.temples[id]?.dressCode ?? ''
+        expect(text, `${id} ${code}`).toMatch(/\S/)
+        for (const word of NOT_IN_RULE) expect(text, `${id} ${code}`).not.toMatch(word)
+      }
+    }
+  })
+
+  it('Tirumala dress line names the darshans the TTD rule covers, in every language', () => {
+    expect(getTemple('tirumala')!.dressCode).toMatch(/₹300/)
+    for (const { code, prose } of LOCALES) expect(prose.temples.tirumala?.dressCode, code).toMatch(/₹300/)
+  })
+})

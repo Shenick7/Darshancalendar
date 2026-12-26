@@ -24,7 +24,7 @@ export const TEMPLES: Temple[] = [
     summary:
       'Flagship monthly quota calendar. TTD usually releases darshan, seva and rooms about three months ahead. Recent official notices used the 18th to 24th of the month; dates move by a day or two, so confirm each month’s notice on the official portal.',
     dressCode:
-      'Traditional dress is expected in the queue: men in dhoti or pyjama with a shirt or kurta; women in saree, half-saree, or salwar with a dupatta. Shorts, sleeveless tops and revealing clothes are not allowed.',
+      'For Arjitha Sevas, break darshan and the ₹300 and ₹50 darshans, TTD’s dress code is: men in a dhoti or pyjama with an upper cloth; women in a saree or half-saree with blouse, or a churidar with pyjama and upper cloth.',
     idProof: 'Original Aadhaar, passport or other government photo ID used at booking. The name on the ticket must match the ID.',
     lockerRules:
       'Mobile phones, cameras and electronic items are restricted in the temple queue. Use the official cloak rooms and keep the token. Do not carry large bags.',
@@ -616,7 +616,7 @@ export const TEMPLES: Temple[] = [
     officialNote: 'Sree Padmanabhaswamy Temple official site is spst.in.',
     summary: 'One of India’s strictest dress-code temples. Men wear dhoti or mundu; women wear saree or mundu-style traditional dress.',
     dressCode:
-      'Strict traditional dress: men in dhoti or mundu, usually without a shirt in the traditional rule; women in saree or mundu with the customary blouse. Salwar, jeans and shirts are not accepted.',
+      'Inside the temple, men wear a mundu or dhoti and no shirt of any kind. Women wear a saree, set-mundu (mundum neriyathum), skirt and blouse, or half-saree.',
     idProof: 'Photo ID may be checked. Follow temple office instructions for vazhipadu.',
     lockerRules: 'Mobiles, cameras and leather items are not allowed. Use the official cloak room. Dress checks happen at entry.',
     darshanTimings: 'Morning, noon and evening darshan sessions with closures in between. Confirm on spst.in.',
