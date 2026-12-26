@@ -117,6 +117,8 @@ export interface Temple {
   quotas: QuotaRule[]
   peakFestivals: FestivalWindow[]
   checklist: string[]
+  /** A seasonal yatra with no daily timetable: the permit or registration sets the day. */
+  seasonal?: boolean
   /** ISO date (YYYY-MM-DD) this temple's rules were last reviewed against official sources. */
   reviewedOn?: string
 }

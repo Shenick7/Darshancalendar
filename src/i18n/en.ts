@@ -20,14 +20,14 @@ export const en = {
   liveIst: 'Live IST',
   heroTitle: 'Know when official darshan quotas open in IST. Zero brokers, zero login.',
   heroSub:
-    'Expected quota dates in IST, what to wear and what to carry, for 20 temples.',
+    'Expected quota dates in IST, what to wear and what to carry, for {count} temples.',
   heroDisclaimer:
     'DarshanSlot is an independent, free planning aid — not a government or temple-trust platform, and it does not sell tickets. Booking happens only on the official portal linked on each card.',
   navPlan: 'My Tirumala plan',
   navQuotas: 'Tirumala quotas',
   navTrip: 'Trip planner',
   navVerify: 'Verify link',
-  navTemples: '20 temples',
+  navTemples: '{count} temples',
   navSections: 'Sections',
   trustStripTitle: 'Fake Site Check:',
   trustStripSummary: 'Verify the domain in your address bar — trusts never sell darshan via agents.',
@@ -43,7 +43,7 @@ export const en = {
   othersTitle: 'Other temples: next expected openings',
   othersEmpty:
     'No other dated releases we can confirm right now. Open a temple’s planner for how to book.',
-  templesTitle: 'Top 20 pilgrimage temples',
+  templesTitle: 'Top {count} pilgrimage temples',
   detailsEnglishNote:
     'Temple summaries and detailed notes are now in your language too. Temple names are transliterated, with the English name kept below for matching the official portal.',
   savedStrip: '★ Saved ({n}):',
@@ -74,7 +74,7 @@ export const en = {
   saved: '★ Saved',
   emptySaved: 'You have not saved any temples yet. Tap ☆ Save on any temple card to pin it here.',
   emptySearch: 'No temples match that search or filter.',
-  showAll20: 'Show all 20 temples',
+  showAll20: 'Show all {count} temples',
   footerReviewed: 'Darshan Slot — A Shenick Jain Product · Rules last reviewed {date}',
   footerTemples: 'Temples',
   footerDisclaimer:
@@ -153,7 +153,7 @@ export const en = {
   openSafePortal: 'Open safe HTTPS portal',
   unverifiedTitle: 'NOT IN OFFICIAL TRUST LIST — POSSIBLE BROKER OR SCAM',
   unverifiedBody:
-    '{host} is not one of our 20 verified official temple or government portals. Do not pay via UPI or WhatsApp on unverified sites.',
+    '{host} is not one of our verified official temple or government portals. Do not pay via UPI or WhatsApp on unverified sites.',
   didYouMean: 'Did you mean:',
   officialNameDomain: 'Official {name} ({domain}) ↗',
   invalidTitle: 'Could not read a valid domain.',
@@ -425,6 +425,7 @@ export const en = {
   todayClosedLater: 'Closed now. Opens at {time} IST',
   todayClosedTomorrow: 'Closed now. Opens tomorrow at {time} IST',
   todayOutOfSeason: 'The published timetable does not cover today. Check {domain}.',
+  todaySeasonal: "Seasonal yatra with no daily timetable. Your registration sets the day you go; check {domain} for this year’s dates.",
   todayUnknown: 'No checked timetable yet. Check today’s hours on {domain}.',
   todayFromTimetable: 'From the published timetable ({source}, checked {date}). Not a live feed; festivals can change it.',
 } as const

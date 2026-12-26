@@ -129,7 +129,7 @@ function templeNav(temples, currentId, locale = 'en', names, heading) {
         : `<li><a href="${templePath(locale, t.id)}">${escapeHtml(short(t))}</a></li>`,
     )
     .join('\n')
-  return `<nav aria-label="${escapeHtml(heading ?? 'All temple guides')}"><h2>${escapeHtml(heading ?? 'All 20 temple guides')}</h2><ul class="temple-nav">${items}</ul></nav>`
+  return `<nav aria-label="${escapeHtml(heading ?? 'All temple guides')}"><h2>${escapeHtml(heading ?? `All ${temples.length} temple guides`)}</h2><ul class="temple-nav">${items}</ul></nav>`
 }
 
 const LANG_LABELS = { en: 'English', ta: 'தமிழ்', te: 'తెలుగు', hi: 'हिन्दी', kn: 'ಕನ್ನಡ', mr: 'मराठी', bn: 'বাংলা' }
@@ -276,14 +276,14 @@ ${quotas}
 <dt>${escapeHtml(tpl('guideCrowdNotes', {}, 'Crowd notes'))}</dt><dd>${escapeHtml(field('crowdNotes'))}</dd>
 </dl>
 
-<h2>${escapeHtml(tpl('guidePeakFestivals', {}, 'Peak festival windows'))}</h2>
+${festivals ? `<h2>${escapeHtml(tpl('guidePeakFestivals', {}, 'Peak festival windows'))}</h2>
 <ul>${festivals}</ul>
 <p>${escapeHtml(tpl('guideFestivalNote', {}, 'Festival windows are planning guidance from past patterns, not official announcements or live crowd levels. Confirm dates and restrictions on the official portal.'))}</p>
-
+` : ''}
 <h2>${escapeHtml(d('checklistTitle', 'Devotee checklist'))}</h2>
 <ul>${checklist}</ul>
 
-${templeNav(temples, temple.id, locale, names, tpl('guideAll', {}, 'All 20 temple guides'))}
+${templeNav(temples, temple.id, locale, names, tpl('guideAll', {}, `All ${temples.length} temple guides`))}
 </main>
 <footer>
 <p>${escapeHtml(tpl('guideDisclaimer', {}, DISCLAIMER))}</p>
@@ -299,8 +299,8 @@ ${templeNav(temples, temple.id, locale, names, tpl('guideAll', {}, 'All 20 templ
 export function renderTemplesIndex(temples, { lastReviewedLabel, locale = 'en', dict, names, prose } = {}) {
   const tpl = (key, vars, english) => fill(prose?.templates?.[key] ?? english, vars)
   const canonical = `${SITE_URL}${templesIndexPath(locale)}`
-  const title = tpl('guideIndexTitle', {}, '20 Temple Darshan Guides — Quota Status & Official Portals | Darshan Slot')
-  const description = tpl('guideIndexBody', { date: lastReviewedLabel }, 'Readable guides for 20 major Indian shrines: darshan quota status, dress code, ID rules and verified official booking portals. Independent; no agents, no ticket sales.')
+  const title = tpl('guideIndexTitle', { count: temples.length }, '{count} Temple Darshan Guides — Quota Status & Official Portals | Darshan Slot')
+  const description = tpl('guideIndexBody', { date: lastReviewedLabel, count: temples.length }, 'Readable guides for {count} major Indian shrines: darshan quota status, dress code, ID rules and verified official booking portals. Independent; no agents, no ticket sales.')
   const items = temples
     .map(
       (t) => `<li><a href="${templePath(locale, t.id)}"><strong>${escapeHtml(names?.temples?.[t.id]?.short ?? t.shortName)}</strong></a> — ${escapeHtml(names?.temples?.[t.id]?.place ?? `${t.city}, ${t.state}`)} · ${escapeHtml(t.officialDomain)}</li>`,
@@ -313,7 +313,7 @@ export function renderTemplesIndex(temples, { lastReviewedLabel, locale = 'en', 
 <p><a href="/">${escapeHtml(tpl('guideHome', {}, 'Home'))}</a></p>${langNav(locale, (l) => templesIndexPath(l))}</header>
 <main id="main">
 <h1>${escapeHtml(tpl('guideIndexHeading', {}, 'Temple darshan guides'))}</h1>
-<p>${escapeHtml(tpl('guideIndexBody', { date: lastReviewedLabel }, `Quota status, dress code, ID rules and the verified official booking portal for 20 major Indian shrines. Rules last reviewed ${lastReviewedLabel}.`))}</p>
+<p>${escapeHtml(tpl('guideIndexBody', { date: lastReviewedLabel, count: temples.length }, `Quota status, dress code, ID rules and the verified official booking portal for ${temples.length} major Indian shrines. Rules last reviewed ${lastReviewedLabel}.`))}</p>
 <ul class="index-list">${items}</ul>
 </main>
 <footer><p>${escapeHtml(tpl('guideDisclaimer', {}, DISCLAIMER))}</p></footer>
@@ -354,7 +354,7 @@ export function renderHomeFallback(temples, { lastReviewedLabel } = {}) {
   // index.html already holds the header, h1, hero and <main>; this only fills #root inside main.
   return `<div class="static-fallback">
 <h2>Darshan Slot — temple darshan quota calendar</h2>
-<p>Expected quota patterns, crowd planner, dress code, ID rules, fake-site checker and calendar reminders for 20 major Indian shrines. Zero brokers, zero login, free.</p>
+<p>Expected quota patterns, crowd planner, dress code, ID rules, fake-site checker and calendar reminders for ${temples.length} major Indian shrines. Zero brokers, zero login, free.</p>
 <p>${escapeHtml(DISCLAIMER)}</p>
 <p>Rules last reviewed ${escapeHtml(lastReviewedLabel)}. The interactive planner needs JavaScript; every temple guide below works without it.</p>
 <h2>Temple guides</h2>
@@ -381,6 +381,23 @@ dt{font-weight:700;margin-top:14px}dd{margin:2px 0 0}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 `
+
+/** The home page's schema.org ItemList, built from the dataset so it never drifts from TEMPLES. */
+export const ITEMLIST_PLACEHOLDER = '"numberOfItems": 0,\n            "itemListElement": []'
+export function renderItemList(temples) {
+  const items = temples.map((t, i) =>
+    JSON.stringify({ '@type': 'ListItem', position: i + 1, name: t.name, url: `${SITE_URL}/temple/${t.id}/` }),
+  )
+  return `"numberOfItems": ${temples.length},\n            "itemListElement": [\n              ${items.join(',\n              ')}\n            ]`
+}
+
+/** index.html's static (no-JS, crawler) text names the temple count; keep it equal to the dataset. */
+export function fillTempleCounts(html, count) {
+  return html
+    .replace(/\b\d+ major Indian (pilgrimage )?shrines/g, (_m, p) => `${count} major Indian ${p ?? ''}shrines`)
+    .replace(/for \d+ temples\./g, `for ${count} temples.`)
+    .replace(/(data-i18n="navTemples">)\d+ temples/g, `$1${count} temples`)
+}
 
 async function main() {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -437,9 +454,15 @@ async function main() {
   const indexPath = join(dist, 'index.html')
   const indexHtml = await readFile(indexPath, 'utf8')
   if (!indexHtml.includes('<div id="root"></div>')) throw new Error('dist/index.html #root placeholder not found')
+  if (!indexHtml.includes(ITEMLIST_PLACEHOLDER)) throw new Error('dist/index.html ItemList placeholder not found')
   await writeFile(
     indexPath,
-    indexHtml.replace('<div id="root"></div>', `<div id="root">${renderHomeFallback(TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL })}</div>`),
+    fillTempleCounts(
+      indexHtml
+        .replace('<div id="root"></div>', `<div id="root">${renderHomeFallback(TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL })}</div>`)
+        .replace(ITEMLIST_PLACEHOLDER, renderItemList(TEMPLES)),
+      TEMPLES.length,
+    ),
   )
 
   const swPath = join(dist, 'sw.js')
