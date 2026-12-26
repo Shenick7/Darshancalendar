@@ -51,7 +51,7 @@ function FestivalRow({
       <div className="fest-body">
         <p className="fest-name">
           <strong>{t(`festName_${festival.id}` as DictKey)}</strong>{' '}
-          <TrustBadge trust={festivalTrust(festival)} t={t} explain={festival.trust === 'expected' ? t('festExpectedNote') : undefined} />
+          <TrustBadge trust={festivalTrust(festival)} t={t} quiet />
         </p>
         <p className="fest-temples">
           {onOpenTemple
@@ -81,6 +81,7 @@ export function FestivalCalendar({ now, onOpenTemple, locale, t }: { now: Date; 
         {t('festTitle')}
       </h2>
       <p className="muted">{t('festIntro')}</p>
+      <p className="muted small">{t('festExpectedNote')}</p>
       {festivals.length > 0 ? (
         <ul className="fest-list">
           {festivals.map((festival) => (
@@ -88,7 +89,6 @@ export function FestivalCalendar({ now, onOpenTemple, locale, t }: { now: Date; 
           ))}
         </ul>
       ) : null}
-      <p className="muted small">{t('festExpectedNote')}</p>
       <a className="btn secondary small-btn" href={festivalsPagePath(locale)}>
         {t('festSeeAll')} ›
       </a>
@@ -103,6 +103,7 @@ export function TempleFestivals({ templeId, now, locale, t }: { templeId: string
   return (
     <>
       <h3 className="section-title">{t('festSheetTitle')}</h3>
+      <p className="muted small">{t('festExpectedNote')}</p>
       <ul className="fest-list">
         {festivals.map((festival) => (
           <FestivalRow key={festival.id} festival={festival} now={now} withCalendarLink locale={locale} t={t} />
