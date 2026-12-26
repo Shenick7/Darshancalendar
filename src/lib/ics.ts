@@ -13,7 +13,7 @@ export function toIcsUtc(date: Date): string {
   )
 }
 
-export function escapeIcs(value: string): string {
+function escapeIcs(value: string): string {
   return value
     .replace(/\r\n|\r/g, '\n')
     .replace(/\\/g, '\\\\')

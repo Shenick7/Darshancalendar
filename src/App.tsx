@@ -696,16 +696,7 @@ function TempleSheet({
 
         <BeforeYouGo temple={temple} locale={locale} t={t} />
 
-        <TempleFestivals
-          templeId={temple.id}
-          now={now}
-          onShowAll={() => {
-            onClose()
-            window.setTimeout(() => document.getElementById('festivals')?.scrollIntoView({ block: 'start' }), 60)
-          }}
-          locale={locale}
-          t={t}
-        />
+        <TempleFestivals templeId={temple.id} now={now} locale={locale} t={t} />
 
         <h3 className="section-title">{t('checklistTitle')}</h3>
         <div className="check-grid">

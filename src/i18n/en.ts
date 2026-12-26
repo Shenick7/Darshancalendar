@@ -440,6 +440,8 @@ export const en = {
   festIcsCheck: 'Confirm the date on the temple’s official site before you travel.',
   festSheetTitle: 'Festivals here',
   festSheetMore: 'All festivals',
+  festSeeAll: 'See all festivals',
+  festPageMeta: 'Big festival days at 20 major Indian temples for the next 12 months, each with its source and status. Queues and quota demand rise around each one. Independent; not a temple site.',
   festSrc_dopt2027: 'Government of India holiday list 2027',
   festSrc_keralaTourismEvents: 'Kerala Tourism event calendar 2026-27',
   festSrc_keralaTourismCalendar: 'Kerala Tourism festival calendar',

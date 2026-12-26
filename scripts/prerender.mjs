@@ -292,10 +292,122 @@ export function renderTemplesIndex(temples, { lastReviewedLabel, locale = 'en', 
 `
 }
 
+export function festivalsPath(locale) {
+  return locale === 'en' ? '/festivals/' : `/${locale}/festivals/`
+}
+export function festivalIcsPath(id, locale) {
+  return locale === 'en' ? `/calendar/festivals/${id}.ics` : `/calendar/${locale}/festivals/${id}.ics`
+}
+
+function istTodayIso(now) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
+}
+
+function festDate(iso, locale, opts) {
+  const [y, m, d] = iso.split('-').map(Number)
+  return new Intl.DateTimeFormat(`${locale}-IN`, { timeZone: 'UTC', numberingSystem: 'latn', ...opts }).format(new Date(Date.UTC(y, m - 1, d)))
+}
+
+/** Shared words for one festival, used by the page and its calendar file. */
+export function festivalText(festival, { dict, names, temples, sources }) {
+  const t = (key, vars = {}) => fill(dict[key], vars)
+  const name = t(`festName_${festival.id}`)
+  const templeNames = festival.templeIds.map((id) => names?.temples?.[id]?.short ?? temples.find((x) => x.id === id)?.shortName ?? id)
+  const trust = t(festival.trust === 'reported' ? 'trustReported' : 'trustExpected')
+  const sourceLabel = t(`festSrc_${festival.sourceId}`)
+  return {
+    name,
+    templeNames,
+    trust,
+    sourceLabel,
+    source: sources[festival.sourceId],
+    calendar: {
+      summary: `${trust}: ${name} (${templeNames.join(', ')})`,
+      lines: [t('festRushNote'), t('festIcsCheck'), t('calSource', { source: sourceLabel })],
+    },
+  }
+}
+
+/**
+ * The full festival list: one static page per language. Explanations are said once at the top.
+ * /festivals.js (optional, ~1 KB) adds the temple filter and hides days that have passed.
+ */
+export function renderFestivalsPage({ festivals, awaiting, sources, temples, reviewedOn, googleUrl, locale = 'en', dict, names, prose, now = new Date() }) {
+  const t = (key, vars = {}) => fill(dict[key], vars)
+  const tpl = (key, vars, english) => fill(prose?.templates?.[key] ?? english, vars)
+  const canonical = `${SITE_URL}${festivalsPath(locale)}`
+  const today = istTodayIso(now)
+  const shown = festivals.filter((f) => (f.end ?? f.start) >= today).sort((a, b) => a.start.localeCompare(b.start))
+  const templeShort = (id) => names?.temples?.[id]?.short ?? temples.find((x) => x.id === id)?.shortName ?? id
+  const filterIds = temples.map((x) => x.id).filter((id) => shown.some((f) => f.templeIds.includes(id)) || awaiting.some((a) => a.templeId === id))
+
+  const months = []
+  for (const f of shown) {
+    const key = f.start.slice(0, 7)
+    if (months.at(-1)?.key !== key) months.push({ key, items: [] })
+    months.at(-1).items.push(f)
+  }
+  const row = (f) => {
+    const text = festivalText(f, { dict, names, temples, sources })
+    const end = f.end ?? f.start
+    const when = end === f.start
+      ? festDate(f.start, locale, { weekday: 'short', day: 'numeric', month: 'long' })
+      : `${festDate(f.start, locale, { weekday: 'short', day: 'numeric', month: 'short' })} – ${festDate(end, locale, { weekday: 'short', day: 'numeric', month: 'short' })}`
+    const icon = f.trust === 'reported' ? '!' : '◷'
+    const templeLinks = f.templeIds.map((id) => `<a href="${templePath(locale, id)}">${escapeHtml(templeShort(id))}</a>`).join(' · ')
+    return `<li class="fest" data-temples="${f.templeIds.join(' ')}" data-end="${end}">
+<h3>${escapeHtml(text.name)}</h3>${locale !== 'en' ? `\n<p class="orig-name" lang="en">${escapeHtml(f.name)}</p>` : ''}
+<p class="meta"><strong>${escapeHtml(when)}</strong> · <span class="status">${icon} ${escapeHtml(text.trust)}</span></p>
+<p>${templeLinks}</p>
+<p class="source"><a href="${escapeHtml(text.source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t('calSource', { source: text.sourceLabel }))} ↗</a></p>
+<p class="fest-actions"><a href="${festivalIcsPath(f.id, locale)}" download>${escapeHtml(t('downloadIcs'))}</a> · <a href="${escapeHtml(googleUrl(f, text.source, text.calendar))}" target="_blank" rel="noopener noreferrer">${escapeHtml(t('addGoogleCalendar'))} ↗</a></p>
+</li>`
+  }
+  const monthHtml = months
+    .map((m) => `<section class="fest-month"><h2>${escapeHtml(festDate(`${m.key}-15`, locale, { month: 'long', year: 'numeric' }))}</h2>
+<ul class="fest-list">
+${m.items.map(row).join('\n')}
+</ul></section>`)
+    .join('\n')
+  const awaitingHtml = awaiting.length
+    ? `<section class="fest-month fest-undated"><h2>${escapeHtml(t('festAwaitingSummary', { n: awaiting.length }))}</h2>
+<p>${escapeHtml(t('festAwaitingNote'))}</p>
+<ul>
+${awaiting
+  .map((a) => {
+    const temple = temples.find((x) => x.id === a.templeId)
+    return `<li data-temples="${a.templeId}"><strong>${escapeHtml(templeShort(a.templeId))}:</strong> ${escapeHtml(t(`festAwait_${a.id}`))}. <a href="${escapeHtml(temple.officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t('calCheckDomain', { domain: temple.officialDomain }))}</a></li>`
+  })
+  .join('\n')}
+</ul></section>`
+    : ''
+  const options = filterIds.map((id) => `<option value="${id}">${escapeHtml(templeShort(id))}</option>`).join('')
+  const title = `${t('festTitle')} | Darshan Slot`
+  return `${head({ title, description: t('festPageMeta'), canonical, locale, alternates: hreflangLinks((l) => festivalsPath(l)) })}
+<body>
+<a class="skip" href="#main">${escapeHtml(dict.skipToMain ?? 'Skip to content')}</a>
+<header><p class="kicker">${escapeHtml(tpl('guideKicker', {}, 'Darshan Slot · independent temple quota guide'))}</p>
+<p><a href="/${locale === 'en' ? '' : `?lang=${locale}`}">${escapeHtml(tpl('guideHome', {}, 'Home'))}</a> · <a href="${templesIndexPath(locale)}">${escapeHtml(tpl('guideAll', {}, 'All temple guides'))}</a></p>${langNav(locale, (l) => festivalsPath(l))}</header>
+<main id="main">
+<h1>${escapeHtml(t('festTitle'))}</h1>
+<p>${escapeHtml(t('festIntro'))}</p>
+<p class="note">${escapeHtml(t('festExpectedNote'))} ${escapeHtml(t('festReviewed', { date: festDate(reviewedOn, locale, { day: 'numeric', month: 'short', year: 'numeric' }) }))}</p>
+<p class="fest-filter" hidden><label for="fest-filter">${escapeHtml(t('festFilterLabel'))}</label> <select id="fest-filter"><option value="all">${escapeHtml(t('festFilterAll'))}</option>${options}</select></p>
+${monthHtml}
+${awaitingHtml}
+</main>
+<footer><p>${escapeHtml(tpl('guideDisclaimer', {}, DISCLAIMER))}</p></footer>
+<script src="/festivals.js" defer></script>
+</body>
+</html>
+`
+}
+
 export function renderSitemap(temples, lastmod) {
   const urls = [
     { loc: `${SITE_URL}/`, priority: '1.0' },
     ...LOCALES.map((l) => ({ loc: `${SITE_URL}${templesIndexPath(l)}`, priority: '0.9' })),
+    ...LOCALES.map((l) => ({ loc: `${SITE_URL}${festivalsPath(l)}`, priority: '0.8' })),
     ...LOCALES.flatMap((l) =>
       temples.map((t) => ({ loc: `${SITE_URL}${templePath(l, t.id)}`, priority: t.flagship ? '0.9' : '0.8' })),
     ),
@@ -349,6 +461,11 @@ dt{font-weight:700;margin-top:14px}dd{margin:2px 0 0}
 .temple-nav a,.index-list a{display:inline-flex;align-items:center;min-height:44px}
 .skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:16px;background:var(--paper);padding:10px 16px;z-index:1}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.note{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.fest-list{list-style:none;padding:0;margin:0}.fest{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:10px 0}
+.fest h3{margin:0}.fest p{margin:4px 0}.fest a,.fest-undated a{display:inline-flex;align-items:center;min-height:44px}
+.orig-name{color:var(--muted);font-size:14px}
+.fest-filter select{min-height:44px;font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 `
 
@@ -401,6 +518,37 @@ async function main() {
       renderTemplesIndex(TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL, locale, ...data }),
     )
   }
+  // Festival calendar: /festivals/ per language plus one .ics per festival per language.
+  const { FESTIVALS, FESTIVALS_AWAITING, FESTIVAL_SOURCES, FESTIVALS_REVIEWED_ON } = await import(pathToFileURL(join(root, 'src/data/festivals.ts')).href)
+  const { buildFestivalIcs, festivalGoogleUrl } = await import(pathToFileURL(join(root, 'src/lib/festivalIcs.ts')).href)
+  const { en } = await import(pathToFileURL(join(root, 'src/i18n/en.ts')).href)
+  const built = new Date()
+  for (const locale of LOCALES) {
+    const data = locale === 'en' ? { dict: en } : localeData[locale]
+    const pageDir = join(dist, festivalsPath(locale).slice(1))
+    await mkdir(pageDir, { recursive: true })
+    await writeFile(
+      join(pageDir, 'index.html'),
+      renderFestivalsPage({
+        festivals: FESTIVALS,
+        awaiting: FESTIVALS_AWAITING,
+        sources: FESTIVAL_SOURCES,
+        temples: TEMPLES,
+        reviewedOn: FESTIVALS_REVIEWED_ON,
+        googleUrl: festivalGoogleUrl,
+        locale,
+        ...data,
+        now: built,
+      }),
+    )
+    const icsDir = join(dist, dirname(festivalIcsPath('x', locale)).slice(1))
+    await mkdir(icsDir, { recursive: true })
+    for (const festival of FESTIVALS) {
+      const text = festivalText(festival, { dict: data.dict, names: data.names, temples: TEMPLES, sources: FESTIVAL_SOURCES })
+      await writeFile(join(dist, festivalIcsPath(festival.id, locale).slice(1)), buildFestivalIcs(festival, text.source, text.calendar, SITE_URL, built))
+    }
+  }
+
   await writeFile(join(dist, 'temple.css'), TEMPLE_CSS)
   await writeFile(join(dist, 'sitemap.xml'), renderSitemap(TEMPLES, DATA_LAST_REVIEWED))
 
@@ -414,11 +562,11 @@ async function main() {
 
   const swPath = join(dist, 'sw.js')
   const sw = await readFile(swPath, 'utf8')
-  const precache = ['/', '/temples/', '/temple.css', ...TEMPLES.map((t) => `/temple/${t.id}/`)]
+  const precache = ['/', '/temples/', '/festivals/', '/festivals.js', '/temple.css', ...TEMPLES.map((t) => `/temple/${t.id}/`)]
   if (!sw.includes('/*__PRECACHE__*/[]')) throw new Error('dist/sw.js precache placeholder not found')
   await writeFile(swPath, sw.replace('/*__PRECACHE__*/[]', JSON.stringify(precache)))
 
-  console.log(`Prerendered ${TEMPLES.length} temple pages x ${LOCALES.length} languages + indexes, sitemap, home fallback, SW precache (English guides only; localized guides cached on visit).`)
+  console.log(`Prerendered ${TEMPLES.length} temple pages x ${LOCALES.length} languages + indexes, festival pages and calendar files, sitemap, home fallback, SW precache (English guides only; localized guides cached on visit).`)
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
