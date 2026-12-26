@@ -182,6 +182,20 @@ await check('today at a glance: Dwarkadhish follows its published timetable in I
   await context.close()
 })
 
+await check('language: one dropdown, each language in its own script, remembered after reload', async () => {
+  const { page, context, errors } = await openPage('/')
+  const select = page.getByLabel('Language')
+  assert((await select.locator('option').count()) === 7, 'expected 7 languages')
+  assert((await select.locator('option[value="ta"]').innerText()).trim() === 'தமிழ்', 'Tamil not in its own script')
+  await select.selectOption('ta')
+  await page.waitForFunction(() => document.documentElement.lang === 'ta')
+  await page.locator('#finder-title').filter({ hasText: 'எந்தக் கோயிலுக்குச்' }).waitFor()
+  await page.reload()
+  assert((await page.locator('#lang-select').inputValue()) === 'ta', 'choice not remembered')
+  assert(errors.length === 0, errors.join(' | '))
+  await context.close()
+})
+
 await check('temple guide: static page works without JavaScript and links to the official portal', async () => {
   const { page, context } = await openPage('/temple/tirumala/', { js: false })
   assert((await page.locator('h1').innerText()).includes('Tirumala'), 'missing h1')

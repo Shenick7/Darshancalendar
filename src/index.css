@@ -1140,34 +1140,8 @@ main:focus { outline: none; }
 main:focus { outline: none; }
 /* Language switcher + transliterated names */
 /* Hold the language bar's height before the app fills it, so the page does not jump. */
-#shell-lang { min-height: 58px; }
+#shell-lang { min-height: 62px; }
 
-.lang-bar {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 2px 2px 12px;
-  scrollbar-width: thin;
-  mask-image: linear-gradient(to right, #000 92%, transparent);
-}
-.lang-btn {
-  flex: 0 0 auto;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--paper);
-  color: var(--ink);
-  font-weight: 600;
-  cursor: pointer;
-}
-.lang-btn.active {
-  background: var(--pill-active-bg);
-  border-color: var(--pill-active-bg);
-  color: var(--pill-active-ink);
-}
-.lang-btn:focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
 .orig-name {
   display: block;
   color: var(--muted);
@@ -1411,6 +1385,30 @@ p.glance { color: var(--muted); font-size: 15px; }
   .fig-top, .fig-dhoti { fill: #efe6d6; }
   .glance-open .glance-line { color: #8fd3ad; }
 }
+
+/* Language: one dropdown, each language in its own script. */
+.lang-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 2px 12px;
+}
+
+.lang-picker label { font-weight: 700; color: var(--maroon-deep); }
+
+.lang-select {
+  min-height: 48px;
+  min-width: 160px;
+  padding: 8px 40px 8px 14px;
+  border: 2px solid var(--brass);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.lang-select:focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
 
 /* ---------- Temple-style sketches (original line drawings, decorative) ---------- */
 .sketch { display: block; overflow: visible; }
