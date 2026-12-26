@@ -1,0 +1,164 @@
+/**
+ * Devotee-facing facts that each rest on one official or government page.
+ * Every entry names its source and the day it was checked. A temple that is
+ * not listed here shows no drawing, no "open now" line and no rule list:
+ * the sheet falls back to our general notes and points to the official site.
+ */
+
+export interface SourceRef {
+  /** Who publishes the page, in plain words. */
+  label: string
+  url: string
+  /** temple: the temple or its trust. government: a state government page. */
+  kind: 'temple' | 'government'
+  /** ISO date (YYYY-MM-DD) we last read the page. */
+  checkedOn: string
+}
+
+export type MenFigure = 'dhoti-upper' | 'dhoti-bare'
+export type WomenFigure = 'saree'
+
+export interface DressRule {
+  templeId: string
+  /** Which darshans or areas the rule covers, from the source. */
+  appliesTo: string
+  men: { wear: string; figure: MenFigure }
+  women: { wear: string; figure: WomenFigure }
+  /** What the source says is not allowed, when it says. */
+  notAllowed?: string
+  source: SourceRef
+}
+
+export const DRESS_RULES: DressRule[] = [
+  {
+    templeId: 'tirumala',
+    appliesTo: 'Arjitha Sevas, break darshan, and the ₹300 and ₹50 darshans',
+    men: { wear: 'Dhoti or pyjama with an upper cloth', figure: 'dhoti-upper' },
+    women: { wear: 'Saree or half-saree with blouse, or churidar with pyjama and upper cloth', figure: 'saree' },
+    source: {
+      label: 'TTD, tirumala.org',
+      url: 'https://tirumala.org/DressCode.aspx',
+      kind: 'temple',
+      checkedOn: '2026-12-26',
+    },
+  },
+  {
+    templeId: 'guruvayur',
+    appliesTo: 'Inside the temple',
+    men: { wear: 'Plain white or cream dhoti', figure: 'dhoti-bare' },
+    women: { wear: 'Saree, skirt with blouse, or churidar', figure: 'saree' },
+    notAllowed: 'Shirts, trousers, vests, pyjamas, lungis (printed dhotis), jeans and footwear',
+    source: {
+      label: 'Kerala Tourism, Government of Kerala',
+      url: 'https://www.keralatourism.org/faq/is-there-any-dress-code-for-guruvayur-temple',
+      kind: 'government',
+      checkedOn: '2026-12-26',
+    },
+  },
+  {
+    templeId: 'padmanabhaswamy',
+    appliesTo: 'Inside the temple',
+    men: { wear: 'Mundu or dhoti reaching the heels, with no shirt', figure: 'dhoti-bare' },
+    women: { wear: 'Saree, set-mundu (mundum neriyathum), skirt and blouse, or half-saree', figure: 'saree' },
+    notAllowed: 'Shirts of any kind for men',
+    source: {
+      label: 'Kerala Tourism, Government of Kerala',
+      url: 'https://www.keralatourism.org/faq/is-there-any-dress-code-for-padmanabha-swamy-temple',
+      kind: 'government',
+      checkedOn: '2026-12-26',
+    },
+  },
+]
+
+/** One opening window in IST, as "HH:MM" 24-hour times. */
+export interface HoursSession {
+  open: string
+  close: string
+}
+
+export interface PublishedHours {
+  templeId: string
+  sessions: HoursSession[]
+  /** When the timetable only covers part of the year, as MM-DD (may wrap past 31 Dec). */
+  season?: { from: string; to: string }
+  /** Anything the source says that changes the windows, in plain words. */
+  note?: string
+  source: SourceRef
+}
+
+export const PUBLISHED_HOURS: PublishedHours[] = [
+  {
+    templeId: 'banke-bihari',
+    sessions: [
+      { open: '08:45', close: '13:00' },
+      { open: '16:30', close: '20:30' },
+    ],
+    season: { from: '11-11', to: '03-24' },
+    note: 'Winter timetable. Summer hours differ.',
+    source: { label: 'Shri Banke Bihari Temple, bihariji.org', url: 'https://bihariji.org', kind: 'temple', checkedOn: '2026-12-26' },
+  },
+  {
+    templeId: 'dwarka',
+    // Morning 6:30–1:00 and evening 5:00–9:30, with the published closures cut out.
+    sessions: [
+      { open: '06:30', close: '08:00' },
+      { open: '09:00', close: '09:30' },
+      { open: '09:45', close: '10:15' },
+      { open: '10:30', close: '11:05' },
+      { open: '11:20', close: '12:00' },
+      { open: '12:20', close: '13:00' },
+      { open: '17:00', close: '17:30' },
+      { open: '17:45', close: '19:15' },
+      { open: '19:30', close: '20:00' },
+      { open: '20:10', close: '21:00' },
+      { open: '21:20', close: '21:30' },
+    ],
+    note: 'Times may change on festival days.',
+    source: {
+      label: 'Dwarkadhish Temple, dwarkadhish.org',
+      url: 'https://www.dwarkadhish.org/jagad-mandir/time-table/',
+      kind: 'temple',
+      checkedOn: '2026-12-26',
+    },
+  },
+  {
+    templeId: 'kamakhya',
+    sessions: [
+      { open: '08:00', close: '13:00' },
+      { open: '14:30', close: '17:15' },
+    ],
+    note: 'Regular schedule. Special days open at 9:00 AM and close at sunset.',
+    source: { label: 'Maa Kamakhya Devalaya, maakamakhya.org', url: 'https://maakamakhya.org', kind: 'temple', checkedOn: '2026-12-26' },
+  },
+]
+
+/** Visit rules the temple itself publishes, shown in "Before you go" with their source. */
+export interface VisitRules {
+  templeId: string
+  rules: string[]
+  source: SourceRef
+}
+
+export const VISIT_RULES: VisitRules[] = [
+  {
+    templeId: 'tirumala',
+    rules: [
+      'Bathe and wear clean clothes before you enter the shrine.',
+      'No footwear in or around the temple.',
+      'No helmets, caps, turbans or hats inside the temple.',
+    ],
+    source: { label: 'TTD, tirumala.org', url: 'https://tirumala.org/Dos_Donot.aspx', kind: 'temple', checkedOn: '2026-12-26' },
+  },
+]
+
+export function dressRuleFor(templeId: string): DressRule | undefined {
+  return DRESS_RULES.find((rule) => rule.templeId === templeId)
+}
+
+export function hoursFor(templeId: string): PublishedHours | undefined {
+  return PUBLISHED_HOURS.find((hours) => hours.templeId === templeId)
+}
+
+export function visitRulesFor(templeId: string): VisitRules | undefined {
+  return VISIT_RULES.find((rules) => rules.templeId === templeId)
+}
