@@ -653,7 +653,7 @@ function TempleSheet({
             {t('templeGuidePage')}
           </a>
           <button className="btn secondary" type="button" onClick={() => setPrinting(true)} aria-describedby="print-hint">
-            <span aria-hidden="true">🖨 </span>
+            <span className="btn-icon" aria-hidden="true">🖨</span>
             {t('printVisitSheet')}
           </button>
         </div>
