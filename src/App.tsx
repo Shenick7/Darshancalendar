@@ -1011,14 +1011,6 @@ export default function App() {
   )
   const t = useMemo(() => makeTranslator(locale), [locale])
   const [localeLoaded, setLocaleLoaded] = useState(0)
-  const langBarRef = useRef<HTMLElement>(null)
-  useEffect(() => {
-    // Centre the active language by scrolling the bar itself; scrollIntoView
-    // would move the keyboard focus starting point past the skip link.
-    const bar = langBarRef.current
-    const active = bar?.querySelector<HTMLElement>('[aria-pressed="true"]')
-    if (bar && active) bar.scrollLeft = Math.max(0, active.offsetLeft - (bar.clientWidth - active.clientWidth) / 2)
-  }, [locale])
   useEffect(() => {
     let cancelled = false
     void loadLocale(locale).then(() => {
@@ -1149,20 +1141,25 @@ export default function App() {
       {clockTarget ? createPortal(formatIstClock(now, intlTag(locale)), clockTarget) : null}
       {langTarget
         ? createPortal(
-            <nav className="lang-bar" aria-label={t('language')} ref={langBarRef}>
-              {LOCALES.map((item) => (
-                <button
-                  key={item.code}
-                  type="button"
-                  lang={item.code}
-                  aria-pressed={locale === item.code}
-                  className={`lang-btn${locale === item.code ? ' active' : ''}`}
-                  onClick={() => setLocale(item.code)}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </nav>,
+            <div className="lang-picker">
+              <label htmlFor="lang-select">
+                <span aria-hidden="true">🌐 </span>
+                {t('language')}
+              </label>
+              <select
+                id="lang-select"
+                className="lang-select"
+                value={locale}
+                lang={locale}
+                onChange={(event) => setLocale(event.target.value as Locale)}
+              >
+                {LOCALES.map((item) => (
+                  <option key={item.code} value={item.code} lang={item.code}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            </div>,
             langTarget,
           )
         : null}
