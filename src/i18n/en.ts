@@ -422,6 +422,14 @@ export const en = {
   todayOutOfSeason: 'The published timetable does not cover today. Check {domain}.',
   todayUnknown: 'No checked timetable yet. Check today’s hours on {domain}.',
   todayFromTimetable: 'From the published timetable ({source}, checked {date}). Not a live feed; festivals can change it.',
+  countsTitle: 'Pilgrim count',
+  countYesterday: '{value} pilgrims had darshan yesterday ({date})',
+  countLastPublished: 'Last published count: {value} pilgrims had darshan on {date}',
+  countWait: 'Sarva Darshan wait about {hours} hours ({date})',
+  countQuota: '{value} Virtual-Q slots for {date} — booking quota, not arrivals',
+  countMonthly: '{value} yatris in {month}',
+  countSource: 'Source: {source}, published {date}',
+  countNotPublished: 'Official pilgrim count is not published by this temple.',
 } as const
 
 export type Dictionary = { [K in keyof typeof en]: string }

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { TEMPLES } from '../data/temples'
 import { dressRuleFor, hoursFor, visitRulesFor, DRESS_RULES, type DressRule, type MenFigure, type WomenFigure } from '../data/devotee'
 import { matchTemples, nextThree } from '../lib/finder'
+import { countDisplayFor, type PilgrimCount } from '../data/pilgrimCounts'
 import { formatHhmm, todayAtGlance } from '../lib/hours'
 import { downloadQuotaIcs } from '../lib/ics'
 import { formatCountdown, formatIstDateTime } from '../lib/ist'
@@ -401,5 +402,62 @@ export function NextOpenings({
         {t('nextOpeningsMore')} ›
       </a>
     </section>
+  )
+}
+
+/* ---------- Pilgrim count (official published numbers only) ---------- */
+
+export function PilgrimCountCard({ temple, now, locale, t }: { temple: Temple; now: Date } & I18nProps) {
+  const display = countDisplayFor(temple.id, now)
+  const num = (v: number) => new Intl.NumberFormat('en-IN').format(v)
+  const date = (iso: string) =>
+    new Intl.DateTimeFormat(intlTag(locale), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
+      new Date(`${iso}T00:00:00Z`),
+    )
+  const month = (iso: string) =>
+    new Intl.DateTimeFormat(intlTag(locale), { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+      new Date(`${iso}T00:00:00Z`),
+    )
+  const sourceLine = (e: PilgrimCount) => (
+    <p className="source">
+      <a href={e.sourceUrl} target="_blank" rel="noopener noreferrer">
+        {t('countSource', { source: e.sourceName, date: date(e.publishedAt) })} ↗
+      </a>
+    </p>
+  )
+  return (
+    <div className="glance pilgrim-count">
+      <p className="glance-line">
+        <span aria-hidden="true">👥 </span>
+        <strong>{t('countsTitle')}</strong>
+      </p>
+      {display.state === 'not-published' ? (
+        <p className="muted small">{t('countNotPublished')}</p>
+      ) : display.state === 'quota' ? (
+        <>
+          {display.entries.map((e) => (
+            <p key={e.date}>{t('countQuota', { value: num(e.value), date: date(e.date) })}</p>
+          ))}
+          {sourceLine(display.entries[0])}
+        </>
+      ) : display.state === 'monthly' ? (
+        <>
+          <p>{t('countMonthly', { value: num(display.entry.value), month: month(display.entry.date) })}</p>
+          {sourceLine(display.entry)}
+        </>
+      ) : (
+        <>
+          <p>
+            {display.state === 'yesterday'
+              ? t('countYesterday', { value: num(display.entry.value), date: date(display.entry.date) })
+              : t('countLastPublished', { value: num(display.entry.value), date: date(display.entry.date) })}
+          </p>
+          {display.showWait && display.entry.waitHours && display.entry.waitDate ? (
+            <p>{t('countWait', { hours: String(display.entry.waitHours), date: date(display.entry.waitDate) })}</p>
+          ) : null}
+          {sourceLine(display.entry)}
+        </>
+      )}
+    </div>
   )
 }

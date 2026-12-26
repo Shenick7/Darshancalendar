@@ -1409,3 +1409,5 @@ p.glance { color: var(--muted); font-size: 15px; }
 }
 
 .lang-select:focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
+
+.pilgrim-count p { margin-top: 4px; }
