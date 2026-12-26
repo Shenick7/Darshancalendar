@@ -202,6 +202,10 @@ export const en = {
   pushSubscribedOne: 'Subscribed on this device (1 shrine). No login or phone number.',
   pushNotSubscribed:
     'Native browser push — zero login, zero WhatsApp fees, works even when the tab is closed.',
+  pushHeroCoverage:
+    'Covers Tirumala’s 19th–24th monthly quotas and Sabarimala releases. No login, and it works even when the tab is closed.',
+  pushTempleNotCovered:
+    'Phone alerts cover only Tirumala and Sabarimala for now. Use the calendar reminder on any quota below instead.',
   pushUpdating: 'Updating…',
   pushAlertsOn: '✓ Alerts on · Turn off',
   pushRemind: '🔔 Remind me on this phone',

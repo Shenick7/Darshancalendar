@@ -40,10 +40,10 @@ import {
   type Translator,
 } from './i18n'
 import { planForVisit, planUrl, plannableRules, readSavedPlan, visitMonthOptions, type SavedPlan } from './lib/plan'
-import { readSubscribedTempleIds } from './lib/push'
+import { isPushCoveredTemple, readSubscribedTempleIds } from './lib/push'
 import { portalChecks, upcomingForTemple, upcomingQuotas } from './lib/quota'
 import { quotaShareText, whatsappShareUrl, xShareUrl } from './lib/share'
-import { SITE_URL } from './lib/site'
+import { SITE_URL, templeUrl } from './lib/site'
 import { defaultTripMonthKey, planTirumalaTripMonth, tripMonthOptions } from './lib/tripPlanner'
 import { RELEASE_WINDOW_AFTER_MS, currentRelease, inReleaseWindow } from './lib/morning'
 import { verifyPortalInput } from './lib/verifyDomain'
@@ -583,7 +583,7 @@ function TempleSheet({
   }, [temple.id])
 
   const handleCopyOrShare = () => {
-    const url = `${window.location.origin}/?temple=${temple.id}`
+    const url = templeUrl(temple.id)
     if (navigator.share) {
       void navigator.share({ title: native.name, text: t('shareTempleText', { name: native.name }), url }).catch(() => undefined)
       return
@@ -645,14 +645,18 @@ function TempleSheet({
           </a>
         </div>
 
-        <PushReminderControl
-          templeId={temple.id}
-          templeName={native.short}
-          subscribedIds={subscribedPushIds}
-          t={t}
-          onSubscribedChange={onSubscribedPushChange}
-          variant="sheet"
-        />
+        {isPushCoveredTemple(temple.id) ? (
+          <PushReminderControl
+            templeId={temple.id}
+            templeName={native.short}
+            subscribedIds={subscribedPushIds}
+            t={t}
+            onSubscribedChange={onSubscribedPushChange}
+            variant="sheet"
+          />
+        ) : (
+          <p className="note push-note">{t('pushTempleNotCovered')}</p>
+        )}
 
         <h3 className="section-title">{t('upcomingQuotas')}</h3>
         {quotas.length > 0 ? (

@@ -1171,3 +1171,7 @@ main:focus { outline: none; }
   font-size: 12px;
   margin: 2px 0 0;
 }
+
+.push-note {
+  margin-top: 12px;
+}

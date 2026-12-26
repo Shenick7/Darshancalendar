@@ -91,7 +91,9 @@ export function PushReminderControl({
               ? subscribedIds.length === 1
                 ? t('pushSubscribedOne')
                 : t('pushSubscribed', { n: subscribedIds.length })
-              : t('pushNotSubscribed')}
+              : variant === 'hero'
+                ? t('pushHeroCoverage')
+                : t('pushNotSubscribed')}
           </p>
         </div>
         <div className="row push-actions">
