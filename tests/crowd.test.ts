@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { getTemple } from '../src/data/temples'
-import { bestDaysThisMonth, crowdForDay, upcomingBestDays } from '../src/lib/crowd'
+import { bestDaysThisMonth, crowdForDay, monthCrowd, upcomingBestDays } from '../src/lib/crowd'
+import type { Temple } from '../src/types'
+
+function monthCrowdCalmCount(temple: Temple, year: number, month: number): number {
+  return monthCrowd(temple, year, month).filter((day) => day.level === 'calm').length
+}
 
 describe('best-day planner & crowd scoping', () => {
   it('omits days that have already passed in the current month', () => {
@@ -9,6 +14,17 @@ describe('best-day planner & crowd scoping', () => {
     expect(days.length).toBeGreaterThan(0)
     expect(days.every((day) => day.date >= '2027-01-10')).toBe(true)
     expect(days.some((day) => day.date < '2027-01-10')).toBe(false)
+  })
+
+  it('lists calm days before moderate ones, then shows them in date order', () => {
+    const temple = getTemple('tirumala')!
+    const days = bestDaysThisMonth(temple, 2027, 4)
+    const calmCount = days.filter((day) => day.level === 'calm').length
+    const allCalm = monthCrowdCalmCount(temple, 2027, 4)
+    // A moderate day only appears when there are fewer than 8 calm days.
+    if (days.some((day) => day.level === 'moderate')) expect(calmCount).toBe(allCalm)
+    expect(calmCount).toBe(Math.min(8, allCalm))
+    expect(days.map((day) => day.date)).toEqual([...days.map((day) => day.date)].sort())
   })
 
   it('rolls over to next month when no calmer days are left', () => {

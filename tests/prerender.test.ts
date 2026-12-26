@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { DATA_LAST_REVIEWED, DATA_LAST_REVIEWED_LABEL, TEMPLES } from '../src/data/temples'
 // @ts-expect-error plain-JS build script, no type declarations
 import { cadenceLabel, renderHomeFallback, renderSitemap, renderTempleFallback, renderTemplePage, renderTempleSpaPage, statusLabel } from '../scripts/prerender.mjs'
+import { getTemple } from '../src/data/temples'
 
 const SPA_STUB = `<!doctype html>
 <html lang="en">
@@ -50,6 +51,12 @@ describe('prerendered temple pages', () => {
       const fallback = renderTempleFallback(temple, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL })
       expect(fallback).toContain(temple.dressCode.slice(0, 40))
     }
+  })
+
+  it('does not call an unconfirmed listed site the official portal', () => {
+    const html = renderTemplePage(getTemple('khatu-shyam'), TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL })
+    expect(html).toContain('Listed site, not confirmed as official')
+    expect(html).not.toContain('Book only on the official portal: shrishyammandir.com')
   })
 
   it('never claims a confirmed release: check rules await announcement, expected rules say so', () => {

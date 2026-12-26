@@ -1,8 +1,14 @@
 import type { Temple } from '../types'
 import { normalizeSearch } from './filters'
 
+/**
+ * verified: the exact address of a trust's site that we have checked.
+ * unconfirmed: the address we list for a trust, but we could not confirm the trust runs it.
+ * lookalike: copies a listed address (for example ttdevasthanams.ap.gov.in.scam.com). Treat as fake.
+ * unverified: not in our list. Many genuine sites are not, so it is a warning, not a verdict.
+ */
 export interface DomainVerificationResult {
-  status: 'empty' | 'invalid' | 'verified' | 'unverified'
+  status: 'empty' | 'invalid' | 'verified' | 'unconfirmed' | 'lookalike' | 'unverified'
   normalizedHost?: string
   isInsecureHttp?: boolean
   temple?: Temple
@@ -48,6 +54,36 @@ export const SUGGESTION_STOP_TOKENS = new Set([
   'booking',
 ])
 
+/** Every address we accept for a temple, without www. */
+export function officialHostsFor(temple: Temple): string[] {
+  const hosts = [temple.officialDomain, ...(temple.otherOfficialDomains ?? [])].map(stripWww)
+  try {
+    hosts.push(stripWww(new URL(temple.officialUrl).hostname))
+  } catch {
+    /* officialUrl is checked by the dataset test */
+  }
+  return [...new Set(hosts)]
+}
+
+/** The distinctive part of an address: ttdevasthanams in ttdevasthanams.ap.gov.in. */
+function distinctiveLabel(host: string): string {
+  const labels = host.split('.').filter((label) => !['www', 'online', 'gov', 'nic', 'org', 'com', 'net', 'in', 'co'].includes(label))
+  return labels.sort((a, b) => b.length - a.length)[0] ?? ''
+}
+
+/**
+ * An address that contains a listed address, or its distinctive name (at least 6 letters),
+ * without being one of the listed addresses. Exact matches are handled before this runs.
+ */
+function looksLikeCopy(inputHost: string, temple: Temple): boolean {
+  return officialHostsFor(temple).some((official) => {
+    if (inputHost === official) return false
+    if (inputHost.includes(official)) return true
+    const label = distinctiveLabel(official)
+    return label.length >= 6 && inputHost.includes(label)
+  })
+}
+
 function suggestOfficialTemples(raw: string, host: string, temples: Temple[]): Temple[] {
   const hay = normalizeSearch(raw + ' ' + host.replace(/\./g, ' '))
   if (!hay) return []
@@ -65,8 +101,8 @@ function suggestOfficialTemples(raw: string, host: string, temples: Temple[]): T
 }
 
 /**
- * Verifies a pasted URL or domain strictly against the 20 verified temple/government portals.
- * Rejects lookalikes & subdomain spoofs such as ttdevasthanams.ap.gov.in.scam.com.
+ * Checks a pasted URL or domain against the listed trust and government addresses.
+ * Flags copies such as ttdevasthanams.ap.gov.in.scam.com as lookalikes.
  */
 export function verifyPortalInput(raw: string, temples: Temple[]): DomainVerificationResult {
   if (!raw.trim()) {
@@ -84,21 +120,25 @@ export function verifyPortalInput(raw: string, temples: Temple[]): DomainVerific
   const isInsecureHttp = parsed.protocol === 'http:'
 
   for (const temple of temples) {
-    const officialHost = stripWww(temple.officialDomain)
-    let urlHost: string
-    try {
-      urlHost = stripWww(new URL(temple.officialUrl).hostname)
-    } catch {
-      urlHost = officialHost
-    }
-    if (inputHost === officialHost || inputHost === urlHost) {
+    if (officialHostsFor(temple).includes(inputHost)) {
       return {
-        status: 'verified',
+        status: temple.domainUnconfirmed ? 'unconfirmed' : 'verified',
         normalizedHost: parsed.host,
         isInsecureHttp,
         temple,
         suggestions: [],
       }
+    }
+  }
+
+  const copied = temples.find((temple) => looksLikeCopy(inputHost, temple))
+  if (copied) {
+    return {
+      status: 'lookalike',
+      normalizedHost: parsed.host,
+      isInsecureHttp,
+      temple: copied,
+      suggestions: [copied],
     }
   }
 

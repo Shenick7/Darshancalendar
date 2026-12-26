@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { PilgrimagePlanner } from './components/PilgrimagePlanner'
 import { ReleaseCalendar } from './components/ReleaseCalendar'
@@ -6,6 +6,8 @@ import { TrustBadge } from './components/TrustBadge'
 import { trustFromSourceKind } from './lib/trust'
 import { TraditionMotif, TtdTimelineBar } from './components/Icons'
 import { PushReminderControl } from './components/PushReminderControl'
+import { ReleaseBanner, ReleaseDayMode } from './components/ReleaseDayMode'
+import { SubscribeFeed } from './components/SubscribeFeed'
 import { DATA_LAST_REVIEWED_LABEL, TEMPLES, getTemple } from './data/temples'
 import { CROWD_LABEL, crowdForDay, monthCrowd, upcomingBestDays } from './lib/crowd'
 import { REGIONS, filterTemples } from './lib/filters'
@@ -17,6 +19,7 @@ import { portalChecks, upcomingForTemple, upcomingQuotas } from './lib/quota'
 import { quotaShareText, whatsappShareUrl, xShareUrl } from './lib/share'
 import { SITE_URL, templeHistoryUrl, templeIdFromLocation, templePath, templeUrl } from './lib/site'
 import { defaultTripMonthKey, planTirumalaTripMonth, tripMonthOptions } from './lib/tripPlanner'
+import { RELEASE_WINDOW_AFTER_MS, currentRelease, inReleaseWindow } from './lib/morning'
 import { verifyPortalInput } from './lib/verifyDomain'
 import type { CrowdLevel, DayCrowd, Region, Temple, UpcomingQuota } from './types'
 
@@ -30,6 +33,9 @@ type FilterTab = Region | 'All' | 'Saved'
 function isKnownTemple(id: string): boolean {
   return Boolean(getTemple(id))
 }
+
+/** Lets any quota card open release-day mode without threading a prop through every list. */
+const ReleaseModeContext = createContext<(quota: UpcomingQuota) => void>(() => undefined)
 
 function templeFromUrl(): string | null {
   if (typeof window === 'undefined') return null
@@ -84,6 +90,7 @@ function QuotaCard({ quota, now }: { quota: UpcomingQuota; now: Date }) {
   const isUrgent = msLeft > 0 && msLeft <= FORTY_EIGHT_HOURS_MS
   const trust = trustFromSourceKind(quota.sourceKind)
   const timePrefix = quota.kind === 'daily-check' ? 'Daily check' : trust.kind === 'confirmed' ? 'Opens' : trust.label
+  const openReleaseMode = useContext(ReleaseModeContext)
 
   return (
     <article className={`quota-card panel${isUrgent ? ' urgent' : ''}`}>
@@ -118,6 +125,11 @@ function QuotaCard({ quota, now }: { quota: UpcomingQuota; now: Date }) {
           Download .ics
         </button>
         <ShareImageButton quota={quota} />
+        {inReleaseWindow(quota, now) ? (
+          <button className="btn" type="button" onClick={() => openReleaseMode(quota)}>
+            Release-day mode
+          </button>
+        ) : null}
         <a className="btn secondary" href={quota.officialUrl} target="_blank" rel="noopener noreferrer">
           Official portal
         </a>
@@ -493,7 +505,9 @@ function TempleSheet({
           <h2 id="temple-title">{temple.name}</h2>
         </div>
         <div className="row">
-          <span className="badge">Official domain only · {temple.officialDomain}</span>
+          <span className={`badge${temple.domainUnconfirmed ? ' badge-warn' : ''}`}>
+            {temple.domainUnconfirmed ? 'Site unconfirmed' : 'Official domain only'} · {temple.officialDomain}
+          </span>
           {temple.flagship ? <span className="badge flagship">Flagship showcase</span> : null}
         </div>
         <p>{temple.summary}</p>
@@ -749,7 +763,7 @@ function FakeSiteChecker({ onOpenTemple }: { onOpenTemple: (id: string) => void 
         Fake Site Checker — Verify a booking link
       </h2>
       <p className="muted">
-        Paste any temple booking URL or WhatsApp forward. We check the exact hostname against our 20 verified trust &amp; government portals.
+        Paste any temple booking link or WhatsApp forward. We compare the exact address with the trust and government sites we have checked.
       </p>
       <div className="verifier-bar">
         <input
@@ -798,18 +812,44 @@ function FakeSiteChecker({ onOpenTemple }: { onOpenTemple: (id: string) => void 
         </div>
       ) : null}
 
-      {result.status === 'unverified' ? (
+      {result.status === 'unconfirmed' && result.temple ? (
         <div className="verdict unverified" role="status">
-          <strong>NOT IN OFFICIAL TRUST LIST — POSSIBLE BROKER OR SCAM</strong>
+          <strong>LISTED, BUT NOT CONFIRMED AS OFFICIAL</strong>
           <p>
-            <code>{result.normalizedHost}</code> is <strong>not</strong> one of our 20 verified official temple or government portals. Do not pay via UPI or WhatsApp on unverified sites.
+            <code>{result.normalizedHost}</code> is the site we list for <strong>{result.temple.shortName}</strong>, but we could not
+            confirm the temple committee runs it. Do not pay for darshan here.
+          </p>
+        </div>
+      ) : null}
+
+      {result.status === 'lookalike' && result.temple ? (
+        <div className="verdict unverified" role="status">
+          <strong>COPIES AN OFFICIAL ADDRESS — LIKELY FAKE</strong>
+          <p>
+            <code>{result.normalizedHost}</code> uses the name of {result.temple.shortName}&rsquo;s official site but is not it. Do not pay
+            via UPI or WhatsApp here.
+          </p>
+          <div className="row">
+            <a className="btn" href={result.temple.officialUrl} target="_blank" rel="noopener noreferrer">
+              Open the real site ({result.temple.officialDomain}) ↗
+            </a>
+          </div>
+        </div>
+      ) : null}
+
+      {result.status === 'unverified' ? (
+        <div className="verdict caution" role="status">
+          <strong>NOT IN OUR LIST — CHECK CAREFULLY</strong>
+          <p>
+            <code>{result.normalizedHost}</code> is not one of the temple sites we have checked. Trusts do not sell darshan through agents,
+            so never pay by UPI or WhatsApp to a site you can&rsquo;t confirm.
           </p>
           {result.suggestions.length > 0 ? (
             <div className="row">
-              <span className="muted">Did you mean:</span>
+              <span className="muted">Official sites:</span>
               {result.suggestions.map((temple) => (
                 <a key={temple.id} className="btn secondary" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
-                  Official {temple.shortName} ({temple.officialDomain}) ↗
+                  {temple.shortName} ({temple.officialDomain}) ↗
                 </a>
               ))}
             </div>
@@ -849,6 +889,7 @@ export default function App() {
   const [narrowViewport, setNarrowViewport] = useState(
     () => typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches,
   )
+  const [releaseKey, setReleaseKey] = useState<string | null>(null)
   const [subscribedPushIds, setSubscribedPushIds] = useState<string[]>(() => readSubscribedTempleIds())
   const [favourites, setFavourites] = useState<string[]>(() => {
     try {
@@ -916,18 +957,37 @@ export default function App() {
     }
   }, [favourites])
 
+  // Every dated opening across all temples, for the release-day banner and mode.
+  // Looking from two hours back keeps an opening that has just passed, so the mode stays open through it.
+  const allUpcoming = useMemo(
+    () => upcomingQuotas(TEMPLES, new Date(now.getTime() - RELEASE_WINDOW_AFTER_MS), 40),
+    [now],
+  )
+  const bannerRelease = currentRelease(allUpcoming, now)
+  const releaseQuota = releaseKey
+    ? allUpcoming.find((quota) => `${quota.templeId}:${quota.ruleId}` === releaseKey)
+    : undefined
+  const openReleaseMode = useCallback(
+    (quota: UpcomingQuota) => setReleaseKey(`${quota.templeId}:${quota.ruleId}`),
+    [setReleaseKey],
+  )
+
   const toggleFavourite = (id: string) => {
     setFavourites((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]))
   }
 
   return (
-    <>
+    <ReleaseModeContext.Provider value={openReleaseMode}>
       {clockTarget ? createPortal(formatIstClock(now), clockTarget) : null}
       {!isOnline ? (
         <p className="note offline-note" role="status">
           You are offline. Showing saved information — rules last reviewed {DATA_LAST_REVIEWED_LABEL}. Confirm quota
           notices on the official portal when you are back online.
         </p>
+      ) : null}
+
+      {bannerRelease ? (
+        <ReleaseBanner quota={bannerRelease} now={now} onOpen={() => openReleaseMode(bannerRelease)} />
       ) : null}
 
       <details className="trust-strip">
@@ -966,6 +1026,7 @@ export default function App() {
             Dates marked “Expected” follow TTD’s last two notices. TTD confirms each month’s dates about a week
             ahead on {flagship.officialDomain}.
           </p>
+          <SubscribeFeed />
         </section>
       ) : null}
 
@@ -1039,7 +1100,9 @@ export default function App() {
             return (
               <article className="card" key={temple.id}>
                 <div className="row">
-                  <span className="badge">Official · {temple.officialDomain}</span>
+                  <span className={`badge${temple.domainUnconfirmed ? ' badge-warn' : ''}`}>
+                    {temple.domainUnconfirmed ? 'Site unconfirmed' : 'Official'} · {temple.officialDomain}
+                  </span>
                   {temple.flagship ? <span className="badge flagship">Flagship</span> : null}
                 </div>
                 <div className="title-with-motif">
@@ -1135,6 +1198,8 @@ export default function App() {
           )
         : null}
 
+      {releaseQuota ? <ReleaseDayMode quota={releaseQuota} now={now} onClose={() => setReleaseKey(null)} /> : null}
+
       {active ? (
         <TempleSheet
           temple={active}
@@ -1144,6 +1209,6 @@ export default function App() {
           onSubscribedPushChange={setSubscribedPushIds}
         />
       ) : null}
-    </>
+    </ReleaseModeContext.Provider>
   )
 }

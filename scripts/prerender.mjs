@@ -57,6 +57,11 @@ export function statusLabel(rule, now = new Date()) {
   return 'Expected — based on recent official notices; the next release is awaiting official announcement. Confirm on the official portal.'
 }
 
+/** "official portal", unless we could not confirm the listed site belongs to the trust. */
+export function portalLabel(temple) {
+  return temple.domainUnconfirmed ? 'listed site (not confirmed as official)' : 'official portal'
+}
+
 export function cadenceLabel(rule) {
   const c = rule.cadence
   if (rule.status === 'check') {
@@ -118,7 +123,7 @@ function head({ title, description, canonical }) {
 export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new Date() } = {}) {
   const canonical = `${SITE_URL}/temple/${temple.id}`
   const title = `${temple.name} — Darshan Quota, Dress Code & Official Booking | Darshan Slot`
-  const description = `${temple.shortName}, ${temple.city}: darshan quota status, dress code, ID rules and the official booking portal (${temple.officialDomain}). Independent guide; book only on the official site.`
+  const description = `${temple.shortName}, ${temple.city}: darshan quota status, dress code, ID rules and the ${portalLabel(temple)} (${temple.officialDomain}). Independent guide; book only on the official site.`
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -171,7 +176,7 @@ ${rule.source ? `<p class="source"><strong>Source:</strong> ${escapeHtml(rule.so
 <h1>${escapeHtml(temple.name)}</h1>
 <p class="meta">${escapeHtml(temple.city)}, ${escapeHtml(temple.state)} · ${escapeHtml(temple.deity)}</p>
 <p>${escapeHtml(temple.summary)}</p>
-<p class="official"><a class="btn" href="${escapeHtml(temple.officialUrl)}" target="_blank" rel="noopener noreferrer">Book only on the official portal: ${escapeHtml(temple.officialDomain)} ↗</a></p>
+<p class="official"><a class="btn" href="${escapeHtml(temple.officialUrl)}" target="_blank" rel="noopener noreferrer">${temple.domainUnconfirmed ? 'Listed site, not confirmed as official' : 'Book only on the official portal'}: ${escapeHtml(temple.officialDomain)} ↗</a></p>
 <p>${escapeHtml(temple.officialNote)}</p>
 <p class="reviewed">Rules last reviewed ${escapeHtml(lastReviewedLabel)}. Source for booking rules: the official portal above.</p>
 
@@ -213,7 +218,7 @@ ${templeNav(temples, temple.id)}
 function templeSeo(temple) {
   const canonical = `${SITE_URL}/temple/${temple.id}`
   const title = `${temple.name} — Darshan Quota, Dress Code & Official Booking | Darshan Slot`
-  const description = `${temple.shortName}, ${temple.city}: darshan quota status, dress code, ID rules and the official booking portal (${temple.officialDomain}). Independent guide; book only on the official site.`
+  const description = `${temple.shortName}, ${temple.city}: darshan quota status, dress code, ID rules and the ${portalLabel(temple)} (${temple.officialDomain}). Independent guide; book only on the listed site.`
   return { canonical, title, description }
 }
 
@@ -229,7 +234,7 @@ export function renderTempleFallback(temple, { lastReviewedLabel } = {}) {
 <h2>${escapeHtml(temple.name)}</h2>
 <p>${escapeHtml(temple.city)}, ${escapeHtml(temple.state)} · ${escapeHtml(temple.deity)}</p>
 <p>${escapeHtml(temple.summary)}</p>
-<p>Official booking portal: <a href="${escapeHtml(temple.officialUrl)}" rel="noopener noreferrer">${escapeHtml(temple.officialDomain)}</a></p>
+<p>${temple.domainUnconfirmed ? 'Listed site, not confirmed as official' : 'Official booking portal'}: <a href="${escapeHtml(temple.officialUrl)}" rel="noopener noreferrer">${escapeHtml(temple.officialDomain)}</a></p>
 <p>${escapeHtml(temple.officialNote)}</p>
 <p><strong>Dress code:</strong> ${escapeHtml(temple.dressCode)}</p>
 <p><strong>ID proof:</strong> ${escapeHtml(temple.idProof)}</p>
@@ -275,7 +280,7 @@ export function renderTemplesIndex(temples, { lastReviewedLabel } = {}) {
   const description = 'Readable guides for 20 major Indian shrines: darshan quota status, dress code, ID rules and verified official booking portals. Independent; no agents, no ticket sales.'
   const items = temples
     .map(
-      (t) => `<li><a href="/temple/${t.id}"><strong>${escapeHtml(t.shortName)}</strong></a> — ${escapeHtml(t.city)}, ${escapeHtml(t.state)} · official portal: ${escapeHtml(t.officialDomain)}</li>`,
+      (t) => `<li><a href="/temple/${t.id}"><strong>${escapeHtml(t.shortName)}</strong></a> — ${escapeHtml(t.city)}, ${escapeHtml(t.state)} · ${portalLabel(t)}: ${escapeHtml(t.officialDomain)}</li>`,
     )
     .join('\n')
   return `${head({ title, description, canonical })}
@@ -310,7 +315,7 @@ export function renderSitemap(temples, lastmod) {
 export function renderHomeFallback(temples, { lastReviewedLabel } = {}) {
   const items = temples
     .map(
-      (t) => `<li><a href="/temple/${t.id}">${escapeHtml(t.shortName)}</a> — ${escapeHtml(t.city)}, ${escapeHtml(t.state)} · official portal: ${escapeHtml(t.officialDomain)}</li>`,
+      (t) => `<li><a href="/temple/${t.id}">${escapeHtml(t.shortName)}</a> — ${escapeHtml(t.city)}, ${escapeHtml(t.state)} · ${portalLabel(t)}: ${escapeHtml(t.officialDomain)}</li>`,
     )
     .join('\n')
   // index.html already holds the header, h1, hero and <main>; this only fills #root inside main.
