@@ -1,3 +1,5 @@
+import type { SourceKind } from '../types'
+import { trustFromSourceKind } from './trust'
 import type { UpcomingQuota } from '../types'
 
 const HOUR_MS = 60 * 60 * 1000
@@ -70,4 +72,25 @@ export function readChecklist(key: string, storage: Pick<Storage, 'getItem'> | u
 
 export function toggleChecklist(done: string[], id: string): string[] {
   return done.includes(id) ? done.filter((item) => item !== id) : [...done, id]
+}
+
+export interface ReleaseWording {
+  /** Starts a sentence before the time: "Expected at 10:00 am IST". */
+  lead: string
+  /** Lower-case form inside a sentence: "expected Sat, 26 Dec…". */
+  inline: string
+  /** Says what the time rests on, for the release-day note. */
+  basis: string
+}
+
+/** Words for a release time that match its trust label, so a press report is never called Expected or Confirmed. */
+export function releaseWording(sourceKind: SourceKind | undefined): ReleaseWording {
+  const trust = trustFromSourceKind(sourceKind)
+  if (trust.kind === 'confirmed') {
+    return { lead: 'Opens', inline: 'opens', basis: 'This time comes from the trust’s official notice' }
+  }
+  if (trust.kind === 'reported') {
+    return { lead: 'Reported', inline: 'reported', basis: 'This time was reported by the press, not announced by the trust' }
+  }
+  return { lead: 'Expected', inline: 'expected', basis: 'This time is expected, not an official announcement' }
 }
