@@ -433,7 +433,7 @@ export const en = {
   festTomorrow: 'Tomorrow',
   festPlanVisit: 'Plan your visit: {temple}',
   festExpectedNote: '“Expected” dates come from the Government of India holiday list or Kerala Tourism’s calendar. Each temple fixes the day by its own almanac, so it can differ by a day. Check the temple’s notice before you travel.',
-  festAwaitingSummary: '{n} big festivals not dated yet',
+  festAwaitingSummary: 'Big festivals not dated yet: {n}',
   festAwaitingNote: 'No official date yet. We add each one when the temple announces it.',
   festEmpty: 'No dated festival for this temple in the next 12 months yet.',
   festReviewed: 'Festival dates checked {date}.',
