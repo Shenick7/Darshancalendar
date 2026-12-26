@@ -87,13 +87,28 @@ export function buildQuotaIcs(quota: UpcomingQuota, now: Date = new Date()): str
 /**
  * Multi-VEVENT RFC 5545 calendar bundle (e.g., all selected TTD 19th–24th quotas in one file).
  */
-export function buildQuotaBundleIcs(quotas: UpcomingQuota[], now: Date = new Date()): string {
+export interface FeedOptions {
+  /** Calendar name shown in the user's calendar app when subscribing. */
+  name: string
+  description: string
+}
+
+export function buildQuotaBundleIcs(quotas: UpcomingQuota[], now: Date = new Date(), feed?: FeedOptions): string {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
     'PRODID:-//Darshan Slot//Quota Reminder//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
+    ...(feed
+      ? [
+          `X-WR-CALNAME:${escapeIcs(feed.name)}`,
+          `X-WR-CALDESC:${escapeIcs(feed.description)}`,
+          'X-WR-TIMEZONE:Asia/Kolkata',
+          'REFRESH-INTERVAL;VALUE=DURATION:PT12H',
+          'X-PUBLISHED-TTL:PT12H',
+        ]
+      : []),
     ...quotas.flatMap((quota) => buildVeventLines(quota, now)),
     'END:VCALENDAR',
   ]

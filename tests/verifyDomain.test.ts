@@ -24,14 +24,36 @@ describe('Fake Site Checker domain verifier', () => {
     expect(r.isInsecureHttp).toBe(true)
   })
 
-  it('rejects subdomain spoofs and lookalike broker domains', () => {
+  it('flags subdomain spoofs and copies of an official address as lookalikes', () => {
     const spoof1 = verifyPortalInput('https://ttdevasthanams.ap.gov.in.scam.com/darshan', TEMPLES)
-    expect(spoof1.status).toBe('unverified')
+    expect(spoof1.status).toBe('lookalike')
     expect(spoof1.normalizedHost).toBe('ttdevasthanams.ap.gov.in.scam.com')
+    expect(spoof1.temple?.id).toBe('tirumala')
 
     const spoof2 = verifyPortalInput('https://fake-ttdevasthanams.ap.gov.in', TEMPLES)
-    expect(spoof2.status).toBe('unverified')
+    expect(spoof2.status).toBe('lookalike')
 
+    const spoof3 = verifyPortalInput('sabarimalaonline-booking.in', TEMPLES)
+    expect(spoof3.status).toBe('lookalike')
+    expect(spoof3.temple?.id).toBe('sabarimala')
+  })
+
+  it('accepts the other official addresses a trust runs', () => {
+    for (const host of ['https://tirumala.org/faq.aspx', 'www.tirumala.org', 'news.tirumala.org', 'tirupatibalaji.ap.gov.in']) {
+      const res = verifyPortalInput(host, TEMPLES)
+      expect(res.status, host).toBe('verified')
+      expect(res.temple?.id).toBe('tirumala')
+    }
+    expect(verifyPortalInput('https://sai.org.in/en/faq', TEMPLES).temple?.id).toBe('shirdi')
+  })
+
+  it('does not call an unconfirmed listed site official', () => {
+    const res = verifyPortalInput('shrishyammandir.com', TEMPLES)
+    expect(res.status).toBe('unconfirmed')
+    expect(res.temple?.id).toBe('khatu-shyam')
+  })
+
+  it('treats unknown sites as not listed rather than proven scams', () => {
     const broker = verifyPortalInput('tirupati-vip-darshan-booking.in', TEMPLES)
     expect(broker.status).toBe('unverified')
     expect(broker.suggestions.some((t) => t.id === 'tirumala')).toBe(true)

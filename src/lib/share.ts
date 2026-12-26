@@ -15,8 +15,7 @@ export function shareText(temple: Temple, next?: UpcomingQuota, now: Date = new 
     `${temple.shortName}: darshan quota dates`,
     nextLine(next, now),
     `Book only on the official site: ${temple.officialUrl}`,
-    `Dress code: ${temple.dressCode}`,
-    `Plan your visit and set a reminder: ${templeUrl(temple.id)}`,
+    `Reminders and crowd days: ${templeUrl(temple.id)}`,
   ]
     .filter((line): line is string => Boolean(line))
     .join('\n')

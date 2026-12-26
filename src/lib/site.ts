@@ -3,3 +3,23 @@ export const SITE_URL = 'https://darshanslot.vercel.app'
 export function templeUrl(templeId: string): string {
   return `${SITE_URL}/?temple=${encodeURIComponent(templeId)}`
 }
+
+/** Calendar feeds built with the site. A phone calendar re-reads them, so dates stay current. */
+export const FEED_PATHS = {
+  tirumala: '/calendar/tirumala.ics',
+  all: '/calendar/all.ics',
+} as const
+
+export function feedUrl(path: string): string {
+  return `${SITE_URL}${path}`
+}
+
+/** iPhone, iPad and Mac Calendar subscribe through webcal:// links. */
+export function webcalUrl(path: string): string {
+  return feedUrl(path).replace(/^https:\/\//, 'webcal://')
+}
+
+/** Google Calendar's "add by URL" screen, pre-filled with the feed. */
+export function googleSubscribeUrl(path: string): string {
+  return `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcalUrl(path))}`
+}

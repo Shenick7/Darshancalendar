@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { DATA_LAST_REVIEWED, DATA_LAST_REVIEWED_LABEL, TEMPLES } from '../src/data/temples'
 // @ts-expect-error plain-JS build script, no type declarations
 import { cadenceLabel, renderHomeFallback, renderSitemap, renderTemplePage, statusLabel } from '../scripts/prerender.mjs'
+import { getTemple } from '../src/data/temples'
 
 describe('prerendered temple pages', () => {
   it('every temple page is readable without JS: name, official link, disclaimer, reviewed date', () => {
@@ -16,6 +17,12 @@ describe('prerendered temple pages', () => {
       expect(html).toContain(`<link rel="canonical" href="https://darshanslot.vercel.app/temple/${temple.id}/">`)
       expect(html).toContain(temple.dressCode.slice(0, 40))
     }
+  })
+
+  it('does not call an unconfirmed listed site the official portal', () => {
+    const html = renderTemplePage(getTemple('khatu-shyam'), TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL })
+    expect(html).toContain('Listed site, not confirmed as official')
+    expect(html).not.toContain('Book only on the official portal: shrishyammandir.com')
   })
 
   it('never claims a confirmed release: check rules await announcement, expected rules say so', () => {

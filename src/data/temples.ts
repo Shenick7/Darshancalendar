@@ -18,6 +18,8 @@ export const TEMPLES: Temple[] = [
     flagship: true,
     officialUrl: 'https://ttdevasthanams.ap.gov.in',
     officialDomain: 'ttdevasthanams.ap.gov.in',
+    // TTD's information site, its press-release site and its older booking site.
+    otherOfficialDomains: ['tirumala.org', 'news.tirumala.org', 'tirupatibalaji.ap.gov.in'],
     officialNote: 'Book only on ttdevasthanams.ap.gov.in or the official TTD app. TTD does not authorise agents.',
     summary:
       'Flagship monthly quota calendar. TTD usually releases darshan, seva and rooms about three months ahead. Recent official notices used the 18th to 24th of the month; dates move by a day or two, so confirm each month’s notice on the official portal.',
@@ -40,7 +42,7 @@ export const TEMPLES: Temple[] = [
       {
         id: 'ttd-arjitha',
         title: 'Srivari Arjitha Seva Electronic Dip',
-        detail: 'Suprabhatam, Thomala, Archana and Ashtadala Pada Padmaradhana e-dip registration.',
+        detail: 'Suprabhatam, Thomala, Archana and Ashtadala Pada Padmaradhana e-dip registration. In the December 2026 notice, registration closed on the 21st at 10 AM and winners had to pay by noon on the 23rd.',
         status: 'expected',
         source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
         sourceKind: 'past-official-notices',
@@ -241,7 +243,7 @@ export const TEMPLES: Temple[] = [
     officialNote:
       'The Temple Management Committee books on shrimahakaleshwar.mp.gov.in. The older shrimahakaleshwar.com address is associated with the temple, but booking should finish on the .mp.gov.in portal.',
     summary:
-      'Bhasma Aarti and Tatkal permits are booked on the official committee portal; check it for the current release window. Online Bhasma Aarti booking was paused for 25 to 31 Dec in 2025. Sheeghra Darshan is a separate paid pass.',
+      'Bhasma Aarti and Tatkal permits are booked on the official committee portal; check it for the current release window. Last New Year (25 Dec 2025 to 5 Jan 2026) online Bhasma Aarti booking was paused and passes were issued offline, so check the portal before planning a New Year visit. Sheeghra Darshan is a separate paid pass.',
     dressCode:
       'Bhasma Aarti has a strict dress code: men in dhoti or traditional lower garment, women in saree or salwar-suit. Western casual wear is refused for Bhasma Aarti.',
     idProof: 'Aadhaar, passport or voter ID matching the permit.',
@@ -291,6 +293,8 @@ export const TEMPLES: Temple[] = [
     aliases: ['Sai Baba', 'Sai Sansthan', 'Saibaba'],
     officialUrl: 'https://online.sai.org.in',
     officialDomain: 'online.sai.org.in',
+    // The Sansthan's main information site.
+    otherOfficialDomains: ['sai.org.in'],
     officialNote: 'Darshan, Aarti and Bhakta Niwas bookings are on online.sai.org.in.',
     summary: 'Online darshan, Aarti passes and Sansthan accommodation are booked on the official Sansthan portal with mobile OTP.',
     dressCode: 'Modest clothing. Traditional attire is preferred for Aarti. Avoid shorts inside the Samadhi Mandir.',
@@ -868,8 +872,9 @@ export const TEMPLES: Temple[] = [
     aliases: ['Shyam Baba', 'Khatushyam', 'Khatu Shyam', 'Barbarika'],
     officialUrl: 'https://shrishyammandir.com',
     officialDomain: 'shrishyammandir.com',
+    domainUnconfirmed: true,
     officialNote:
-      'Shri Shyam Mandir Committee notices and daily darshan appear on shrishyammandir.com. The older shrishyamdarshan.in address was not reliably reachable.',
+      'We could not confirm that shrishyammandir.com is run by the Shri Shyam Mandir Committee. Check notices locally or with the committee before relying on it.',
     summary: 'Ekadashi, Dwadashi and the Phalgun Mela are the crowd spikes. General darshan is free; beware of VIP-pass sellers.',
     dressCode: 'Modest clothing. Traditional attire is common on Ekadashi. Carry a scarf for sun or winter chill.',
     idProof: 'Photo ID if any registration is reintroduced. Confirm the current rule on the committee site.',
@@ -878,7 +883,7 @@ export const TEMPLES: Temple[] = [
     nearestRail: 'Ringas Junction (RGS); road or local train to Khatu',
     nearestAirport: 'Jaipur International Airport (JAI)',
     freeDarshan: 'General darshan is free. There is no official VIP darshan product.',
-    bookingNotes: 'Check shrishyammandir.com for aarti times and committee news. Do not pay for VIP darshan or “guaranteed front-row” tokens.',
+    bookingNotes: 'The listed site is unconfirmed, so treat its notices with care. Do not pay for VIP darshan or “guaranteed front-row” tokens.',
     crowdNotes: 'Every Ekadashi is extreme. Phalgun Mela and weekends around festivals are the largest spikes.',
     quotas: [
       {
