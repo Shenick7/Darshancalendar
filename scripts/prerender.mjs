@@ -256,14 +256,15 @@ export function renderHomeFallback(temples, { lastReviewedLabel } = {}) {
       (t) => `<li><a href="/temple/${t.id}/">${escapeHtml(t.shortName)}</a> — ${escapeHtml(t.city)}, ${escapeHtml(t.state)} · ${portalLabel(t)}: ${escapeHtml(t.officialDomain)}</li>`,
     )
     .join('\n')
-  return `<main class="static-fallback">
-<h1>Darshan Slot — temple darshan quota calendar</h1>
-<p>Know when official darshan quotas open in IST for 20 major Indian shrines: expected quota patterns, crowd planner, dress code, ID rules, fake-site checker and calendar reminders. Zero brokers, zero login, free.</p>
+  // index.html already holds the header, h1, hero and <main>; this only fills #root inside main.
+  return `<div class="static-fallback">
+<h2>Darshan Slot — temple darshan quota calendar</h2>
+<p>Expected quota patterns, crowd planner, dress code, ID rules, fake-site checker and calendar reminders for 20 major Indian shrines. Zero brokers, zero login, free.</p>
 <p>${escapeHtml(DISCLAIMER)}</p>
 <p>Rules last reviewed ${escapeHtml(lastReviewedLabel)}. The interactive planner needs JavaScript; every temple guide below works without it.</p>
 <h2>Temple guides</h2>
 <ul>${items}</ul>
-</main>`
+</div>`
 }
 
 export const TEMPLE_CSS = `:root{--ivory:#faf7f2;--paper:#fff;--ink:#2a211c;--muted:#6b5d52;--maroon:#7a1f2b;--line:#e5d9c8}

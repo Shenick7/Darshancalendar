@@ -55,6 +55,14 @@ export type QuotaCadence =
  */
 export type QuotaStatus = 'expected' | 'check'
 
+/**
+ * Where a dated release comes from. Drives the trust label shown with every date.
+ * official-notice: the trust has published this exact date and time.
+ * past-official-notices: projected from the trust's most recent official notices.
+ * news-report: reported by the press; not yet confirmed by the trust.
+ */
+export type SourceKind = 'official-notice' | 'past-official-notices' | 'news-report'
+
 export interface QuotaRule {
   id: string
   title: string
@@ -62,6 +70,10 @@ export interface QuotaRule {
   status: QuotaStatus
   /** Where the date or time comes from, shown next to the countdown. */
   source?: string
+  /** Required for every `expected` rule: what kind of evidence the date rests on. */
+  sourceKind?: SourceKind
+  /** Link to the notice or report the date comes from, when one exists. */
+  sourceUrl?: string
   cadence: QuotaCadence
 }
 
@@ -105,6 +117,8 @@ export interface Temple {
   quotas: QuotaRule[]
   peakFestivals: FestivalWindow[]
   checklist: string[]
+  /** ISO date (YYYY-MM-DD) this temple's rules were last reviewed against official sources. */
+  reviewedOn?: string
 }
 
 export interface IstParts {
@@ -133,6 +147,7 @@ export interface UpcomingQuota {
   forLabel: string
   msUntil: number
   source?: string
+  sourceKind?: SourceKind
 }
 
 export interface DayCrowd {

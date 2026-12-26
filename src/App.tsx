@@ -1,4 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { PilgrimagePlanner } from './components/PilgrimagePlanner'
+import { ReleaseCalendar } from './components/ReleaseCalendar'
+import { TrustBadge } from './components/TrustBadge'
+import { trustFromSourceKind } from './lib/trust'
 import { TraditionMotif, TtdTimelineBar } from './components/Icons'
 import { PushReminderControl } from './components/PushReminderControl'
 import { ReleaseBanner, ReleaseDayMode } from './components/ReleaseDayMode'
@@ -80,7 +85,8 @@ function QuotaCard({ quota, now }: { quota: UpcomingQuota; now: Date }) {
   const [reminded, setReminded] = useState(false)
   const msLeft = quota.opensAt.getTime() - now.getTime()
   const isUrgent = msLeft > 0 && msLeft <= FORTY_EIGHT_HOURS_MS
-  const timePrefix = quota.kind === 'daily-check' ? 'Daily check' : 'Expected'
+  const trust = trustFromSourceKind(quota.sourceKind)
+  const timePrefix = quota.kind === 'daily-check' ? 'Daily check' : trust.kind === 'confirmed' ? 'Opens' : trust.label
   const openReleaseMode = useContext(ReleaseModeContext)
 
   return (
@@ -89,7 +95,7 @@ function QuotaCard({ quota, now }: { quota: UpcomingQuota; now: Date }) {
         <a className="badge badge-link" href={quota.officialUrl} target="_blank" rel="noopener noreferrer">
           Official · {quota.officialDomain} ↗
         </a>
-        <span className="badge">Expected · awaiting official announcement</span>
+        {quota.kind === 'daily-check' ? null : <TrustBadge trust={trust} />}
         {isUrgent ? <span className="badge urgent-badge">Within 48h</span> : null}
       </div>
       <strong>
@@ -99,7 +105,7 @@ function QuotaCard({ quota, now }: { quota: UpcomingQuota; now: Date }) {
         For {quota.forLabel} · {timePrefix} {quota.opensAtIstLabel} IST ·{' '}
         <span className="countdown">{formatCountdown(msLeft)}</span>
       </div>
-      {quota.source ? <p className="source">Expected, awaiting official announcement · {quota.source}</p> : null}
+      {quota.source ? <p className="source">{trust.explain} Source: {quota.source}</p> : null}
       <p className="muted">{quota.detail}</p>
       <div className="row">
         <a className="btn saffron" href={googleCalendarUrl(quota)} target="_blank" rel="noopener noreferrer">
@@ -855,6 +861,9 @@ function FakeSiteChecker({ onOpenTemple }: { onOpenTemple: (id: string) => void 
 
 export default function App() {
   const now = useNow()
+  // Static shell in index.html owns the header, hero and <main>; React portals the live clock and footer into it.
+  const clockTarget = typeof document === 'undefined' ? null : document.getElementById('shell-clock')
+  const footerTarget = typeof document === 'undefined' ? null : document.getElementById('shell-footer')
   const [isOnline, setIsOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine)
   useEffect(() => {
     const update = () => setIsOnline(navigator.onLine)
@@ -926,7 +935,10 @@ export default function App() {
   const releaseQuota = releaseKey
     ? allUpcoming.find((quota) => `${quota.templeId}:${quota.ruleId}` === releaseKey)
     : undefined
-  const openReleaseMode = useCallback((quota: UpcomingQuota) => setReleaseKey(`${quota.templeId}:${quota.ruleId}`), [])
+  const openReleaseMode = useCallback(
+    (quota: UpcomingQuota) => setReleaseKey(`${quota.templeId}:${quota.ruleId}`),
+    [setReleaseKey],
+  )
 
   const toggleFavourite = (id: string) => {
     setFavourites((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]))
@@ -934,46 +946,13 @@ export default function App() {
 
   return (
     <ReleaseModeContext.Provider value={openReleaseMode}>
-    <div className="app">
-      <a className="skip-link" href="#main">
-        Skip to main content
-      </a>
+      {clockTarget ? createPortal(formatIstClock(now), clockTarget) : null}
       {!isOnline ? (
         <p className="note offline-note" role="status">
           You are offline. Showing saved information — rules last reviewed {DATA_LAST_REVIEWED_LABEL}. Confirm quota
           notices on the official portal when you are back online.
         </p>
       ) : null}
-      <header className="topbar">
-        <div className="brand">
-          <p className="brand-kicker">Independent quota calendar · Free · No login</p>
-          <h1>Darshan Slot</h1>
-          <p className="credit">A Shenick Jain Product</p>
-        </div>
-        <div className="clock">
-          <strong>Live IST</strong>
-          <span>{formatIstClock(now)}</span>
-        </div>
-      </header>
-      <main id="main">
-
-      <section className="hero">
-        <strong>Know when official darshan quotas open in IST. Zero brokers, zero login.</strong>
-        <p>
-          Verified trust &amp; government portals, crowd days, dress code, ID rules, and 1-tap reminders for 20 major Indian shrines.
-        </p>
-        <p className="muted">
-          DarshanSlot is an independent, free planning aid — not a government or temple-trust platform, and it does
-          not sell tickets. Booking happens only on the official portal linked on each card.
-        </p>
-        <nav className="quick-nav" aria-label="Sections">
-          <a href="#plan">My Tirumala plan</a>
-          <a href="#quotas">Tirumala quotas</a>
-          <a href="#trip-planner">Trip planner</a>
-          <a href="#verify-site">Verify link</a>
-          <a href="#temples">20 temples</a>
-        </nav>
-      </section>
 
       {bannerRelease ? (
         <ReleaseBanner quota={bannerRelease} now={now} onOpen={() => openReleaseMode(bannerRelease)} />
@@ -1019,7 +998,11 @@ export default function App() {
         </section>
       ) : null}
 
+      <ReleaseCalendar now={now} onOpenTemple={setActiveId} />
+
       {flagship ? <TripMonthPlanner tirumala={flagship} now={now} /> : null}
+
+      <PilgrimagePlanner now={now} />
 
       <FakeSiteChecker onOpenTemple={setActiveId} />
 
@@ -1155,12 +1138,14 @@ export default function App() {
         )}
       </section>
 
-      </main>
-      <footer className="footer">
+      {footerTarget
+        ? createPortal(
+            <footer className="footer">
         <p>Darshan Slot — A Shenick Jain Product · Rules last reviewed {DATA_LAST_REVIEWED_LABEL}</p>
         <p>
           <a href="#plan">My Tirumala plan</a> · <a href="#quotas">Tirumala quotas</a> ·{' '}
-          <a href="#trip-planner">Trip planner</a> · <a href="#verify-site">Verify link</a> ·{' '}
+          <a href="#calendar">Release calendar</a> · <a href="#trip-planner">Trip planner</a> ·{' '}
+          <a href="#pilgrimage">Pilgrimage planner</a> · <a href="#verify-site">Verify link</a> ·{' '}
           <a href="#temples">Temples</a> ·{' '}
           <a href="https://darshanslot.vercel.app/">darshanslot.vercel.app</a>
         </p>
@@ -1170,7 +1155,10 @@ export default function App() {
           await each trust’s official announcement; the linked official portal is the final authority. Crowd colours
           are planning guidance, not a live occupancy feed. <a href="/temples/">All temple guide pages</a>
         </p>
-      </footer>
+      </footer>,
+            footerTarget,
+          )
+        : null}
 
       {releaseQuota ? <ReleaseDayMode quota={releaseQuota} now={now} onClose={() => setReleaseKey(null)} /> : null}
 
@@ -1183,7 +1171,6 @@ export default function App() {
           onSubscribedPushChange={setSubscribedPushIds}
         />
       ) : null}
-    </div>
     </ReleaseModeContext.Provider>
   )
 }
