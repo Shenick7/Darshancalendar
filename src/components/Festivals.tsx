@@ -74,7 +74,9 @@ function calendarText(festival: Festival, locale: Locale, t: Translator): Festiv
 
 function dateRange(festival: Festival, locale: Locale): string {
   const end = festivalEnd(festival)
-  return end === festival.start ? formatDay(festival.start, locale) : `${formatDay(festival.start, locale)} – ${formatDay(end, locale)}`
+  if (end !== festival.start) return `${formatDay(festival.start, locale)} – ${formatDay(end, locale)}`
+  const { year, month, day } = parseIsoDate(festival.start)
+  return new Intl.DateTimeFormat(intlTag(locale), { timeZone: 'UTC', weekday: 'long' }).format(new Date(Date.UTC(year, month - 1, day)))
 }
 
 function whenLabel(festival: Festival, now: Date, t: Translator): string {
