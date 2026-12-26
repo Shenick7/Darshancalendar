@@ -314,7 +314,7 @@ export function renderHomeFallback(temples, { lastReviewedLabel } = {}) {
     .join('\n')
   // index.html already holds the header, h1, hero and <main>; this only fills #root inside main.
   return `<div class="static-fallback">
-<h2>Darshan Slot — temple darshan quota calendar</h2>
+<h2>Darshan Slot — by the devotee, for the devotee</h2>
 <p>Expected quota patterns, crowd planner, dress code, ID rules, fake-site checker and calendar reminders for 20 major Indian shrines. Zero brokers, zero login, free.</p>
 <p>${escapeHtml(DISCLAIMER)}</p>
 <p>Rules last reviewed ${escapeHtml(lastReviewedLabel)}. The interactive planner needs JavaScript; every temple guide below works without it.</p>

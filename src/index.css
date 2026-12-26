@@ -1175,3 +1175,62 @@ main:focus { outline: none; }
 .push-note {
   margin-top: 12px;
 }
+/* Devotee home — Sample A Calm Classic (cream/maroon/gold), B/C elements kept calm */
+body { font-size: 17px; }
+.lang-select { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-weight: 700; color: var(--maroon); }
+.lang-select select { min-height: 44px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink); padding: 0 14px; font-size: 16px; }
+.devotee-home { display: grid; gap: 14px; margin-top: 14px; }
+.search-big { width: 100%; min-height: 56px; font-size: 18px; border-radius: 16px; padding: 0 16px; }
+.next-card { padding: 18px; background: linear-gradient(180deg, rgba(217,119,6,.12), transparent 55%), var(--paper); }
+.next-title { font-size: 22px; color: var(--maroon); display: block; margin: 4px 0; }
+.quota-timeline { display: flex; list-style: none; margin: 16px 0; padding: 0; position: relative; }
+.quota-timeline::before { content: ""; position: absolute; left: 8%; right: 8%; top: 7px; height: 2px; background: var(--line); }
+.quota-timeline li { flex: 1; text-align: center; position: relative; display: grid; gap: 2px; justify-items: center; font-size: 14px; }
+.quota-timeline small { color: var(--muted); }
+.tl-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--paper); border: 3px solid var(--brass); z-index: 1; }
+.tl-dot.active { background: var(--maroon); border-color: var(--maroon); }
+.before-you-go { padding: 18px; }
+.sub-title { margin: 18px 0 8px; color: var(--maroon); font-size: 18px; }
+.dress-visual { display: grid; gap: 12px; margin-top: 12px; }
+.dress-verdict { font-weight: 800; }
+.dress-verdict.ok { color: var(--calm); }
+.dress-verdict.no { color: var(--extreme); }
+.garments { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.garment { margin: 0; text-align: center; width: 84px; padding: 8px 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--ivory); color: var(--maroon-deep); }
+.garment figcaption { font-size: 13px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+.garment.not-allowed { opacity: .75; }
+.garment.not-allowed svg { filter: grayscale(.6); }
+.pictograms { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.pictograms li { display: grid; justify-items: center; gap: 4px; width: 92px; text-align: center; font-size: 13px; font-weight: 700; padding: 10px 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--ivory); color: var(--maroon); }
+.pictograms span { color: var(--ink); }
+.crowd-strip { display: flex; flex-wrap: wrap; gap: 6px; }
+.crowd-dot { width: 26px; height: 26px; min-width: 26px; border-radius: 50%; border: 2px solid transparent; padding: 0; cursor: pointer; }
+.crowd-dot.selected { border-color: var(--ink); transform: scale(1.15); }
+.dot-calm { background: var(--calm); } .dot-moderate { background: var(--moderate); }
+.dot-high { background: var(--high); } .dot-extreme { background: var(--extreme); } .dot-closed { background: var(--closed); }
+.tile-status { font-weight: 800; color: var(--maroon); }
+.bottom-nav { display: none; }
+@media (max-width: 720px) {
+  .app { padding-bottom: 92px; }
+  .bottom-nav {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    background: var(--paper); border-top: 1px solid var(--line);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .bottom-nav a {
+    flex: 1; min-height: 56px; display: flex; align-items: center; justify-content: center;
+    color: var(--maroon); font-weight: 800; text-decoration: none; font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+.temple-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; }
+.temple-chips .pill { flex: 0 0 auto; }
+.bottom-nav a { white-space: nowrap; font-size: 14px; }
+.next-title, .next-card .plan-date { overflow-wrap: anywhere; }
+.bottom-nav a { min-width: 0; padding: 0 4px; font-size: 13px; text-align: center; }
+.devotee-home > * { min-width: 0; }
+.before-you-go { overflow: hidden; }
+.temple-chips { max-width: 100%; }
+.quota-timeline li { min-width: 0; overflow-wrap: anywhere; }
