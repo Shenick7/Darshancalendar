@@ -85,7 +85,7 @@ function EventRow({ event, now, onOpenTemple, locale, t }: { event: ReleaseEvent
         {event.source ? <p className="source">{t('calSource', { source: localizeSource(locale, event.source) })}</p> : null}
         <div className="row">
           {msLeft > 0 ? (
-            <button className="btn secondary small-btn" type="button" onClick={() => downloadQuotaIcs(event)}>
+            <button className="btn secondary small-btn" type="button" onClick={() => downloadQuotaIcs(event, locale)}>
               {t('calAddReminder')}
             </button>
           ) : null}
@@ -295,7 +295,7 @@ export function ReleaseCalendar({ now, onOpenTemple, locale, t }: { now: Date; o
       )}
 
       {futureEvents.length > 1 ? (
-        <button className="btn saffron" type="button" onClick={() => downloadQuotaBundleIcs(futureEvents, 'darshanslot-calendar')}>
+        <button className="btn saffron" type="button" onClick={() => downloadQuotaBundleIcs(futureEvents, 'darshanslot-calendar', locale)}>
           {t('calDownloadReminders', { n: futureEvents.length })}
         </button>
       ) : null}

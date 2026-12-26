@@ -19,14 +19,18 @@ const DICTIONARIES: Partial<Record<Locale, Dictionary>> = { en }
 /** Lazily load a locale's dictionary + transliterated names (code-split). */
 export async function loadLocale(locale: Locale): Promise<void> {
   if (locale === 'en' || DICTIONARIES[locale]) return
-  const [dictModule, namesModule] = await Promise.all([
+  const [dictModule, namesModule, proseModule] = await Promise.all([
     import(`./${locale}.ts`),
     import(`./names-${locale}.ts`),
+    import(`./prose-${locale}.ts`),
   ])
   DICTIONARIES[locale] = dictModule[locale] as Dictionary
   NAMES[locale] = namesModule[
     `names${locale[0].toUpperCase()}${locale.slice(1)}`
   ] as LocaleNames
+  PROSE[locale] = proseModule[
+    `prose${locale[0].toUpperCase()}${locale.slice(1)}`
+  ] as LocaleProse
 }
 
 export function isLocale(value: string | null | undefined): value is Locale {
@@ -255,4 +259,103 @@ export function countdownLabelsFor(t: Translator) {
     hoursMin: (h: number, m: number) => t('countdownHoursMin', { h, m }),
     min: (m: number) => t('countdownMin', { m }),
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Temple prose overlay (lazy-loaded per language, prose-<locale>.ts) */
+/* ------------------------------------------------------------------ */
+
+export interface TempleProse {
+  officialNote: string
+  summary: string
+  dressCode: string
+  idProof: string
+  lockerRules: string
+  darshanTimings: string
+  nearestRail: string
+  nearestAirport: string
+  freeDarshan: string
+  bookingNotes: string
+  crowdNotes: string
+  checklist: string[]
+}
+
+export interface LocaleProse {
+  temples: Record<string, TempleProse>
+  /** Quota source lines, keyed by exact English text. */
+  quotaSources: Record<string, string>
+  /** Peak-festival window names, keyed by exact English text. */
+  festivalNames: Record<string, string>
+  /** Ekadashi/Purnima/festival/Sankashti names, keyed by exact English text. */
+  calendarNames: Record<string, string>
+  /** Crowd reason lines, keyed by exact English text. */
+  crowdReasons: Record<string, string>
+  /** Share / ICS / calendar templates with {placeholders}. */
+  templates: Record<string, string>
+}
+
+
+const PROSE: Partial<Record<Locale, LocaleProse>> = {}
+
+/** Localized temple prose field, falling back to the English dataset value. */
+export function templeProse<T extends { id: string }>(
+  locale: Locale,
+  temple: T,
+  field: keyof Omit<TempleProse, 'checklist'>,
+): string {
+  return (
+    PROSE[locale]?.temples[temple.id]?.[field] ??
+    String((temple as Record<string, unknown>)[field] ?? '')
+  )
+}
+
+export function templeChecklist(
+  locale: Locale,
+  temple: { id: string; checklist: string[] },
+): string[] {
+  return PROSE[locale]?.temples[temple.id]?.checklist ?? temple.checklist
+}
+
+/** Crowd reason / festival / calendar name, keyed by exact English text. */
+export function localizeReason(locale: Locale, reason: string): string {
+  if (locale === 'en') return reason
+  const prose = PROSE[locale]
+  return (
+    prose?.crowdReasons[reason] ??
+    prose?.festivalNames[reason] ??
+    prose?.calendarNames[reason] ??
+    reason
+  )
+}
+
+export function localizeReasons(locale: Locale, reasons: string[]): string[] {
+  return reasons.map((reason) => localizeReason(locale, reason))
+}
+
+/** Share/ICS template with {placeholder} substitution; English template fallback. */
+export function proseTemplate(
+  locale: Locale,
+  key: string,
+  vars: Record<string, string | number>,
+  english: string,
+): string {
+  let text = PROSE[locale]?.templates[key] ?? english
+  for (const [name, value] of Object.entries(vars)) {
+    text = text.split(`{${name}}`).join(String(value))
+  }
+  return text
+}
+
+/** Register transliterated names directly (build-time feed generation). */
+export function registerNames(locale: Locale, names: LocaleNames): void {
+  NAMES[locale] = names
+}
+
+/** Register a prose overlay directly (build-time feed generation). */
+export function registerProse(locale: Locale, prose: LocaleProse): void {
+  PROSE[locale] = prose
+}
+
+export function proseFor(locale: Locale): LocaleProse | undefined {
+  return PROSE[locale]
 }
