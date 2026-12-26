@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { getTemple } from '../src/data/temples'
 import { istWallTimeToUtc } from '../src/lib/ist'
+import { upcomingQuotas } from '../src/lib/quota'
 import {
   RELEASE_CHECKLIST,
   checklistKey,
@@ -9,8 +10,7 @@ import {
   inReleaseWindow,
   readChecklist,
   releasePhase,
-  toggleChecklist,
-} from '../src/lib/morning'
+  toggleChecklist, releaseWording } from '../src/lib/morning'
 import { upcomingForTemple } from '../src/lib/quota'
 
 const ttd = getTemple('tirumala')!
@@ -52,5 +52,25 @@ describe('release-day mode', () => {
     expect(toggleChecklist(['login'], 'login')).toEqual([])
     expect(toggleChecklist([], 'phone')).toEqual(['phone'])
     expect(RELEASE_CHECKLIST.length).toBeGreaterThanOrEqual(5)
+  })
+})
+
+describe('release-day wording follows the trust label', () => {
+  it('calls a press-reported time Reported, never Expected or Confirmed', () => {
+    const words = releaseWording('news-report')
+    expect(words.lead).toBe('Reported')
+    expect(words.basis).toContain('reported by the press')
+  })
+
+  it('keeps Expected for dates projected from past notices and Opens for official notices', () => {
+    expect(releaseWording('past-official-notices').lead).toBe('Expected')
+    expect(releaseWording(undefined).lead).toBe('Expected')
+    expect(releaseWording('official-notice').lead).toBe('Opens')
+  })
+
+  it('labels today\'s Sabarimala Virtual-Q opening as Reported', () => {
+    const now = new Date('2026-12-26T02:30:00Z')
+    const sabari = upcomingQuotas([getTemple('sabarimala')!], now).find((quota) => quota.ruleId === 'sabarimala-makara-1')!
+    expect(releaseWording(sabari.sourceKind).lead).toBe('Reported')
   })
 })
