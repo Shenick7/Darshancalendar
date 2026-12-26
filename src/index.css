@@ -1109,6 +1109,24 @@ main:focus { outline: none; }
 .awaiting summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; gap: 6px; }
 .awaiting ul { padding-left: 18px; }
 .awaiting li { margin: 6px 0; overflow-wrap: anywhere; }
+.fest-list { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 8px; }
+.fest-row {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+}
+.fest-date { display: grid; align-content: start; text-align: center; font-size: 0.92rem; }
+.fest-name, .fest-temples { margin: 0 0 4px; }
+.fest-temples { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.link-btn {
+  min-height: 44px; padding: 0; border: 0; background: none; color: var(--maroon);
+  font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.fest-temples a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* ---- Pilgrimage planner ---- */
 .planner-form { border: 0; padding: 0; margin: 12px 0; display: grid; gap: 12px; grid-template-columns: 1fr; }

@@ -52,7 +52,9 @@ describe('prerendered temple pages', () => {
   it('sitemap lists real crawlable URLs only, no query duplicates', () => {
     const xml = renderSitemap(TEMPLES, DATA_LAST_REVIEWED)
     expect(xml).not.toContain('?temple=')
-    expect(xml.match(/<loc>/g)).toHaveLength(1 + 7 + TEMPLES.length * 7)
+    expect(xml.match(/<loc>/g)).toHaveLength(1 + 7 + 7 + TEMPLES.length * 7)
+    expect(xml).toContain('https://darshanslot.vercel.app/festivals/')
+    expect(xml).toContain('https://darshanslot.vercel.app/ta/festivals/')
     for (const temple of TEMPLES) expect(xml).toContain(`https://darshanslot.vercel.app/temple/${temple.id}/`)
     for (const lang of ['ta', 'te', 'hi', 'kn', 'mr', 'bn']) {
       expect(xml).toContain(`https://darshanslot.vercel.app/${lang}/temples/`)
