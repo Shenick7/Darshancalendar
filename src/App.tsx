@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom'
 import { PilgrimagePlanner } from './components/PilgrimagePlanner'
 import { ReleaseCalendar } from './components/ReleaseCalendar'
 import { TrustBadge } from './components/TrustBadge'
+import { TempleSketch } from './components/TempleSketch'
+import { VisitSheet } from './components/VisitSheet'
 import { BeforeYouGo, DressCodeCard, HomeFinder, NextOpenings, TodayAtGlance, WhatToWear } from './components/Devotee'
 import { dressRuleFor } from './data/devotee'
 import { trustFromSourceKind } from './lib/trust'
@@ -546,6 +548,8 @@ function TempleSheet({
   const sheetRef = useRef<HTMLElement>(null)
   const onCloseRef = useRef(onClose)
   const [copied, setCopied] = useState(false)
+  const [printing, setPrinting] = useState(false)
+  const stopPrinting = useCallback(() => setPrinting(false), [])
 
   useEffect(() => {
     onCloseRef.current = onClose
@@ -614,6 +618,7 @@ function TempleSheet({
             {t('close')}
           </button>
         </div>
+        <TempleSketch templeId={temple.id} className="sheet-sketch" />
         <p className="brand-kicker">{native.place}</p>
         <div className="title-with-motif">
           <TraditionMotif tradition={temple.tradition} label={motifLabel(t, temple.tradition)} />
@@ -647,7 +652,15 @@ function TempleSheet({
           <a className="btn secondary" href={locale === 'en' ? `/temple/${temple.id}/` : `/${locale}/temple/${temple.id}/`}>
             {t('templeGuidePage')}
           </a>
+          <button className="btn secondary" type="button" onClick={() => setPrinting(true)} aria-describedby="print-hint">
+            <span aria-hidden="true">🖨 </span>
+            {t('printVisitSheet')}
+          </button>
         </div>
+        <p className="muted small" id="print-hint">
+          {t('visitSheetHint')}
+        </p>
+        {printing ? <VisitSheet temple={temple} quotas={quotas} now={now} locale={locale} t={t} onDone={stopPrinting} /> : null}
 
         {isPushCoveredTemple(temple.id) ? (
           <PushReminderControl
@@ -1301,6 +1314,7 @@ export default function App() {
             const native = displayName(locale, temple)
             return (
               <article className="card" key={temple.id}>
+                <TempleSketch templeId={temple.id} className="card-sketch" />
                 <div className="row">
                   <span className={`badge${temple.domainUnconfirmed ? ' badge-warn' : ''}`}>
                     {temple.domainUnconfirmed

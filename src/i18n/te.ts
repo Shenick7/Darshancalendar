@@ -417,4 +417,13 @@ export const te: Dictionary = {
   todayOutOfSeason: 'ప్రచురించిన సమయపట్టిక ఈరోజును కవర్ చేయదు. {domain} చూడండి.',
   todayUnknown: 'తనిఖీ చేసిన సమయపట్టిక ఇంకా లేదు. ఈరోజు సమయాలను {domain} లో చూడండి.',
   todayFromTimetable: 'ప్రచురించిన సమయపట్టిక నుండి ({source}, తనిఖీ చేసింది {date}). ప్రత్యక్ష సమాచారం కాదు; పండుగల్లో మారవచ్చు.',
+  printVisitSheet: 'యాత్ర పత్రాన్ని ముద్రించండి',
+  visitSheetHint: 'ముద్రణ తెర తెరుచుకుంటుంది. అక్కడి నుంచే మీ ఫోన్\u200cలో కూడా భద్రపరచవచ్చు.',
+  visitSheetTitle: 'నా దర్శన యాత్ర పత్రం',
+  visitSheetUnofficial: 'Darshan Slot అందించే అనధికారిక ప్రణాళిక సహాయం. ఇది ఆలయ లేదా ప్రభుత్వ పత్రం కాదు. {domain}లో మాత్రమే బుక్ చేయండి.',
+  visitSheetOpenings: 'బుకింగ్ తెరుచుకునే సమయాలు (IST)',
+  visitSheetWhoGoing: 'ఎవరెవరు వెళ్తున్నారు',
+  visitSheetBookingNo: 'బుకింగ్ లేదా టోకెన్ సంఖ్య',
+  visitSheetTickTitle: 'ఇంటి నుంచి బయలుదేరే ముందు టిక్ చేయండి',
+  visitSheetPrinted: '{date}న ముద్రించబడింది. తేదీలు, నియమాలు మారవచ్చు; ప్రయాణానికి ముందు {domain} చూడండి.',
 }

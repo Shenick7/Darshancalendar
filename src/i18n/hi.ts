@@ -416,4 +416,13 @@ export const hi: Dictionary = {
   todayOutOfSeason: 'प्रकाशित समय-सारिणी में आज का दिन शामिल नहीं है। {domain} देखें।',
   todayUnknown: 'जाँची हुई समय-सारिणी अभी नहीं है। आज का समय {domain} पर देखें।',
   todayFromTimetable: 'प्रकाशित समय-सारिणी से ({source}, जाँचा गया {date})। यह लाइव जानकारी नहीं है; त्योहारों पर बदल सकती है।',
+  printVisitSheet: 'यात्रा पत्रक छापें',
+  visitSheetHint: 'छपाई की स्क्रीन खुलेगी। वहीं से आप इसे अपने फ़ोन में भी सहेज सकते हैं।',
+  visitSheetTitle: 'मेरा दर्शन यात्रा पत्रक',
+  visitSheetUnofficial: 'Darshan Slot की अनौपचारिक योजना सहायता। यह मंदिर या सरकार का दस्तावेज़ नहीं है। बुकिंग केवल {domain} पर करें।',
+  visitSheetOpenings: 'बुकिंग खुलने का समय (IST)',
+  visitSheetWhoGoing: 'कौन-कौन जा रहा है',
+  visitSheetBookingNo: 'बुकिंग या टोकन संख्या',
+  visitSheetTickTitle: 'घर से निकलने से पहले सही का निशान लगाएँ',
+  visitSheetPrinted: '{date} को छापा गया। तिथियाँ और नियम बदल सकते हैं, इसलिए यात्रा से पहले {domain} देखें।',
 }

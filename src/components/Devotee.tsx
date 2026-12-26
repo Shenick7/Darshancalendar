@@ -16,6 +16,7 @@ import {
   type Locale,
 } from '../i18n'
 import type { Temple, UpcomingQuota } from '../types'
+import { TempleSketch } from './TempleSketch'
 import { TrustBadge } from './TrustBadge'
 
 function formatChecked(iso: string, locale: Locale): string {
@@ -339,6 +340,7 @@ export function HomeFinder({ locale, t, onOpenTemple }: { onOpenTemple: (id: str
           return (
             <li key={temple.id}>
               <button type="button" className="finder-btn" onClick={() => onOpenTemple(temple.id)}>
+                <TempleSketch templeId={temple.id} className="finder-sketch" />
                 <strong>{names.short}</strong>
                 <span>{names.place}</span>
               </button>

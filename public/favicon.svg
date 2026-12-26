@@ -1,5 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Darshan Slot">
   <rect width="64" height="64" rx="14" fill="#7A1F2B"/>
-  <path d="M32 10c6 8 14 12 14 22a14 14 0 1 1-28 0c0-10 8-14 14-22z" fill="#D97706"/>
-  <circle cx="32" cy="34" r="6" fill="#FAF7F2"/>
+  <rect x="11" y="15" width="42" height="39" rx="7" fill="#FAF7F2"/>
+  <path d="M11 22a7 7 0 0 1 7-7h28a7 7 0 0 1 7 7v3H11z" fill="#D9A441"/>
+  <rect x="20" y="10" width="4.5" height="10" rx="2.25" fill="#FAF7F2" stroke="#7A1F2B" stroke-width="1.5"/>
+  <rect x="39.5" y="10" width="4.5" height="10" rx="2.25" fill="#FAF7F2" stroke="#7A1F2B" stroke-width="1.5"/>
+  <path d="M32 27.5c2.9 3.3 4.4 5.7 4.4 8a4.4 4.4 0 0 1-8.8 0c0-2.3 1.5-4.7 4.4-8z" fill="#E8862A"/>
+  <path d="M32 32.6c1.1 1.3 1.7 2.3 1.7 3.2a1.7 1.7 0 0 1-3.4 0c0-.9.6-1.9 1.7-3.2z" fill="#FCE7B2"/>
+  <path d="M19 41.5h26c-1.4 5.6-6.6 8.5-13 8.5s-11.6-2.9-13-8.5z" fill="#B45309"/>
+  <path d="M45 41.5l4.5-1.8-2.2 3.6z" fill="#B45309"/>
 </svg>
