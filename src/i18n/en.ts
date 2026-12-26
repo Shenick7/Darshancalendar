@@ -427,6 +427,15 @@ export const en = {
   todayOutOfSeason: 'The published timetable does not cover today. Check {domain}.',
   todayUnknown: 'No checked timetable yet. Check today’s hours on {domain}.',
   todayFromTimetable: 'From the published timetable ({source}, checked {date}). Not a live feed; festivals can change it.',
+  printVisitSheet: 'Print visit sheet',
+  visitSheetHint: 'Opens the print screen. From there you can also save it to your phone.',
+  visitSheetTitle: 'My visit sheet',
+  visitSheetUnofficial: 'Unofficial planning aid from Darshan Slot. Not a temple or government document. Book only on {domain}.',
+  visitSheetOpenings: 'Booking openings (IST)',
+  visitSheetWhoGoing: 'Who is going',
+  visitSheetBookingNo: 'Booking or token number',
+  visitSheetTickTitle: 'Tick before you leave home',
+  visitSheetPrinted: 'Printed on {date}. Dates and rules can change, so check {domain} before you travel.',
 } as const
 
 export type Dictionary = { [K in keyof typeof en]: string }

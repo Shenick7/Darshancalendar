@@ -421,4 +421,13 @@ export const bn: Dictionary = {
   todayOutOfSeason: 'প্রকাশিত সময়সূচিতে আজকের দিন নেই। {domain} দেখুন।',
   todayUnknown: 'যাচাই করা সময়সূচি এখনও নেই। আজকের সময় {domain}-এ দেখুন।',
   todayFromTimetable: 'প্রকাশিত সময়সূচি থেকে ({source}, যাচাই {date})। এটি সরাসরি তথ্য নয়; উৎসবে বদলাতে পারে।',
+  printVisitSheet: 'যাত্রাপত্র ছাপুন',
+  visitSheetHint: 'ছাপার পর্দা খুলবে। সেখান থেকেই আপনার ফোনে সংরক্ষণও করতে পারবেন।',
+  visitSheetTitle: 'আমার দর্শন যাত্রাপত্র',
+  visitSheetUnofficial: 'Darshan Slot-এর অনানুষ্ঠানিক পরিকল্পনা সহায়িকা। এটি মন্দির বা সরকারের নথি নয়। বুকিং শুধু {domain}-এ করুন।',
+  visitSheetOpenings: 'বুকিং খোলার সময় (IST)',
+  visitSheetWhoGoing: 'কারা যাচ্ছেন',
+  visitSheetBookingNo: 'বুকিং বা টোকেন নম্বর',
+  visitSheetTickTitle: 'বাড়ি থেকে বেরোনোর আগে টিক দিন',
+  visitSheetPrinted: '{date} তারিখে ছাপা। তারিখ ও নিয়ম বদলাতে পারে, তাই যাত্রার আগে {domain} দেখে নিন।',
 }

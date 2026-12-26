@@ -1,8 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, createContext, lazy, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { PilgrimagePlanner } from './components/PilgrimagePlanner'
 import { ReleaseCalendar } from './components/ReleaseCalendar'
 import { TrustBadge } from './components/TrustBadge'
+import { TempleSketch } from './components/TempleSketch'
 import { SourceLink } from './components/SourceLink'
 import { BeforeYouGo, DressCodeCard, HomeFinder, NextOpenings, TodayAtGlance, WhatToWear } from './components/Devotee'
 import { dressRuleFor } from './data/devotee'
@@ -51,6 +52,20 @@ import { defaultTripMonthKey, planTirumalaTripMonth, tripMonthOptions } from './
 import { RELEASE_WINDOW_AFTER_MS, currentRelease, inReleaseWindow } from './lib/morning'
 import { verifyPortalInput } from './lib/verifyDomain'
 import type { CrowdLevel, DayCrowd, Region, Temple, UpcomingQuota } from './types'
+
+/** Only needed when someone prints. Fetched when a temple panel opens, so it is cached for offline use. */
+const loadVisitSheet = () => import('./components/VisitSheet')
+type VisitSheetProps = Parameters<typeof import('./components/VisitSheet').VisitSheet>[0]
+function VisitSheetUnavailable({ onDone }: VisitSheetProps) {
+  // Offline and never fetched: close quietly instead of breaking the page.
+  useEffect(() => onDone(), [onDone])
+  return null
+}
+const VisitSheet = lazy(() =>
+  loadVisitSheet()
+    .then((module): { default: (props: VisitSheetProps) => ReactNode } => ({ default: module.VisitSheet }))
+    .catch(() => ({ default: VisitSheetUnavailable })),
+)
 
 interface I18n {
   locale: Locale
@@ -551,6 +566,12 @@ function TempleSheet({
   const sheetRef = useRef<HTMLElement>(null)
   const onCloseRef = useRef(onClose)
   const [copied, setCopied] = useState(false)
+  const [printing, setPrinting] = useState(false)
+  const stopPrinting = useCallback(() => setPrinting(false), [])
+
+  useEffect(() => {
+    void loadVisitSheet().catch(() => undefined)
+  }, [])
 
   useEffect(() => {
     onCloseRef.current = onClose
@@ -619,6 +640,7 @@ function TempleSheet({
             {t('close')}
           </button>
         </div>
+        <TempleSketch templeId={temple.id} className="sheet-sketch" />
         <p className="brand-kicker">{native.place}</p>
         <div className="title-with-motif">
           <TraditionMotif tradition={temple.tradition} label={motifLabel(t, temple.tradition)} />
@@ -652,7 +674,19 @@ function TempleSheet({
           <a className="btn secondary" href={locale === 'en' ? `/temple/${temple.id}/` : `/${locale}/temple/${temple.id}/`}>
             {t('templeGuidePage')}
           </a>
+          <button className="btn secondary" type="button" onClick={() => setPrinting(true)} aria-describedby="print-hint">
+            <span className="btn-icon" aria-hidden="true">🖨</span>
+            {t('printVisitSheet')}
+          </button>
         </div>
+        <p className="muted small" id="print-hint">
+          {t('visitSheetHint')}
+        </p>
+        {printing ? (
+          <Suspense fallback={null}>
+            <VisitSheet temple={temple} quotas={quotas} now={now} locale={locale} t={t} onDone={stopPrinting} />
+          </Suspense>
+        ) : null}
 
         {isPushCoveredTemple(temple.id) ? (
           <PushReminderControl
@@ -1303,6 +1337,7 @@ export default function App() {
             const native = displayName(locale, temple)
             return (
               <article className="card" key={temple.id}>
+                <TempleSketch templeId={temple.id} className="card-sketch" />
                 <div className="row">
                   <span className={`badge${temple.domainUnconfirmed ? ' badge-warn' : ''}`}>
                     {temple.domainUnconfirmed

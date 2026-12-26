@@ -421,4 +421,13 @@ export const kn: Dictionary = {
   todayOutOfSeason: 'ಪ್ರಕಟಿತ ವೇಳಾಪಟ್ಟಿ ಇಂದಿನ ದಿನವನ್ನು ಒಳಗೊಂಡಿಲ್ಲ. {domain} ನೋಡಿ.',
   todayUnknown: 'ಪರಿಶೀಲಿಸಿದ ವೇಳಾಪಟ್ಟಿ ಇನ್ನೂ ಇಲ್ಲ. ಇಂದಿನ ಸಮಯವನ್ನು {domain} ನಲ್ಲಿ ನೋಡಿ.',
   todayFromTimetable: 'ಪ್ರಕಟಿತ ವೇಳಾಪಟ್ಟಿಯಿಂದ ({source}, ಪರಿಶೀಲಿಸಿದ್ದು {date}). ನೇರ ಮಾಹಿತಿ ಅಲ್ಲ; ಹಬ್ಬಗಳಲ್ಲಿ ಬದಲಾಗಬಹುದು.',
+  printVisitSheet: 'ಯಾತ್ರಾ ಪತ್ರ ಮುದ್ರಿಸಿ',
+  visitSheetHint: 'ಮುದ್ರಣ ಪರದೆ ತೆರೆಯುತ್ತದೆ. ಅಲ್ಲಿಂದಲೇ ನಿಮ್ಮ ಫೋನ್\u200cನಲ್ಲೂ ಉಳಿಸಬಹುದು.',
+  visitSheetTitle: 'ನನ್ನ ದರ್ಶನ ಯಾತ್ರಾ ಪತ್ರ',
+  visitSheetUnofficial: 'Darshan Slot ನೀಡುವ ಅನಧಿಕೃತ ಯೋಜನಾ ನೆರವು. ಇದು ದೇವಾಲಯ ಅಥವಾ ಸರ್ಕಾರದ ದಾಖಲೆ ಅಲ್ಲ. {domain}ನಲ್ಲಿ ಮಾತ್ರ ಬುಕ್ ಮಾಡಿ.',
+  visitSheetOpenings: 'ಬುಕಿಂಗ್ ತೆರೆಯುವ ಸಮಯಗಳು (IST)',
+  visitSheetWhoGoing: 'ಯಾರೆಲ್ಲ ಹೋಗುತ್ತಿದ್ದಾರೆ',
+  visitSheetBookingNo: 'ಬುಕಿಂಗ್ ಅಥವಾ ಟೋಕನ್ ಸಂಖ್ಯೆ',
+  visitSheetTickTitle: 'ಮನೆಯಿಂದ ಹೊರಡುವ ಮೊದಲು ಗುರುತು ಹಾಕಿ',
+  visitSheetPrinted: '{date}ರಂದು ಮುದ್ರಿಸಲಾಗಿದೆ. ದಿನಾಂಕಗಳು ಮತ್ತು ನಿಯಮಗಳು ಬದಲಾಗಬಹುದು; ಪ್ರಯಾಣಕ್ಕೆ ಮೊದಲು {domain} ನೋಡಿ.',
 }
