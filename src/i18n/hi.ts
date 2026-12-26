@@ -416,4 +416,12 @@ export const hi: Dictionary = {
   todayOutOfSeason: 'प्रकाशित समय-सारिणी में आज का दिन शामिल नहीं है। {domain} देखें।',
   todayUnknown: 'जाँची हुई समय-सारिणी अभी नहीं है। आज का समय {domain} पर देखें।',
   todayFromTimetable: 'प्रकाशित समय-सारिणी से ({source}, जाँचा गया {date})। यह लाइव जानकारी नहीं है; त्योहारों पर बदल सकती है।',
+  countsTitle: 'श्रद्धालुओं की संख्या',
+  countYesterday: 'कल ({date}) {value} श्रद्धालुओं ने दर्शन किए',
+  countLastPublished: 'अंतिम प्रकाशित संख्या: {date} को {value} श्रद्धालुओं ने दर्शन किए',
+  countWait: 'सर्व दर्शन प्रतीक्षा लगभग {hours} घंटे ({date})',
+  countQuota: '{date} के लिए {value} Virtual-Q स्लॉट — बुकिंग कोटा, आगमन संख्या नहीं',
+  countMonthly: '{month} में {value} यात्री',
+  countSource: 'स्रोत: {source}, प्रकाशित {date}',
+  countNotPublished: 'यह मंदिर आधिकारिक श्रद्धालु संख्या प्रकाशित नहीं करता।',
 }

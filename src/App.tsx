@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { PilgrimagePlanner } from './components/PilgrimagePlanner'
 import { ReleaseCalendar } from './components/ReleaseCalendar'
 import { TrustBadge } from './components/TrustBadge'
-import { BeforeYouGo, DressCodeCard, HomeFinder, NextOpenings, TodayAtGlance, WhatToWear } from './components/Devotee'
+import { BeforeYouGo, DressCodeCard, HomeFinder, NextOpenings, PilgrimCountCard, TodayAtGlance, WhatToWear } from './components/Devotee'
 import { dressRuleFor } from './data/devotee'
 import { trustFromSourceKind } from './lib/trust'
 import { TraditionMotif, TtdTimelineBar } from './components/Icons'
@@ -630,6 +630,7 @@ function TempleSheet({
         </div>
         <p>{templeProse(locale, temple, 'summary')}</p>
         <TodayAtGlance temple={temple} now={now} locale={locale} t={t} />
+        <PilgrimCountCard temple={temple} now={now} locale={locale} t={t} />
         <p className="muted">{templeProse(locale, temple, 'officialNote')}</p>
         <div className="row">
           <a className="btn" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">

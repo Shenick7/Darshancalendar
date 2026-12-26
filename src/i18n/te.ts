@@ -417,4 +417,12 @@ export const te: Dictionary = {
   todayOutOfSeason: 'ప్రచురించిన సమయపట్టిక ఈరోజును కవర్ చేయదు. {domain} చూడండి.',
   todayUnknown: 'తనిఖీ చేసిన సమయపట్టిక ఇంకా లేదు. ఈరోజు సమయాలను {domain} లో చూడండి.',
   todayFromTimetable: 'ప్రచురించిన సమయపట్టిక నుండి ({source}, తనిఖీ చేసింది {date}). ప్రత్యక్ష సమాచారం కాదు; పండుగల్లో మారవచ్చు.',
+  countsTitle: 'భక్తుల సంఖ్య',
+  countYesterday: 'నిన్న ({date}) {value} భక్తులు దర్శనం చేసుకున్నారు',
+  countLastPublished: 'చివరిగా ప్రచురించిన సంఖ్య: {date} న {value} భక్తులు దర్శనం చేసుకున్నారు',
+  countWait: 'సర్వ దర్శనం వేచి ఉండే సమయం సుమారు {hours} గంటలు ({date})',
+  countQuota: '{date} కోసం {value} Virtual-Q స్లాట్లు — బుకింగ్ కోటా, వచ్చినవారి సంఖ్య కాదు',
+  countMonthly: '{month} లో {value} యాత్రికులు',
+  countSource: 'మూలం: {source}, ప్రచురించినది {date}',
+  countNotPublished: 'ఈ ఆలయం అధికారిక భక్తుల సంఖ్యను ప్రచురించదు.',
 }

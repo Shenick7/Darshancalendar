@@ -416,4 +416,12 @@ export const bn: Dictionary = {
   todayOutOfSeason: 'প্রকাশিত সময়সূচিতে আজকের দিন নেই। {domain} দেখুন।',
   todayUnknown: 'যাচাই করা সময়সূচি এখনও নেই। আজকের সময় {domain}-এ দেখুন।',
   todayFromTimetable: 'প্রকাশিত সময়সূচি থেকে ({source}, যাচাই {date})। এটি সরাসরি তথ্য নয়; উৎসবে বদলাতে পারে।',
+  countsTitle: 'ভক্তের সংখ্যা',
+  countYesterday: 'গতকাল ({date}) {value} ভক্ত দর্শন করেছেন',
+  countLastPublished: 'সর্বশেষ প্রকাশিত সংখ্যা: {date} তারিখে {value} ভক্ত দর্শন করেছেন',
+  countWait: 'সর্ব দর্শনের অপেক্ষা প্রায় {hours} ঘণ্টা ({date})',
+  countQuota: '{date} এর জন্য {value} Virtual-Q স্লট — বুকিং কোটা, আগমনের সংখ্যা নয়',
+  countMonthly: '{month} মাসে {value} যাত্রী',
+  countSource: 'উৎস: {source}, প্রকাশিত {date}',
+  countNotPublished: 'এই মন্দির আনুষ্ঠানিক ভক্তসংখ্যা প্রকাশ করে না।',
 }

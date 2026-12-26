@@ -416,4 +416,12 @@ export const kn: Dictionary = {
   todayOutOfSeason: 'ಪ್ರಕಟಿತ ವೇಳಾಪಟ್ಟಿ ಇಂದಿನ ದಿನವನ್ನು ಒಳಗೊಂಡಿಲ್ಲ. {domain} ನೋಡಿ.',
   todayUnknown: 'ಪರಿಶೀಲಿಸಿದ ವೇಳಾಪಟ್ಟಿ ಇನ್ನೂ ಇಲ್ಲ. ಇಂದಿನ ಸಮಯವನ್ನು {domain} ನಲ್ಲಿ ನೋಡಿ.',
   todayFromTimetable: 'ಪ್ರಕಟಿತ ವೇಳಾಪಟ್ಟಿಯಿಂದ ({source}, ಪರಿಶೀಲಿಸಿದ್ದು {date}). ನೇರ ಮಾಹಿತಿ ಅಲ್ಲ; ಹಬ್ಬಗಳಲ್ಲಿ ಬದಲಾಗಬಹುದು.',
+  countsTitle: 'ಭಕ್ತರ ಸಂಖ್ಯೆ',
+  countYesterday: 'ನಿನ್ನೆ ({date}) {value} ಭಕ್ತರು ದರ್ಶನ ಮಾಡಿದರು',
+  countLastPublished: 'ಕೊನೆಯದಾಗಿ ಪ್ರಕಟವಾದ ಸಂಖ್ಯೆ: {date} ರಂದು {value} ಭಕ್ತರು ದರ್ಶನ ಮಾಡಿದರು',
+  countWait: 'ಸರ್ವ ದರ್ಶನ ಕಾಯುವಿಕೆ ಸುಮಾರು {hours} ಗಂಟೆಗಳು ({date})',
+  countQuota: '{date} ಕ್ಕೆ {value} Virtual-Q ಸ್ಲಾಟ್‌ಗಳು — ಬುಕಿಂಗ್ ಕೋಟಾ, ಆಗಮನ ಸಂಖ್ಯೆಯಲ್ಲ',
+  countMonthly: '{month} ನಲ್ಲಿ {value} ಯಾತ್ರಿಕರು',
+  countSource: 'ಮೂಲ: {source}, ಪ್ರಕಟವಾದದ್ದು {date}',
+  countNotPublished: 'ಈ ದೇವಾಲಯ ಅಧಿಕೃತ ಭಕ್ತರ ಸಂಖ್ಯೆಯನ್ನು ಪ್ರಕಟಿಸುವುದಿಲ್ಲ.',
 }
