@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { PilgrimagePlanner } from './components/PilgrimagePlanner'
 import { ReleaseCalendar } from './components/ReleaseCalendar'
 import { TrustBadge } from './components/TrustBadge'
+import { SourceLink } from './components/SourceLink'
 import { BeforeYouGo, DressCodeCard, HomeFinder, NextOpenings, TodayAtGlance, WhatToWear } from './components/Devotee'
 import { dressRuleFor } from './data/devotee'
 import { trustFromSourceKind } from './lib/trust'
@@ -217,6 +218,7 @@ function QuotaCard({ quota, now, locale, t }: { quota: UpcomingQuota; now: Date 
       {quota.source ? (
         <p className="source">
           {t('sourceLine', { explain: trustExplain(t, trust.kind), source: localizeSource(locale, quota.source) })}
+          <SourceLink url={quota.sourceUrl} t={t} />
         </p>
       ) : null}
       <p className="muted">{detail}</p>
@@ -348,7 +350,10 @@ function TirumalaPlanner({ temple, now, locale, t }: { temple: Temple; now: Date
               <p className="plan-date">{formatIstDateTime(result.quota.opensAt, intlTag(locale))} IST</p>
               <p className="countdown plan-countdown">{formatCountdown(result.msUntil, countdownLabelsFor(t))}</p>
               {result.rule.source ? (
-                <p className="source">{t('planSource', { source: localizeSource(locale, result.rule.source) })}</p>
+                <p className="source">
+                  {t('planSource', { source: localizeSource(locale, result.rule.source) })}
+                  <SourceLink url={result.rule.sourceUrl} t={t} />
+                </p>
               ) : null}
               <div className="row">
                 <a className="btn saffron" href={googleCalendarUrl(result.quota, locale)} target="_blank" rel="noopener noreferrer">

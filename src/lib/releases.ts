@@ -66,6 +66,7 @@ export function releasesBetween(temples: Temple[], from: Date, to: Date, now: Da
           msUntil: t - now.getTime(),
           source: rule.source,
           sourceKind: rule.sourceKind,
+          sourceUrl: rule.sourceUrl,
           istDate: istIsoDate(occurrence.opensAt),
           trust: quotaTrust(rule),
           state: releaseState(occurrence.opensAt, now),

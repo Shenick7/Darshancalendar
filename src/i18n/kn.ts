@@ -302,6 +302,7 @@ export const kn: Dictionary = {
   calToday: 'ಇಂದು',
   calForState: '{label} ಗಾಗಿ · {state}',
   calSource: 'ಮೂಲ: {source}',
+  sourceLink: 'ಮೂಲವನ್ನು ಓದಿ',
   calAddReminder: 'ಜ್ಞಾಪನೆ ಸೇರಿಸಿ (.ics)',
   calTempleDetails: 'ದೇವಾಲಯದ ವಿವರಗಳು',
   calEmptyAwaiting: 'ಅಧಿಕೃತ ಪ್ರಕಟಣೆಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ. ಈ ದೇವಾಲಯವು ನಾವು ನಂಬಿಕೆಯಿಂದ ಹೇಳಬಹುದಾದ ದಿನಾಂಕದ ಬಿಡುಗಡೆಯನ್ನು ಪ್ರಕಟಿಸಿಲ್ಲ.',

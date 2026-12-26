@@ -308,6 +308,7 @@ export const en = {
   calToday: 'Today',
   calForState: 'For {label} · {state}',
   calSource: 'Source: {source}',
+  sourceLink: 'Read the source',
   calAddReminder: 'Add reminder (.ics)',
   calTempleDetails: 'Temple details',
   calEmptyAwaiting: 'Awaiting official announcement. This temple has not published a dated release we can stand behind.',

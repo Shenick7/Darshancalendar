@@ -21,7 +21,8 @@ describe('subscribe-once calendar feed', () => {
   it('includes fixed one-off openings once and skips daily portal checks', () => {
     const items = feedQuotas(TEMPLES, built)
     expect(items.filter((item) => item.ruleId === 'sabarimala-makara-1')).toHaveLength(1)
-    expect(items.filter((item) => item.ruleId === 'sabarimala-makara-2')).toHaveLength(1)
+    // Reports disagree on the second Makaravilakku release (4 or 7 Jan), so it is not a calendar event.
+    expect(items.filter((item) => item.ruleId === 'sabarimala-makara-2')).toHaveLength(0)
     expect(items.every((item) => item.kind === 'expected-quota')).toBe(true)
   })
 

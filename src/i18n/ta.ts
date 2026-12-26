@@ -303,6 +303,7 @@ export const ta: Dictionary = {
   calToday: 'இன்று',
   calForState: '{label}-க்காக · {state}',
   calSource: 'ஆதாரம்: {source}',
+  sourceLink: 'ஆதாரத்தைப் படிக்கவும்',
   calAddReminder: 'நினைவூட்டலைச் சேர்க்கவும் (.ics)',
   calTempleDetails: 'கோயில் விவரங்கள்',
   calEmptyAwaiting: 'அதிகாரப்பூர்வ அறிவிப்புக்காகக் காத்திருக்கிறது. இந்தக் கோயில் நாங்கள் உறுதியாகச் சொல்லக்கூடிய தேதியிட்ட வெளியீட்டை வெளியிடவில்லை.',

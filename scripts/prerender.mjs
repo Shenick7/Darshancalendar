@@ -237,7 +237,7 @@ export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new
 ${statusBlock(rule, now, { label: tpl('guideStatus', {}, 'Status:'), templates: prose?.templates, d })}
 <p>${escapeHtml(names?.quotaDetails?.[rule.id] ?? rule.detail)}</p>
 <p>${escapeHtml(cadenceLabel(rule, prose?.templates, (label) => names?.forLabels?.[label] ?? label))}</p>
-${rule.source ? `<p class="source"><strong>${escapeHtml(tpl('guideSource', {}, 'Source:'))}</strong> ${escapeHtml(prose?.quotaSources?.[rule.source] ?? rule.source)}</p>` : ''}
+${rule.source ? `<p class="source"><strong>${escapeHtml(tpl('guideSource', {}, 'Source:'))}</strong> ${escapeHtml(prose?.quotaSources?.[rule.source] ?? rule.source)}${rule.sourceUrl && /^https:\/\//.test(rule.sourceUrl) ? ` · <a href="${escapeHtml(rule.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(tpl('guideSourceLink', {}, 'Read the source'))} ↗</a>` : ''}</p>` : ''}
 </article>`,
     )
     .join('\n')
