@@ -1,4 +1,5 @@
 import type { UpcomingQuota } from '../types'
+import { trustFromSourceKind } from './trust'
 
 const HOUR_MS = 60 * 60 * 1000
 
@@ -70,4 +71,42 @@ export function readChecklist(key: string, storage: Pick<Storage, 'getItem'> | u
 
 export function toggleChecklist(done: string[], id: string): string[] {
   return done.includes(id) ? done.filter((item) => item !== id) : [...done, id]
+}
+
+export interface ReleaseWording {
+  /** Short label that matches the calendar's trust badge: Confirmed, Reported or Expected. */
+  label: string
+  /** Lower-case word for "{word} for 10:00 am IST" lines. */
+  timeWord: string
+  /** What to say once the time has passed. */
+  openNow: string
+  /** One sentence on where the time comes from, before the source in brackets. */
+  basis: string
+}
+
+/** Words for the release banner and release-day mode, kept in step with the calendar's trust badges. */
+export function releaseWording(quota: Pick<UpcomingQuota, 'sourceKind'>): ReleaseWording {
+  const kind = trustFromSourceKind(quota.sourceKind).kind
+  if (kind === 'confirmed') {
+    return {
+      label: 'Confirmed',
+      timeWord: 'opens',
+      openNow: 'Should be open now. Check the official site.',
+      basis: 'The trust has announced this time',
+    }
+  }
+  if (kind === 'reported') {
+    return {
+      label: 'Reported',
+      timeWord: 'reported for',
+      openNow: 'Reported to open about now. Check the official site.',
+      basis: 'This time was reported by the press and is not yet confirmed on the official site',
+    }
+  }
+  return {
+    label: 'Expected',
+    timeWord: 'expected at',
+    openNow: 'Expected to be open now. Check the official site.',
+    basis: 'This time is expected from past notices, not an official announcement',
+  }
 }

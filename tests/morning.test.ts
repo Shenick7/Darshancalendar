@@ -9,6 +9,7 @@ import {
   inReleaseWindow,
   readChecklist,
   releasePhase,
+  releaseWording,
   toggleChecklist,
 } from '../src/lib/morning'
 import { upcomingForTemple } from '../src/lib/quota'
@@ -52,5 +53,21 @@ describe('release-day mode', () => {
     expect(toggleChecklist(['login'], 'login')).toEqual([])
     expect(toggleChecklist([], 'phone')).toEqual(['phone'])
     expect(RELEASE_CHECKLIST.length).toBeGreaterThanOrEqual(5)
+  })
+})
+
+describe('releaseWording', () => {
+  it('matches the calendar badge for a press report', () => {
+    const w = releaseWording({ sourceKind: 'news-report' })
+    expect(w.label).toBe('Reported')
+    expect(w.timeWord).toBe('reported for')
+    expect(w.basis).toMatch(/reported by the press/)
+    expect(w.basis).not.toMatch(/expected/i)
+  })
+  it('says confirmed only for an official notice', () => {
+    expect(releaseWording({ sourceKind: 'official-notice' }).label).toBe('Confirmed')
+  })
+  it('falls back to expected for a pattern-based date', () => {
+    expect(releaseWording({}).label).toBe('Expected')
   })
 })

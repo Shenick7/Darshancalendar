@@ -6,6 +6,7 @@ import {
   formatClockCountdown,
   readChecklist,
   releasePhase,
+  releaseWording,
   toggleChecklist,
 } from '../lib/morning'
 import type { UpcomingQuota } from '../types'
@@ -21,6 +22,8 @@ function storage(): Storage | undefined {
 /** A banner shown from 24 hours before an opening, which opens release-day mode. */
 export function ReleaseBanner({ quota, now, onOpen }: { quota: UpcomingQuota; now: Date; onOpen: () => void }) {
   const msLeft = quota.opensAt.getTime() - now.getTime()
+  const wording = releaseWording(quota)
+  const timeWord = wording.timeWord.charAt(0).toUpperCase() + wording.timeWord.slice(1)
   return (
     <section className="release-banner" aria-label="Quota opening soon">
       <div>
@@ -28,7 +31,7 @@ export function ReleaseBanner({ quota, now, onOpen }: { quota: UpcomingQuota; no
           {msLeft > 0 ? 'Opening soon' : 'Open now'}: {quota.templeName} — {quota.title}
         </strong>
         <p>
-          {msLeft > 0 ? `Expected at ${formatIstTime(quota.opensAt)} IST · ${formatClockCountdown(msLeft)} left` : 'Expected to be open now. Check the official site.'}
+          {msLeft > 0 ? `${timeWord} ${formatIstTime(quota.opensAt)} IST · ${formatClockCountdown(msLeft)} left` : wording.openNow}
         </p>
       </div>
       <button className="btn" type="button" onClick={onOpen}>
@@ -76,6 +79,7 @@ export function ReleaseDayMode({ quota, now, onClose }: { quota: UpcomingQuota; 
 
   const msLeft = quota.opensAt.getTime() - now.getTime()
   const phase = releasePhase(msLeft)
+  const wording = releaseWording(quota)
 
   return (
     <div className="release-mode" role="dialog" aria-modal="true" aria-labelledby="release-title">
@@ -88,11 +92,11 @@ export function ReleaseDayMode({ quota, now, onClose }: { quota: UpcomingQuota; 
           {quota.templeName} — {quota.title}
         </h2>
         <p className="muted">
-          For {quota.forLabel} · expected {quota.opensAtIstLabel} IST
+          For {quota.forLabel} · {wording.timeWord} {quota.opensAtIstLabel} IST
         </p>
 
         <div className={`release-clock release-${phase}`} aria-live="off">
-          {phase === 'open' ? 'Expected to be open' : formatClockCountdown(msLeft)}
+          {phase === 'open' ? 'Should be open' : formatClockCountdown(msLeft)}
         </div>
         <p className="release-hint" aria-live="polite">
           {phase === 'early' ? 'Get the checklist done now, then come back a few minutes before.' : null}
@@ -117,7 +121,7 @@ export function ReleaseDayMode({ quota, now, onClose }: { quota: UpcomingQuota; 
         </fieldset>
 
         <p className="note">
-          This time is expected, not an official announcement{quota.source ? ` (${quota.source})` : ''}. Book only on{' '}
+          {wording.basis}{quota.source ? ` (${quota.source})` : ''}. Book only on{' '}
           {quota.officialDomain}; the trust never sells darshan through agents.
         </p>
       </div>
