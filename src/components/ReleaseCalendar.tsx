@@ -1,7 +1,16 @@
 import { useMemo, useState } from 'react'
-import { TEMPLES } from '../data/temples'
+import { TEMPLES, getTemple } from '../data/temples'
+import {
+  countdownLabelsFor,
+  displayTempleName,
+  intlTag,
+  localizeForLabel,
+  localizeSource,
+  quotaTitle,
+  type I18nProps,
+} from '../i18n'
 import { downloadQuotaIcs, downloadQuotaBundleIcs } from '../lib/ics'
-import { addIstMonths, formatCountdown, formatIstMonthYear, formatIstTime, getIstParts, monthName, parseIsoDate } from '../lib/ist'
+import { addIstMonths, formatCountdown, formatIstMonthYear, formatIstTime, getIstParts, parseIsoDate } from '../lib/ist'
 import {
   awaitingAnnouncements,
   groupByIstDate,
@@ -12,53 +21,79 @@ import {
   releasesBetween,
   type ReleaseEvent,
 } from '../lib/releases'
-import { RELEASE_STATE_LABEL, type TrustKind } from '../lib/trust'
+import type { TrustKind } from '../lib/trust'
 import { TrustBadge } from './TrustBadge'
 
 type View = 'upcoming' | 'week' | 'month'
 type TrustFilter = 'all' | TrustKind
 
 const DAY_MS = 24 * 60 * 60 * 1000
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const TEMPLES_WITH_DATES = TEMPLES.filter((temple) => temple.quotas.some((rule) => rule.status === 'expected'))
 
-function dayHeading(iso: string): string {
+function dayHeading(iso: string, localeTag: string): string {
   const { year, month, day } = parseIsoDate(iso)
-  const weekday = WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()]
-  return `${weekday}, ${day} ${monthName(month)} ${year}`
+  return new Intl.DateTimeFormat(localeTag, {
+    timeZone: 'UTC',
+    weekday: 'short',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    numberingSystem: 'latn',
+  }).format(new Date(Date.UTC(year, month - 1, day)))
 }
 
-function EventRow({ event, now, onOpenTemple }: { event: ReleaseEvent; now: Date; onOpenTemple: (id: string) => void }) {
+function weekdayLabels(localeTag: string): string[] {
+  const fmt = new Intl.DateTimeFormat(localeTag, { weekday: 'short', timeZone: 'UTC' })
+  return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(Date.UTC(2023, 0, 1 + i))))
+}
+
+function EventRow({ event, now, onOpenTemple, locale, t }: { event: ReleaseEvent; now: Date; onOpenTemple: (id: string) => void } & I18nProps) {
   const msLeft = event.opensAt.getTime() - now.getTime()
+  const temple = getTemple(event.templeId)
+  const nativeName = temple ? displayTempleName(locale, temple).short : event.templeName
+  const nativeTitle = quotaTitle(locale, event.ruleId) ?? event.title
+  const stateLabel =
+    event.state === 'upcoming'
+      ? t('stateUpcoming')
+      : event.state === 'soon'
+        ? t('within48')
+        : event.state === 'opened'
+          ? t('stateOpened')
+          : t('stateClosed')
   return (
     <li className="release-row">
       <div className="release-time">
-        <strong>{formatIstTime(event.opensAt)}</strong>
+        <strong>{formatIstTime(event.opensAt, intlTag(locale))}</strong>
         <span className="muted">IST</span>
       </div>
       <div className="release-body">
         <p className="release-title">
-          <strong>{event.templeName}</strong> — {event.title}
+          <strong>{nativeName}</strong> — {nativeTitle}
         </p>
+        {locale !== 'en' ? (
+          <small className="orig-name">
+            {event.templeName} — {event.title}
+          </small>
+        ) : null}
         <p className="muted">
-          For {event.forLabel} · {RELEASE_STATE_LABEL[event.state]}
-          {msLeft > 0 ? ` · ${formatCountdown(msLeft)}` : ''}
+          {t('calForState', { label: localizeForLabel(locale, event.forLabel), state: stateLabel })}
+          {msLeft > 0 ? ` · ${formatCountdown(msLeft, countdownLabelsFor(t))}` : ''}
         </p>
         <div className="row">
-          <TrustBadge trust={event.trust} />
+          <TrustBadge trust={event.trust} t={t} />
         </div>
-        {event.source ? <p className="source">Source: {event.source}</p> : null}
+        {event.source ? <p className="source">{t('calSource', { source: localizeSource(locale, event.source) })}</p> : null}
         <div className="row">
           {msLeft > 0 ? (
             <button className="btn secondary small-btn" type="button" onClick={() => downloadQuotaIcs(event)}>
-              Add reminder (.ics)
+              {t('calAddReminder')}
             </button>
           ) : null}
           <a className="btn secondary small-btn" href={event.officialUrl} target="_blank" rel="noopener noreferrer">
-            Official portal ↗
+            {t('officialPortal')} ↗
           </a>
           <button className="btn secondary small-btn" type="button" onClick={() => onOpenTemple(event.templeId)}>
-            Temple details
+            {t('calTempleDetails')}
           </button>
         </div>
       </div>
@@ -66,7 +101,7 @@ function EventRow({ event, now, onOpenTemple }: { event: ReleaseEvent; now: Date
   )
 }
 
-export function ReleaseCalendar({ now, onOpenTemple }: { now: Date; onOpenTemple: (id: string) => void }) {
+export function ReleaseCalendar({ now, onOpenTemple, locale, t }: { now: Date; onOpenTemple: (id: string) => void } & I18nProps) {
   const today = getIstParts(now)
   const [view, setView] = useState<View>('upcoming')
   const [templeId, setTempleId] = useState('all')
@@ -107,22 +142,19 @@ export function ReleaseCalendar({ now, onOpenTemple }: { now: Date; onOpenTemple
 
   return (
     <section className="panel tool-panel" id="calendar" aria-labelledby="calendar-title">
-      <p className="brand-kicker">All temples · IST</p>
+      <p className="brand-kicker">{t('calKicker')}</p>
       <h2 className="section-title compact" id="calendar-title">
-        Quota release calendar
+        {t('calTitle')}
       </h2>
-      <p className="muted">
-        Every dated opening we can stand behind, with what each date rests on. Undated quotas are listed as awaiting an official
-        announcement — we never guess.
-      </p>
+      <p className="muted">{t('calIntro')}</p>
 
       <div className="calendar-controls">
-        <div className="pills" role="group" aria-label="Calendar view">
+        <div className="pills" role="group" aria-label={t('calViewAria')}>
           {(
             [
-              ['upcoming', 'Upcoming'],
-              ['week', 'Next 7 days'],
-              ['month', 'Month'],
+              ['upcoming', t('calUpcoming')],
+              ['week', t('calWeek')],
+              ['month', t('calMonth')],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -140,15 +172,15 @@ export function ReleaseCalendar({ now, onOpenTemple }: { now: Date; onOpenTemple
           ))}
         </div>
         <label className="field">
-          <span>Temple</span>
+          <span>{t('calTemple')}</span>
           <select value={templeId} onChange={(event) => setTempleId(event.target.value)}>
-            <option value="all">All temples</option>
+            <option value="all">{t('calAllTemples')}</option>
             {TEMPLES_WITH_DATES.map((temple) => (
               <option key={temple.id} value={temple.id}>
-                {temple.shortName}
+                {displayTempleName(locale, temple).short}
               </option>
             ))}
-            <optgroup label="Awaiting official dates">
+            <optgroup label={t('calAwaitingGroup')}>
               {TEMPLES.filter((temple) => !TEMPLES_WITH_DATES.includes(temple)).map((temple) => (
                 <option key={temple.id} value={temple.id}>
                   {temple.shortName}
@@ -158,12 +190,12 @@ export function ReleaseCalendar({ now, onOpenTemple }: { now: Date; onOpenTemple
           </select>
         </label>
         <label className="field">
-          <span>Status</span>
+          <span>{t('calStatus')}</span>
           <select value={trustFilter} onChange={(event) => setTrustFilter(event.target.value as TrustFilter)}>
-            <option value="all">All statuses</option>
-            <option value="confirmed">Confirmed by the trust</option>
-            <option value="expected">Expected (past notices)</option>
-            <option value="reported">Reported by press</option>
+            <option value="all">{t('calAllStatuses')}</option>
+            <option value="confirmed">{t('calStatusConfirmed')}</option>
+            <option value="expected">{t('calStatusExpected')}</option>
+            <option value="reported">{t('calStatusReported')}</option>
           </select>
         </label>
       </div>
@@ -172,20 +204,18 @@ export function ReleaseCalendar({ now, onOpenTemple }: { now: Date; onOpenTemple
         <div className="month-view">
           <div className="month-nav">
             <button className="btn secondary small-btn" type="button" onClick={() => moveMonth(-1)}>
-              <span aria-hidden="true">‹</span> Previous month
+              <span aria-hidden="true">‹</span> {t('calPrevMonth')}
             </button>
-            <strong aria-live="polite">{formatIstMonthYear(cursor.year, cursor.month)}</strong>
+            <strong aria-live="polite">{formatIstMonthYear(cursor.year, cursor.month, intlTag(locale))}</strong>
             <button className="btn secondary small-btn" type="button" onClick={() => moveMonth(1)}>
-              Next month <span aria-hidden="true">›</span>
+              {t('calNextMonth')} <span aria-hidden="true">›</span>
             </button>
           </div>
           <table className="month-grid">
-            <caption className="sr-only">
-              Quota releases in {formatIstMonthYear(cursor.year, cursor.month)}. Choose a day to see its releases.
-            </caption>
+            <caption className="sr-only">{t('calCaption', { month: formatIstMonthYear(cursor.year, cursor.month, intlTag(locale)) })}</caption>
             <thead>
               <tr>
-                {WEEKDAYS.map((day) => (
+                {weekdayLabels(intlTag(locale)).map((day) => (
                   <th key={day} scope="col">
                     {day}
                   </th>
@@ -214,11 +244,15 @@ export function ReleaseCalendar({ now, onOpenTemple }: { now: Date; onOpenTemple
                               {count}×
                             </span>
                             <span className="sr-only">
-                              {` ${dayHeading(cell.date)}: ${count} release${count > 1 ? 's' : ''}${isToday ? ', today' : ''}`}
+                              {' ' +
+                                (count > 1
+                                  ? t('calDayAriaMany', { date: dayHeading(cell.date, intlTag(locale)), n: count })
+                                  : t('calDayAriaOne', { date: dayHeading(cell.date, intlTag(locale)) })) +
+                                (isToday ? t('calTodaySuffix') : '')}
                             </span>
                           </button>
                         ) : (
-                          <span className={`day-plain${isToday ? ' today' : ''}`} aria-label={isToday ? `${cell.day}, today` : undefined}>
+                          <span className={`day-plain${isToday ? ' today' : ''}`} aria-label={isToday ? t('calTodayAria', { day: cell.day }) : undefined}>
                             {cell.day}
                           </span>
                         )}
@@ -230,7 +264,8 @@ export function ReleaseCalendar({ now, onOpenTemple }: { now: Date; onOpenTemple
             </tbody>
           </table>
           <p className="muted small">
-            {selectedDate ? `Showing ${dayHeading(selectedDate)}.` : 'Showing the whole month.'} A number marks how many releases open that day.
+            {selectedDate ? t('calShowingDay', { date: dayHeading(selectedDate, intlTag(locale)) }) : t('calShowingMonth')}{' '}
+            {t('calCountNote')}
           </p>
         </div>
       ) : null}
@@ -240,12 +275,12 @@ export function ReleaseCalendar({ now, onOpenTemple }: { now: Date; onOpenTemple
           {shownGroups.map((group) => (
             <div key={group.date} className="release-day">
               <h3>
-                {dayHeading(group.date)}
-                {group.date === todayIso ? ' · Today' : ''}
+                {dayHeading(group.date, intlTag(locale))}
+                {group.date === todayIso ? ` · ${t('calToday')}` : ''}
               </h3>
               <ul className="release-list">
                 {group.events.map((event) => (
-                  <EventRow key={`${event.ruleId}-${event.istDate}`} event={event} now={now} onOpenTemple={onOpenTemple} />
+                  <EventRow key={`${event.ruleId}-${event.istDate}`} event={event} now={now} onOpenTemple={onOpenTemple} locale={locale} t={t} />
                 ))}
               </ul>
             </div>
@@ -254,37 +289,35 @@ export function ReleaseCalendar({ now, onOpenTemple }: { now: Date; onOpenTemple
       ) : (
         <p className="note empty">
           {templeId !== 'all' && !TEMPLES_WITH_DATES.some((temple) => temple.id === templeId)
-            ? 'Awaiting official announcement. This temple has not published a dated release we can stand behind.'
-            : 'No dated releases in this range. Try another view or month.'}
+            ? t('calEmptyAwaiting')
+            : t('calEmptyRange')}
         </p>
       )}
 
       {futureEvents.length > 1 ? (
         <button className="btn saffron" type="button" onClick={() => downloadQuotaBundleIcs(futureEvents, 'darshanslot-calendar')}>
-          Download {futureEvents.length} reminders (.ics)
+          {t('calDownloadReminders', { n: futureEvents.length })}
         </button>
       ) : null}
 
       {awaiting.length > 0 ? (
         <details className="awaiting">
           <summary>
-            <span aria-hidden="true">…</span> Awaiting official announcement ({awaiting.length})
+            <span aria-hidden="true">…</span> {t('calAwaitingSummary', { n: awaiting.length })}
           </summary>
           <ul>
             {awaiting.map((item) => (
               <li key={item.ruleId}>
-                <strong>{item.temple.shortName}:</strong> {item.title}.{' '}
+                <strong>{displayTempleName(locale, item.temple).short}:</strong> {quotaTitle(locale, item.ruleId) ?? item.title}.{' '}
                 <a href={item.temple.officialUrl} target="_blank" rel="noopener noreferrer">
-                  Check {item.temple.officialDomain} ↗
+                  {t('calCheckDomain', { domain: item.temple.officialDomain })}
                 </a>
               </li>
             ))}
           </ul>
         </details>
       ) : null}
-      <p className="muted small">
-        Dates follow each trust’s published notices or recent pattern. The official portal is the final authority.
-      </p>
+      <p className="muted small">{t('calFootnote')}</p>
     </section>
   )
 }
