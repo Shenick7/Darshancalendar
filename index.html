@@ -89,7 +89,43 @@
     />
   </head>
   <body>
-    <div id="root"></div>
+    <div class="app">
+      <a class="skip-link" href="#main">Skip to main content</a>
+      <header class="topbar">
+        <div class="brand">
+          <p class="brand-kicker">Independent quota calendar · ₹0 static</p>
+          <h1>Darshan Slot</h1>
+          <p class="credit">A Shenick Jain Product</p>
+        </div>
+        <div class="clock">
+          <strong>Live IST</strong>
+          <span id="shell-clock" class="clock-time"></span>
+        </div>
+      </header>
+      <main id="main" tabindex="-1">
+        <section class="hero">
+          <strong>Know when official darshan quotas open in IST. Zero brokers, zero login.</strong>
+          <p>
+            Verified trust &amp; government portals, crowd days, dress code, ID rules, and 1-tap reminders for 20 major Indian shrines.
+          </p>
+          <p class="muted">
+            DarshanSlot is an independent, free planning aid — not a government or temple-trust platform, and it does not sell
+            tickets. Booking happens only on the official portal linked on each card.
+          </p>
+          <nav class="quick-nav" aria-label="Sections">
+            <a href="#plan">My Tirumala plan</a>
+            <a href="#quotas">Tirumala quotas</a>
+            <a href="#calendar">Release calendar</a>
+            <a href="#trip-planner">Trip planner</a>
+            <a href="#pilgrimage">Pilgrimage planner</a>
+            <a href="#verify-site">Verify link</a>
+            <a href="#temples">20 temples</a>
+          </nav>
+        </section>
+        <div id="root"></div>
+      </main>
+      <div id="shell-footer"></div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

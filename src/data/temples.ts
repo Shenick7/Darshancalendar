@@ -43,6 +43,7 @@ export const TEMPLES: Temple[] = [
         detail: 'Suprabhatam, Thomala, Archana and Ashtadala Pada Padmaradhana e-dip registration.',
         status: 'expected',
         source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
+        sourceKind: 'past-official-notices',
         cadence: { kind: 'monthly', day: 19, hour: 10, minute: 0, monthsAhead: 3 },
       },
       {
@@ -51,6 +52,7 @@ export const TEMPLES: Temple[] = [
         detail: 'Advance seva tickets for Kalyanotsavam, Unjal Seva, Arjitha Brahmotsavam and Sahasra Deepalankara Seva.',
         status: 'expected',
         source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
+        sourceKind: 'past-official-notices',
         cadence: { kind: 'monthly', day: 22, hour: 10, minute: 0, monthsAhead: 3 },
       },
       {
@@ -59,6 +61,7 @@ export const TEMPLES: Temple[] = [
         detail: 'Virtual seva participation with linked darshan slots.',
         status: 'expected',
         source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
+        sourceKind: 'past-official-notices',
         cadence: { kind: 'monthly', day: 22, hour: 15, minute: 0, monthsAhead: 3 },
       },
       {
@@ -67,6 +70,7 @@ export const TEMPLES: Temple[] = [
         detail: 'Tirumala Angapradakshinam token quota.',
         status: 'expected',
         source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
+        sourceKind: 'past-official-notices',
         cadence: { kind: 'monthly', day: 23, hour: 10, minute: 0, monthsAhead: 3 },
       },
       {
@@ -75,6 +79,7 @@ export const TEMPLES: Temple[] = [
         detail: 'SRIVANI Trust donor darshan quota, usually released at 11:00 AM IST.',
         status: 'expected',
         source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
+        sourceKind: 'past-official-notices',
         cadence: { kind: 'monthly', day: 23, hour: 11, minute: 0, monthsAhead: 3 },
       },
       {
@@ -83,6 +88,7 @@ export const TEMPLES: Temple[] = [
         detail: 'Quota for senior citizens, differently abled and chronically ill devotees.',
         status: 'expected',
         source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
+        sourceKind: 'past-official-notices',
         cadence: { kind: 'monthly', day: 23, hour: 15, minute: 0, monthsAhead: 3 },
       },
       {
@@ -91,6 +97,7 @@ export const TEMPLES: Temple[] = [
         detail: 'Special Entry Darshan tickets, released about three months ahead.',
         status: 'expected',
         source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
+        sourceKind: 'past-official-notices',
         cadence: { kind: 'monthly', day: 24, hour: 10, minute: 0, monthsAhead: 3 },
       },
       {
@@ -99,6 +106,7 @@ export const TEMPLES: Temple[] = [
         detail: 'Online room quota for Tirumala and Tirupati.',
         status: 'expected',
         source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
+        sourceKind: 'past-official-notices',
         cadence: { kind: 'monthly', day: 24, hour: 15, minute: 0, monthsAhead: 3 },
       },
       {
@@ -391,6 +399,7 @@ export const TEMPLES: Temple[] = [
         detail: 'First half of the Virtual-Q slots for 30 Dec to 14 Jan. Coupons are free.',
         status: 'expected',
         source: 'reported by Kerala Kaumudi on 22 Dec 2026; confirm on sabarimalaonline.org',
+        sourceKind: 'news-report',
         cadence: { kind: 'fixed', year: 2026, month: 12, day: 26, hour: 10, minute: 0, forLabel: '30 Dec – 14 Jan darshan' },
       },
       {
@@ -399,6 +408,7 @@ export const TEMPLES: Temple[] = [
         detail: 'Remaining Virtual-Q slots for the Makaravilakku season. Coupons are free.',
         status: 'expected',
         source: 'reported by Kerala Kaumudi on 22 Dec 2026; confirm on sabarimalaonline.org',
+        sourceKind: 'news-report',
         cadence: { kind: 'fixed', year: 2027, month: 1, day: 7, hour: 10, minute: 0, forLabel: '30 Dec – 14 Jan darshan' },
       },
       {
