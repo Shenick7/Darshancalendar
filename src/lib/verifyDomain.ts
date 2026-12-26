@@ -33,10 +33,25 @@ function extractUrl(raw: string): { host: string; protocol: string } | null {
   }
 }
 
+/** Common TLD / URL stop tokens that otherwise false-match official domains such as shrishyammandir.com. */
+export const SUGGESTION_STOP_TOKENS = new Set([
+  'com',
+  'www',
+  'in',
+  'org',
+  'gov',
+  'net',
+  'co',
+  'app',
+  'online',
+  'site',
+  'booking',
+])
+
 function suggestOfficialTemples(raw: string, host: string, temples: Temple[]): Temple[] {
   const hay = normalizeSearch(raw + ' ' + host.replace(/\./g, ' '))
   if (!hay) return []
-  const tokens = hay.split(' ').filter((token) => token.length >= 3)
+  const tokens = hay.split(' ').filter((token) => token.length >= 3 && !SUGGESTION_STOP_TOKENS.has(token))
   const matches: Temple[] = []
   for (const temple of temples) {
     const keywords = normalizeSearch(

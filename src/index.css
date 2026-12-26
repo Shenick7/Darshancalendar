@@ -381,7 +381,18 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, .pill:focus-visible, 
 .tag-btn {
   cursor: pointer;
   min-height: 44px;
+  min-width: 44px;
+  padding: 10px 14px;
   font-weight: 600;
+}
+
+.verifier-examples .tag-btn,
+.best-days .tag-btn {
+  min-height: 44px;
+}
+
+.push-note {
+  margin-top: 12px;
 }
 
 .tag-btn:hover {

@@ -48,4 +48,11 @@ describe('Fake Site Checker domain verifier', () => {
     expect(verifyPortalInput('   ', TEMPLES).status).toBe('empty')
     expect(verifyPortalInput('not a domain', TEMPLES).status).toBe('invalid')
   })
+
+  it('ignores TLD stop tokens so evil.com query strings still suggest the official temple', () => {
+    const res = verifyPortalInput('https://evil.com/?x=ttdevasthanams.ap.gov.in', TEMPLES)
+    expect(res.status).toBe('unverified')
+    expect(res.suggestions.some((temple) => temple.id === 'tirumala')).toBe(true)
+    expect(res.suggestions.some((temple) => temple.id === 'khatu-shyam')).toBe(false)
+  })
 })

@@ -12,31 +12,34 @@ import { REGIONS, filterTemples } from './lib/filters'
 import { downloadQuotaBundleIcs, downloadQuotaIcs, googleCalendarUrl } from './lib/ics'
 import { formatCountdown, formatIstClock, formatIstMonthYear, getIstParts } from './lib/ist'
 import { planForVisit, planUrl, plannableRules, readSavedPlan, visitMonthOptions, type SavedPlan } from './lib/plan'
-import { readSubscribedTempleIds } from './lib/push'
+import { isPushCoveredTemple, PUSH_UNSUPPORTED_NOTE, readSubscribedTempleIds } from './lib/push'
 import { portalChecks, upcomingForTemple, upcomingQuotas } from './lib/quota'
 import { quotaShareText, whatsappShareUrl, xShareUrl } from './lib/share'
-import { SITE_URL } from './lib/site'
+import { SITE_URL, templeHistoryUrl, templeIdFromLocation, templePath, templeUrl } from './lib/site'
 import { defaultTripMonthKey, planTirumalaTripMonth, tripMonthOptions } from './lib/tripPlanner'
 import { verifyPortalInput } from './lib/verifyDomain'
 import type { CrowdLevel, DayCrowd, Region, Temple, UpcomingQuota } from './types'
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const FLAGSHIP_PREVIEW = 4
+const MOBILE_TEMPLE_PREVIEW = 8
 const FORTY_EIGHT_HOURS_MS = 48 * 60 * 60 * 1000
 
 type FilterTab = Region | 'All' | 'Saved'
 
+function isKnownTemple(id: string): boolean {
+  return Boolean(getTemple(id))
+}
+
 function templeFromUrl(): string | null {
   if (typeof window === 'undefined') return null
-  const id = new URLSearchParams(window.location.search).get('temple')
-  return id && getTemple(id) ? id : null
+  return templeIdFromLocation(window.location.pathname, window.location.search, isKnownTemple)
 }
 
 function syncTempleInUrl(id: string | null) {
-  const url = new URL(window.location.href)
-  if (id) url.searchParams.set('temple', id)
-  else url.searchParams.delete('temple')
-  window.history.replaceState(null, '', url)
+  const next = templeHistoryUrl(id, window.location.href)
+  const current = `${window.location.pathname}${window.location.search}${window.location.hash}`
+  if (next !== current) window.history.replaceState(null, '', next)
 }
 
 function useNow(intervalMs = 1000): Date {
@@ -454,7 +457,7 @@ function TempleSheet({
   }, [temple.id])
 
   const handleCopyOrShare = () => {
-    const url = `${window.location.origin}/?temple=${temple.id}`
+    const url = templeUrl(temple.id)
     if (navigator.share) {
       void navigator.share({ title: temple.name, text: `${temple.name} — official darshan planner`, url }).catch(() => undefined)
       return
@@ -508,18 +511,22 @@ function TempleSheet({
           <button className="btn secondary" type="button" onClick={handleCopyOrShare}>
             {copied ? '✓ Copied!' : 'Share / copy link'}
           </button>
-          <a className="btn secondary" href={`/temple/${temple.id}/`}>
+          <a className="btn secondary" href={templePath(temple.id)}>
             Temple guide page
           </a>
         </div>
 
-        <PushReminderControl
-          templeId={temple.id}
-          templeName={temple.shortName}
-          subscribedIds={subscribedPushIds}
-          onSubscribedChange={onSubscribedPushChange}
-          variant="sheet"
-        />
+        {isPushCoveredTemple(temple.id) ? (
+          <PushReminderControl
+            templeId={temple.id}
+            templeName={temple.shortName}
+            subscribedIds={subscribedPushIds}
+            onSubscribedChange={onSubscribedPushChange}
+            variant="sheet"
+          />
+        ) : (
+          <p className="note push-note">{PUSH_UNSUPPORTED_NOTE}</p>
+        )}
 
         <h3 className="section-title">Upcoming quotas</h3>
         {quotas.length > 0 ? (
@@ -838,6 +845,10 @@ export default function App() {
   const [filterTab, setFilterTab] = useState<FilterTab>('All')
   const [activeId, setActiveIdState] = useState<string | null>(templeFromUrl)
   const [showAllFlagship, setShowAllFlagship] = useState(false)
+  const [showAllTemples, setShowAllTemples] = useState(false)
+  const [narrowViewport, setNarrowViewport] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 640px)').matches,
+  )
   const [subscribedPushIds, setSubscribedPushIds] = useState<string[]>(() => readSubscribedTempleIds())
   const [favourites, setFavourites] = useState<string[]>(() => {
     try {
@@ -866,6 +877,9 @@ export default function App() {
   const flagship = getTemple('tirumala')
   const flagshipQuotas = useMemo(() => (flagship ? upcomingForTemple(flagship, now) : []), [flagship, now])
   const shownFlagship = showAllFlagship ? flagshipQuotas : flagshipQuotas.slice(0, FLAGSHIP_PREVIEW)
+  const collapseTempleList =
+    narrowViewport && filterTab === 'All' && !query.trim() && !showAllTemples && temples.length > MOBILE_TEMPLE_PREVIEW
+  const visibleTemples = collapseTempleList ? temples.slice(0, MOBILE_TEMPLE_PREVIEW) : temples
 
   const setActiveId = useCallback((id: string | null) => {
     setActiveIdState(id)
@@ -875,6 +889,24 @@ export default function App() {
   const closeSheet = useCallback(() => {
     setActiveId(null)
   }, [setActiveId])
+
+  useEffect(() => {
+    const onPopState = () => setActiveIdState(templeFromUrl())
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 640px)')
+    const update = () => setNarrowViewport(media.matches)
+    update()
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [])
+
+  useEffect(() => {
+    if (activeId) syncTempleInUrl(activeId)
+  }, [activeId])
 
   useEffect(() => {
     try {
@@ -996,13 +1028,13 @@ export default function App() {
           </div>
         </div>
 
-        {query || filterTab !== 'All' ? (
+        {query || filterTab !== 'All' || collapseTempleList ? (
           <p className="muted" role="status">
-            {temples.length} of {TEMPLES.length} temples shown
+            {visibleTemples.length} of {TEMPLES.length} temples shown
           </p>
         ) : null}
         <div className="temple-grid">
-          {temples.map((temple) => {
+          {visibleTemples.map((temple) => {
             const isSaved = favourites.includes(temple.id)
             return (
               <article className="card" key={temple.id}>
@@ -1025,7 +1057,7 @@ export default function App() {
                   <a className="btn secondary" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
                     Official site
                   </a>
-                  <a className="btn secondary" href={`/temple/${temple.id}/`}>
+                  <a className="btn secondary" href={templePath(temple.id)}>
                     Guide
                   </a>
                   <button
@@ -1041,6 +1073,11 @@ export default function App() {
             )
           })}
         </div>
+        {collapseTempleList ? (
+          <button className="btn secondary more" type="button" onClick={() => setShowAllTemples(true)}>
+            Show all 20 temples
+          </button>
+        ) : null}
         {temples.length === 0 ? (
           <div className="note empty">
             <p>
@@ -1054,6 +1091,7 @@ export default function App() {
               onClick={() => {
                 setQuery('')
                 setFilterTab('All')
+                setShowAllTemples(true)
               }}
             >
               Show all 20 temples

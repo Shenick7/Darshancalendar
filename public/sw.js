@@ -10,7 +10,7 @@ self.addEventListener('install', (event) => {
       .open(CACHE)
       .then((cache) =>
         Promise.allSettled(
-          [...PRECACHE, '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/favicon.svg'].map((url) =>
+          [...PRECACHE, '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/icon-maskable-192.png', '/icon-maskable-512.png', '/favicon.svg'].map((url) =>
             cache.add(url),
           ),
         ),

@@ -377,9 +377,10 @@ export const TEMPLES: Temple[] = [
     aliases: ['Ayyappa', 'Ayyappan', 'Sabarimalai', 'Virtual Q', 'Virtual-Q'],
     officialUrl: 'https://sabarimalaonline.org',
     officialDomain: 'sabarimalaonline.org',
-    officialNote: 'Virtual-Q coupons are issued free on sabarimalaonline.org by the Travancore Devaswom Board.',
+    officialNote:
+      'Virtual-Q coupons are issued free on sabarimalaonline.org by the Travancore Devaswom Board. Verify Phase-2 and daily Tatkal slots on sabarimalaonline.org.',
     summary:
-      'Virtual-Q booking is mandatory in peak season. The temple follows Mandala–Makaravilakku and monthly opening dates. For Makaravilakku 2026–27, Kerala Kaumudi reported Virtual-Q releases on 26 Dec and 7 Jan at 10:00 AM IST; confirm on the official portal.',
+      'Virtual-Q booking is mandatory in peak season. The temple follows Mandala–Makaravilakku and monthly opening dates. For Makaravilakku 2026–27, Kerala Kaumudi reported Virtual-Q releases on 26 Dec and 7 Jan at 10:00 AM IST; confirm on the official portal. Check sabarimalaonline.org for Phase-2 and daily Tatkal slots.',
     dressCode:
       'Pilgrims traditionally wear black, blue or saffron and observe vratham. The irumudi is carried for the holy climb. Follow Devaswom notices for the season.',
     idProof: 'Aadhaar or voter ID for registration. Carry the original ID with the Virtual-Q coupon.',
@@ -398,7 +399,7 @@ export const TEMPLES: Temple[] = [
         title: 'Makaravilakku Virtual-Q (first half)',
         detail: 'First half of the Virtual-Q slots for 30 Dec to 14 Jan. Coupons are free.',
         status: 'expected',
-        source: 'reported by Kerala Kaumudi on 22 Dec 2026; confirm on sabarimalaonline.org',
+        source: 'reported by Kerala Kaumudi on 22 Dec 2026; verify on sabarimalaonline.org for Phase-2 and daily Tatkal slots',
         sourceKind: 'news-report',
         cadence: { kind: 'fixed', year: 2026, month: 12, day: 26, hour: 10, minute: 0, forLabel: '30 Dec – 14 Jan darshan' },
       },
@@ -407,14 +408,14 @@ export const TEMPLES: Temple[] = [
         title: 'Makaravilakku Virtual-Q (remaining slots)',
         detail: 'Remaining Virtual-Q slots for the Makaravilakku season. Coupons are free.',
         status: 'expected',
-        source: 'reported by Kerala Kaumudi on 22 Dec 2026; confirm on sabarimalaonline.org',
+        source: 'reported by Kerala Kaumudi on 22 Dec 2026; verify on sabarimalaonline.org for Phase-2 and daily Tatkal slots',
         sourceKind: 'news-report',
         cadence: { kind: 'fixed', year: 2027, month: 1, day: 7, hour: 10, minute: 0, forLabel: '30 Dec – 14 Jan darshan' },
       },
       {
         id: 'sabarimala-vq',
         title: 'Virtual-Q booking',
-        detail: 'Book free Virtual-Q coupons on sabarimalaonline.org. Release times change by season.',
+        detail: 'Book free Virtual-Q coupons on sabarimalaonline.org. Release times change by season. Check the official portal for Phase-2 and daily Tatkal slots.',
         status: 'check',
         cadence: { kind: 'daily', hour: 10, minute: 0, forLabel: 'Virtual-Q / next open slots' },
       },

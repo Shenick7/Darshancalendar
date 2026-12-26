@@ -66,7 +66,7 @@ await check('home: no JS errors and no horizontal overflow at 390, 768 and 1440 
 await check('home: readable without JavaScript (crawler view)', async () => {
   const html = await (await fetch(`${BASE}/`)).text()
   assert(!html.includes('<div id="root"></div>'), 'root is still empty')
-  for (const text of ['Temple guides', 'Tirumala', 'href="/temple/kashi/"', 'not a government or temple-trust platform']) {
+  for (const text of ['Temple guides', 'Tirumala', 'href="/temple/kashi"', 'not a government or temple-trust platform']) {
     assert(html.includes(text), `missing "${text}" in raw HTML`)
   }
   const { page, context } = await openPage('/', { js: false })
@@ -150,8 +150,12 @@ await check('pilgrimage planner: add, persist on reload, share link restores the
 })
 
 await check('temple guide: static page works without JavaScript and links to the official portal', async () => {
+  const html = await (await fetch(`${BASE}/temple/tirumala/`)).text()
+  assert(html.includes('Tirumala Sri Venkateswara'), 'missing temple name in raw HTML')
+  assert(html.includes('<link rel="canonical" href="https://darshanslot.vercel.app/temple/tirumala"'), 'missing canonical')
+  assert(html.includes('<noscript>'), 'missing noscript fallback')
   const { page, context } = await openPage('/temple/tirumala/', { js: false })
-  assert((await page.locator('h1').innerText()).includes('Tirumala'), 'missing h1')
+  assert((await page.locator('body').innerText()).includes('Tirumala'), 'missing temple name without JS')
   const hrefs = await page.locator('a[href^="https://ttdevasthanams.ap.gov.in"]').count()
   assert(hrefs > 0, 'no link to the official TTD portal')
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)

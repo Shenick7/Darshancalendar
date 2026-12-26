@@ -34,7 +34,7 @@ Quota dates can shift around festivals. Dates marked "Expected" follow recent of
 
 ## Prerendered temple pages
 
-`npm run build` runs `scripts/prerender.mjs` after Vite: it generates a readable static page per temple at `/temple/<id>/`, a `/temples/` index, `sitemap.xml`, a no-JS home fallback and the service-worker precache list, all from `src/data/temples.ts`. No extra dependencies, no server, still ₹0 static hosting. Audit and rationale: `docs/audit-2026-12-26.md`.
+`npm run build` runs `scripts/prerender.mjs` after Vite: it generates a static SPA shell per temple at `/temple/<id>` with unique title, description, canonical and Open Graph tags plus a no-JS fallback, a `/temples/` index, `sitemap.xml`, a no-JS home fallback and the service-worker precache list, all from `src/data/temples.ts`. Legacy `/?temple=<id>` links still open the planner. No extra dependencies, no server, still ₹0 static hosting. Audit and rationale: `docs/audit-2026-12-26.md`.
 
 Darshan Slot — A Shenick Jain Product
 

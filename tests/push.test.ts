@@ -1,9 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
+  PUSH_COVERED_TEMPLE_IDS,
   PUSH_STORAGE_KEY,
+  PUSH_UNSUPPORTED_NOTE,
   PUSH_WORKER_URL,
   VAPID_PUBLIC_KEY,
+  isPushCoveredTemple,
   isIosDevice,
   needsIosHomeScreenInstall,
   readSubscribedTempleIds,
@@ -33,6 +36,20 @@ function createMemoryStorage(): Storage {
     },
   }
 }
+
+describe('push temple coverage', () => {
+  it('gates lock-screen alerts to the Worker temples only', () => {
+    expect(PUSH_COVERED_TEMPLE_IDS).toEqual(['tirumala', 'sabarimala'])
+    expect(isPushCoveredTemple('tirumala')).toBe(true)
+    expect(isPushCoveredTemple('sabarimala')).toBe(true)
+    expect(isPushCoveredTemple('kashi')).toBe(false)
+    expect(isPushCoveredTemple('ayodhya')).toBe(false)
+    expect(PUSH_UNSUPPORTED_NOTE).toContain('Tirumala & Sabarimala')
+    expect(PUSH_WORKER_URL).toBe('https://darshancalendar-push.darshancalendar.workers.dev')
+    expect(PUSH_STORAGE_KEY).toBe('darshancalendar:push-temples:v1')
+    expect(VAPID_PUBLIC_KEY.startsWith('BKqnJYG_')).toBe(true)
+  })
+})
 
 describe('push helpers', () => {
   beforeEach(() => {

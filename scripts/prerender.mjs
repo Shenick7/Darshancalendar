@@ -2,7 +2,7 @@
  * Build-time prerendering for DarshanSlot (zero dependencies, ₹0 static).
  *
  * Runs after `vite build` (see package.json "build"). Generates:
- *  - dist/temple/<id>/index.html  readable static page per temple
+ *  - dist/temple/<id>/index.html  SPA shell with unique SEO tags + no-JS fallback
  *  - dist/temples/index.html      index of all temple guide pages
  *  - dist/temple.css              shared stylesheet for the static pages
  *  - dist/sitemap.xml             real crawlable URLs (no query duplicates)
@@ -83,7 +83,7 @@ function templeNav(temples, currentId) {
     .map((t) =>
       t.id === currentId
         ? `<li><strong aria-current="page">${escapeHtml(t.shortName)}</strong></li>`
-        : `<li><a href="/temple/${t.id}/">${escapeHtml(t.shortName)}</a></li>`,
+        : `<li><a href="/temple/${t.id}">${escapeHtml(t.shortName)}</a></li>`,
     )
     .join('\n')
   return `<nav aria-label="All temple guides"><h2>All 20 temple guides</h2><ul class="temple-nav">${items}</ul></nav>`
@@ -106,6 +106,9 @@ function head({ title, description, canonical }) {
 <meta property="og:locale" content="en_IN">
 <meta property="og:image" content="${SITE_URL}/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${escapeHtml(title)}">
+<meta name="twitter:description" content="${escapeHtml(description)}">
+<meta name="twitter:image" content="${SITE_URL}/og.jpg">
 <meta name="theme-color" content="#7a1f2b">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="stylesheet" href="/temple.css">
@@ -113,7 +116,7 @@ function head({ title, description, canonical }) {
 }
 
 export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new Date() } = {}) {
-  const canonical = `${SITE_URL}/temple/${temple.id}/`
+  const canonical = `${SITE_URL}/temple/${temple.id}`
   const title = `${temple.name} — Darshan Quota, Dress Code & Official Booking | Darshan Slot`
   const description = `${temple.shortName}, ${temple.city}: darshan quota status, dress code, ID rules and the official booking portal (${temple.officialDomain}). Independent guide; book only on the official site.`
   const jsonLd = {
@@ -163,7 +166,7 @@ ${rule.source ? `<p class="source"><strong>Source:</strong> ${escapeHtml(rule.so
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><p class="kicker">Darshan Slot · independent temple quota guide</p>
-<p><a href="/">Home</a> · <a href="/temples/">All temple guides</a> · <a href="/?temple=${temple.id}">Open interactive planner</a></p></header>
+<p><a href="/">Home</a> · <a href="/temples/">All temple guides</a> · <a href="/temple/${temple.id}">Open interactive planner</a></p></header>
 <main id="main">
 <h1>${escapeHtml(temple.name)}</h1>
 <p class="meta">${escapeHtml(temple.city)}, ${escapeHtml(temple.state)} · ${escapeHtml(temple.deity)}</p>
@@ -207,13 +210,72 @@ ${templeNav(temples, temple.id)}
 `
 }
 
+function templeSeo(temple) {
+  const canonical = `${SITE_URL}/temple/${temple.id}`
+  const title = `${temple.name} — Darshan Quota, Dress Code & Official Booking | Darshan Slot`
+  const description = `${temple.shortName}, ${temple.city}: darshan quota status, dress code, ID rules and the official booking portal (${temple.officialDomain}). Independent guide; book only on the official site.`
+  return { canonical, title, description }
+}
+
+/** Readable temple facts for crawlers and no-JS visitors. React replaces #root on load. */
+export function renderTempleFallback(temple, { lastReviewedLabel } = {}) {
+  const quotas = temple.quotas
+    .map(
+      (rule) =>
+        `<li><strong>${escapeHtml(rule.title)}.</strong> ${escapeHtml(rule.detail)}${rule.source ? ` Source: ${escapeHtml(rule.source)}.` : ''}</li>`,
+    )
+    .join('\n')
+  return `<article class="static-fallback">
+<h2>${escapeHtml(temple.name)}</h2>
+<p>${escapeHtml(temple.city)}, ${escapeHtml(temple.state)} · ${escapeHtml(temple.deity)}</p>
+<p>${escapeHtml(temple.summary)}</p>
+<p>Official booking portal: <a href="${escapeHtml(temple.officialUrl)}" rel="noopener noreferrer">${escapeHtml(temple.officialDomain)}</a></p>
+<p>${escapeHtml(temple.officialNote)}</p>
+<p><strong>Dress code:</strong> ${escapeHtml(temple.dressCode)}</p>
+<p><strong>ID proof:</strong> ${escapeHtml(temple.idProof)}</p>
+<p><strong>Darshan timings:</strong> ${escapeHtml(temple.darshanTimings)}</p>
+<h3>Quota notes</h3>
+<ul>${quotas}</ul>
+<p>Rules last reviewed ${escapeHtml(lastReviewedLabel ?? '')}. ${escapeHtml(DISCLAIMER)}</p>
+<p><a href="/">Back to Darshan Slot</a></p>
+</article>`
+}
+
+function replaceTag(html, pattern, replacement) {
+  if (!pattern.test(html)) throw new Error(`SPA template missing ${pattern}`)
+  return html.replace(pattern, replacement)
+}
+
+function replaceMeta(html, attr, key, content) {
+  const pattern = new RegExp(`<meta\\b[^>]*\\b${attr}=["']${key}["'][^>]*>`, 'i')
+  return replaceTag(html, pattern, `<meta ${attr}="${key}" content="${escapeHtml(content)}" />`)
+}
+
+/** Stamp unique SEO tags onto the built SPA shell and put temple facts in #root. */
+export function renderTempleSpaPage(spaHtml, temple, { lastReviewedLabel } = {}) {
+  const { canonical, title, description } = templeSeo(temple)
+  let html = spaHtml
+  html = replaceTag(html, /<title>[^<]*<\/title>/, `<title>${escapeHtml(title)}</title>`)
+  html = replaceMeta(html, 'name', 'description', description)
+  html = replaceTag(html, /<link\b[^>]*\brel=["']canonical["'][^>]*>/i, `<link rel="canonical" href="${canonical}" />`)
+  html = replaceMeta(html, 'property', 'og:title', title)
+  html = replaceMeta(html, 'property', 'og:description', description)
+  html = replaceMeta(html, 'property', 'og:url', canonical)
+  html = replaceMeta(html, 'name', 'twitter:title', title)
+  html = replaceMeta(html, 'name', 'twitter:description', description)
+  const fallback = renderTempleFallback(temple, { lastReviewedLabel })
+  const root = `<div id="root"><noscript>${fallback}</noscript>${fallback}</div>`
+  if (!html.includes('<div id="root"></div>')) throw new Error('SPA template #root placeholder not found')
+  return html.replace('<div id="root"></div>', root)
+}
+
 export function renderTemplesIndex(temples, { lastReviewedLabel } = {}) {
   const canonical = `${SITE_URL}/temples/`
   const title = '20 Temple Darshan Guides — Quota Status & Official Portals | Darshan Slot'
   const description = 'Readable guides for 20 major Indian shrines: darshan quota status, dress code, ID rules and verified official booking portals. Independent; no agents, no ticket sales.'
   const items = temples
     .map(
-      (t) => `<li><a href="/temple/${t.id}/"><strong>${escapeHtml(t.shortName)}</strong></a> — ${escapeHtml(t.city)}, ${escapeHtml(t.state)} · official portal: ${escapeHtml(t.officialDomain)}</li>`,
+      (t) => `<li><a href="/temple/${t.id}"><strong>${escapeHtml(t.shortName)}</strong></a> — ${escapeHtml(t.city)}, ${escapeHtml(t.state)} · official portal: ${escapeHtml(t.officialDomain)}</li>`,
     )
     .join('\n')
   return `${head({ title, description, canonical })}
@@ -236,7 +298,7 @@ export function renderSitemap(temples, lastmod) {
   const urls = [
     { loc: `${SITE_URL}/`, priority: '1.0' },
     { loc: `${SITE_URL}/temples/`, priority: '0.9' },
-    ...temples.map((t) => ({ loc: `${SITE_URL}/temple/${t.id}/`, priority: t.flagship ? '0.9' : '0.8' })),
+    ...temples.map((t) => ({ loc: `${SITE_URL}/temple/${t.id}`, priority: t.flagship ? '0.9' : '0.8' })),
   ]
   const body = urls
     .map((u) => `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <priority>${u.priority}</priority>\n  </url>`)
@@ -248,7 +310,7 @@ export function renderSitemap(temples, lastmod) {
 export function renderHomeFallback(temples, { lastReviewedLabel } = {}) {
   const items = temples
     .map(
-      (t) => `<li><a href="/temple/${t.id}/">${escapeHtml(t.shortName)}</a> — ${escapeHtml(t.city)}, ${escapeHtml(t.state)} · official portal: ${escapeHtml(t.officialDomain)}</li>`,
+      (t) => `<li><a href="/temple/${t.id}">${escapeHtml(t.shortName)}</a> — ${escapeHtml(t.city)}, ${escapeHtml(t.state)} · official portal: ${escapeHtml(t.officialDomain)}</li>`,
     )
     .join('\n')
   // index.html already holds the header, h1, hero and <main>; this only fills #root inside main.
@@ -290,27 +352,31 @@ async function main() {
   )
   if (!Array.isArray(TEMPLES) || TEMPLES.length === 0) throw new Error('No temples loaded for prerender')
 
+  const indexPath = join(dist, 'index.html')
+  const spaHtml = await readFile(indexPath, 'utf8')
+  if (!spaHtml.includes('<div id="root"></div>')) throw new Error('dist/index.html #root placeholder not found')
+
   for (const temple of TEMPLES) {
     const dir = join(dist, 'temple', temple.id)
     await mkdir(dir, { recursive: true })
-    await writeFile(join(dir, 'index.html'), renderTemplePage(temple, TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL }))
+    await writeFile(
+      join(dir, 'index.html'),
+      renderTempleSpaPage(spaHtml, temple, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL }),
+    )
   }
   await mkdir(join(dist, 'temples'), { recursive: true })
   await writeFile(join(dist, 'temples', 'index.html'), renderTemplesIndex(TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL }))
   await writeFile(join(dist, 'temple.css'), TEMPLE_CSS)
   await writeFile(join(dist, 'sitemap.xml'), renderSitemap(TEMPLES, DATA_LAST_REVIEWED))
 
-  const indexPath = join(dist, 'index.html')
-  const indexHtml = await readFile(indexPath, 'utf8')
-  if (!indexHtml.includes('<div id="root"></div>')) throw new Error('dist/index.html #root placeholder not found')
   await writeFile(
     indexPath,
-    indexHtml.replace('<div id="root"></div>', `<div id="root">${renderHomeFallback(TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL })}</div>`),
+    spaHtml.replace('<div id="root"></div>', `<div id="root">${renderHomeFallback(TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL })}</div>`),
   )
 
   const swPath = join(dist, 'sw.js')
   const sw = await readFile(swPath, 'utf8')
-  const precache = ['/', '/temples/', '/temple.css', ...TEMPLES.map((t) => `/temple/${t.id}/`)]
+  const precache = ['/', '/temples/', '/temple.css', ...TEMPLES.map((t) => `/temple/${t.id}`), ...TEMPLES.map((t) => `/temple/${t.id}/`)]
   if (!sw.includes('/*__PRECACHE__*/[]')) throw new Error('dist/sw.js precache placeholder not found')
   await writeFile(swPath, sw.replace('/*__PRECACHE__*/[]', JSON.stringify(precache)))
 

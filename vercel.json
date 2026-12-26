@@ -1,6 +1,61 @@
 {
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "darshancalendar.vercel.app"
+        }
+      ],
+      "destination": "https://darshanslot.vercel.app/",
+      "permanent": true
+    },
+    {
+      "source": "/temples",
+      "has": [
+        {
+          "type": "host",
+          "value": "darshancalendar.vercel.app"
+        }
+      ],
+      "destination": "https://darshanslot.vercel.app/temples",
+      "permanent": true
+    },
+    {
+      "source": "/temples/",
+      "has": [
+        {
+          "type": "host",
+          "value": "darshancalendar.vercel.app"
+        }
+      ],
+      "destination": "https://darshanslot.vercel.app/temples/",
+      "permanent": true
+    },
+    {
+      "source": "/temple/:id",
+      "has": [
+        {
+          "type": "host",
+          "value": "darshancalendar.vercel.app"
+        }
+      ],
+      "destination": "https://darshanslot.vercel.app/temple/:id",
+      "permanent": true
+    },
+    {
+      "source": "/temple/:id/",
+      "has": [
+        {
+          "type": "host",
+          "value": "darshancalendar.vercel.app"
+        }
+      ],
+      "destination": "https://darshanslot.vercel.app/temple/:id/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
@@ -18,7 +73,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://darshancalendar-push.darshancalendar.workers.dev; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://darshancalendar-push.darshancalendar.workers.dev; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests"
         },
         {
           "key": "X-Content-Type-Options",
@@ -30,7 +85,7 @@
         },
         {
           "key": "Permissions-Policy",
-          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+          "value": "camera=(), microphone=(), geolocation=()"
         },
         {
           "key": "X-Frame-Options",
