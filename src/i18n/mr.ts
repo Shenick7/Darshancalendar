@@ -15,7 +15,7 @@ export const mr: Dictionary = {
   liveIst: 'थेट IST',
   heroTitle: 'अधिकृत दर्शन कोटे IST मध्ये कधी उघडतात ते जाणून घ्या. दलाल नाही, लॉगिन नाही.',
   heroSub:
-    'IST मध्ये अधिकृत कोटा तारखा, काय घालावे आणि काय सोबत न्यावे, 20 मंदिरांसाठी.',
+    'IST मध्ये अपेक्षित कोटा तारखा, काय घालावे आणि काय सोबत न्यावे, 20 मंदिरांसाठी.',
   heroDisclaimer:
     'DarshanSlot हे स्वतंत्र, मोफत नियोजन-सहाय्य आहे — हे सरकारी किंवा मंदिर-ट्रस्टचे व्यासपीठ नाही आणि तिकिटे विकत नाही. बुकिंग फक्त प्रत्येक कार्डवर जोडलेल्या अधिकृत पोर्टलवरच होते.',
   navPlan: 'माझे तिरुमला नियोजन',
@@ -61,6 +61,9 @@ export const mr: Dictionary = {
   flagshipShowcase: 'प्रमुख प्रदर्शन',
   openPlanner: 'नियोजन उघडा',
   officialSite: 'अधिकृत साइट',
+  listedSite: 'यादीतील साइट (खात्री नाही)',
+  openListedSite: 'यादीतील साइट उघडा (खात्री नाही)',
+  listedNameDomain: '{name}: यादीतील साइट, खात्री नाही ({domain}) ↗',
   guide: 'मार्गदर्शिका',
   save: '☆ जतन करा',
   saved: '★ जतन केले',
@@ -250,6 +253,7 @@ export const mr: Dictionary = {
   trustAwaitingExplain: 'तारीख असलेली कोणतीही प्रसिद्धी नाही ज्याची आम्ही खात्री देऊ शकतो. अधिकृत पोर्टल पहा.',
   stateUpcoming: 'येणारे',
   stateOpened: 'उघडले आहे · शिल्लक स्लॉटसाठी पोर्टल पहा',
+  guideStatusAsOf: '{time} पर्यंतची स्थिती.',
   stateClosed: 'बंद झाले',
   prefixOpens: 'उघडेल',
   prefixReported: 'अहवालानुसार',
