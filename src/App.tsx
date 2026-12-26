@@ -8,6 +8,7 @@ import { TraditionMotif, TtdTimelineBar } from './components/Icons'
 import { PushReminderControl } from './components/PushReminderControl'
 import { ReleaseBanner, ReleaseDayMode } from './components/ReleaseDayMode'
 import { SubscribeFeed } from './components/SubscribeFeed'
+import { CrowdStrip, DressVisual, PictogramChecklist, QuotaTimeline } from './components/DevoteeHome'
 import { DATA_LAST_REVIEWED_LABEL, TEMPLES, getTemple } from './data/temples'
 import { crowdForDay, monthCrowd, upcomingBestDays } from './lib/crowd'
 import { REGIONS, filterTemples } from './lib/filters'
@@ -690,6 +691,7 @@ function TempleSheet({
         <div className="check-grid">
           <div className="check">
             <h4>{t('dressCode')}</h4>
+            <DressVisual temple={temple} t={t} onFullText={() => undefined} />
             <p>{templeProse(locale, temple, 'dressCode')}</p>
           </div>
           <div className="check">
@@ -1005,14 +1007,6 @@ export default function App() {
   )
   const t = useMemo(() => makeTranslator(locale), [locale])
   const [localeLoaded, setLocaleLoaded] = useState(0)
-  const langBarRef = useRef<HTMLElement>(null)
-  useEffect(() => {
-    // Centre the active language by scrolling the bar itself; scrollIntoView
-    // would move the keyboard focus starting point past the skip link.
-    const bar = langBarRef.current
-    const active = bar?.querySelector<HTMLElement>('[aria-pressed="true"]')
-    if (bar && active) bar.scrollLeft = Math.max(0, active.offsetLeft - (bar.clientWidth - active.clientWidth) / 2)
-  }, [locale])
   useEffect(() => {
     let cancelled = false
     void loadLocale(locale).then(() => {
@@ -1068,6 +1062,16 @@ export default function App() {
       return []
     }
   })
+
+  const [selectedId, setSelectedId] = useState<string>(() => {
+    try {
+      const favs = JSON.parse(window.localStorage.getItem('darshan-favourites') ?? '[]') as string[]
+      return favs.find((id) => getTemple(id)) ?? 'tirumala'
+    } catch {
+      return 'tirumala'
+    }
+  })
+  const selectedTemple = getTemple(selectedId) ?? TEMPLES[0]
 
   const savedTemples = useMemo(
     () => TEMPLES.filter((temple) => favourites.includes(temple.id)),
@@ -1134,6 +1138,18 @@ export default function App() {
     [setReleaseKey],
   )
 
+  const nextOpening = allUpcoming.find(
+    (quota) => quota.kind === 'expected-quota' && quota.opensAt.getTime() > now.getTime(),
+  )
+  const heroQuota = savedTemples.length
+    ? (allUpcoming.find(
+        (quota) =>
+          quota.templeId === selectedTemple.id &&
+          quota.kind === 'expected-quota' &&
+          quota.opensAt.getTime() > now.getTime(),
+      ) ?? nextOpening)
+    : nextOpening
+
   const toggleFavourite = (id: string) => {
     setFavourites((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]))
   }
@@ -1143,20 +1159,20 @@ export default function App() {
       {clockTarget ? createPortal(formatIstClock(now, intlTag(locale)), clockTarget) : null}
       {langTarget
         ? createPortal(
-            <nav className="lang-bar" aria-label={t('language')} ref={langBarRef}>
-              {LOCALES.map((item) => (
-                <button
-                  key={item.code}
-                  type="button"
-                  lang={item.code}
-                  aria-pressed={locale === item.code}
-                  className={`lang-btn${locale === item.code ? ' active' : ''}`}
-                  onClick={() => setLocale(item.code)}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </nav>,
+            <label className="lang-select">
+              <span>{t('language')}</span>
+              <select
+                value={locale}
+                aria-label={t('language')}
+                onChange={(event) => setLocale(event.target.value as Locale)}
+              >
+                {LOCALES.map((item) => (
+                  <option key={item.code} value={item.code} lang={item.code}>
+                    {item.label}
+                  </option>
+                ))}
+              </select>
+            </label>,
             langTarget,
           )
         : null}
@@ -1170,50 +1186,69 @@ export default function App() {
         <ReleaseBanner quota={bannerRelease} now={now} onOpen={() => openReleaseMode(bannerRelease)} locale={locale} t={t} />
       ) : null}
 
-      <details className="trust-strip">
-        <summary data-details={t('detailsLabel')} data-hide={t('hideLabel')}>
-          <strong>{t('trustStripTitle')}</strong> {t('trustStripSummary')}
-        </summary>
-        <p>
-          {t('trustStripBody')} <a href="#verify-site">{t('trustStripLink')}</a> {t('trustStripBodyEnd')}
-        </p>
-      </details>
 
-      {flagship ? (
-        <section>
-          <PushReminderControl
-            templeId={flagship.id}
-            templeName={displayName(locale, flagship).short}
-            subscribedIds={subscribedPushIds}
-            onSubscribedChange={setSubscribedPushIds}
-            variant="hero"
-            t={t}
-          />
-          <TirumalaPlanner temple={flagship} now={now} locale={locale} t={t} />
-          <h2 className="section-title" id="quotas">{t('flagshipQuotas')}</h2>
-          <TtdTimelineBar quotas={flagshipQuotas} now={now} locale={locale} t={t} />
-          <div className="quota-list">
-            {shownFlagship.map((quota) => (
-              <QuotaCard key={quota.ruleId} quota={quota} now={now} locale={locale} t={t} />
+      <section className="devotee-home" aria-label={t('navHome')}>
+        <input
+          className="search search-big"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          type="search"
+          placeholder={t('searchPlaceholder')}
+          aria-label={t('searchLabel')}
+        />
+        {heroQuota ? (
+          <article className="next-card panel">
+            <p className="plan-kicker">
+              {savedTemples.length ? t('yourTemple') : t('nextOpening')} ·{' '}
+              {displayName(locale, getTemple(heroQuota.templeId) ?? selectedTemple).short}
+            </p>
+            <strong className="next-title">{displayQuotaTitle(locale, heroQuota.ruleId, heroQuota.title)}</strong>
+            <p className="plan-date">{formatIstDateTime(heroQuota.opensAt, intlTag(locale))} IST</p>
+            <p className="countdown plan-countdown">
+              {formatCountdown(heroQuota.opensAt.getTime() - now.getTime(), countdownLabelsFor(t))}
+            </p>
+            <div className="row">
+              <TrustBadge trust={trustFromSourceKind(heroQuota.sourceKind)} t={t} />
+            </div>
+            <QuotaTimeline
+              t={t}
+              openingLabel={formatIstDateTime(heroQuota.opensAt, intlTag(locale))}
+              darshanLabel={localizeForLabel(locale, heroQuota.forLabel)}
+            />
+            <div className="row">
+              <button className="btn saffron" type="button" onClick={() => downloadQuotaIcs(heroQuota, locale)}>
+                {t('remindMe')}
+              </button>
+              <a className="btn" href={heroQuota.officialUrl} target="_blank" rel="noopener noreferrer">
+                {t('officialPortal')} · {heroQuota.officialDomain}
+              </a>
+            </div>
+          </article>
+        ) : null}
+
+        <section className="panel before-you-go" aria-labelledby="before-title">
+          <h2 className="section-title" id="before-title">
+            {t('beforeYouGo')} · {displayName(locale, selectedTemple).short}
+          </h2>
+          <div className="pills temple-chips" role="group" aria-label={t('chooseTemple')}>
+            {TEMPLES.map((temple) => (
+              <button
+                key={temple.id}
+                type="button"
+                aria-pressed={selectedId === temple.id}
+                className={`pill${selectedId === temple.id ? ' active' : ''}`}
+                onClick={() => setSelectedId(temple.id)}
+              >
+                {displayName(locale, temple).short}
+              </button>
             ))}
           </div>
-          {flagshipQuotas.length > FLAGSHIP_PREVIEW ? (
-            <button className="btn secondary more" type="button" onClick={() => setShowAllFlagship((value) => !value)}>
-              {showAllFlagship ? t('showFewer') : t('showAllQuotas', { n: flagshipQuotas.length })}
-            </button>
-          ) : null}
-          <p className="note">{t('expectedNote', { domain: flagship.officialDomain })}</p>
-          <SubscribeFeed t={t} locale={locale} />
+          <DressVisual temple={selectedTemple} t={t} onFullText={() => setActiveId(selectedTemple.id)} />
+          <PictogramChecklist t={t} />
+          <CrowdStrip temple={selectedTemple} locale={locale} t={t} />
         </section>
-      ) : null}
+      </section>
 
-      <ReleaseCalendar now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
-
-      {flagship ? <TripMonthPlanner tirumala={flagship} now={now} locale={locale} t={t} /> : null}
-
-      <PilgrimagePlanner now={now} locale={locale} t={t} />
-
-      <FakeSiteChecker onOpenTemple={setActiveId} locale={locale} t={t} />
 
       <section>
         <h2 className="section-title" id="temples">{t('templesTitle')}</h2>
@@ -1236,14 +1271,6 @@ export default function App() {
         ) : null}
 
         <div className="toolbar">
-          <input
-            className="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            type="search"
-            placeholder={t('searchPlaceholder')}
-            aria-label={t('searchLabel')}
-          />
           <div className="pills" role="group" aria-label={t('filterLabel')}>
             {REGIONS.map((item) => (
               <button
@@ -1310,6 +1337,14 @@ export default function App() {
                 <p className="muted">
                   {native.place} · {native.deity}
                 </p>
+                <p className="tile-status">
+                  {(() => {
+                    const next = upcomingForTemple(temple, now).find((q) => q.kind === 'expected-quota')
+                    return next
+                      ? `${t('nextOpening')}: ${formatIstDateTime(next.opensAt, intlTag(locale))} IST`
+                      : t('statusAwaiting')
+                  })()}
+                </p>
                 <p>{templeProse(locale, temple, 'summary')}</p>
                 <div className="row">
                   <button className="btn" type="button" onClick={() => setActiveId(temple.id)}>
@@ -1353,6 +1388,51 @@ export default function App() {
         ) : null}
       </section>
 
+      {flagship ? (
+        <section>
+          <PushReminderControl
+            templeId={flagship.id}
+            templeName={displayName(locale, flagship).short}
+            subscribedIds={subscribedPushIds}
+            onSubscribedChange={setSubscribedPushIds}
+            variant="hero"
+            t={t}
+          />
+          <TirumalaPlanner temple={flagship} now={now} locale={locale} t={t} />
+          <h2 className="section-title" id="quotas">{t('flagshipQuotas')}</h2>
+          <TtdTimelineBar quotas={flagshipQuotas} now={now} locale={locale} t={t} />
+          <div className="quota-list">
+            {shownFlagship.map((quota) => (
+              <QuotaCard key={quota.ruleId} quota={quota} now={now} locale={locale} t={t} />
+            ))}
+          </div>
+          {flagshipQuotas.length > FLAGSHIP_PREVIEW ? (
+            <button className="btn secondary more" type="button" onClick={() => setShowAllFlagship((value) => !value)}>
+              {showAllFlagship ? t('showFewer') : t('showAllQuotas', { n: flagshipQuotas.length })}
+            </button>
+          ) : null}
+          <p className="note">{t('expectedNote', { domain: flagship.officialDomain })}</p>
+          <SubscribeFeed t={t} locale={locale} />
+        </section>
+      ) : null}
+
+      <ReleaseCalendar now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
+
+      {flagship ? <TripMonthPlanner tirumala={flagship} now={now} locale={locale} t={t} /> : null}
+
+      <PilgrimagePlanner now={now} locale={locale} t={t} />
+
+      <details className="trust-strip">
+        <summary data-details={t('detailsLabel')} data-hide={t('hideLabel')}>
+          <strong>{t('trustStripTitle')}</strong> {t('trustStripSummary')}
+        </summary>
+        <p>
+          {t('trustStripBody')} <a href="#verify-site">{t('trustStripLink')}</a> {t('trustStripBodyEnd')}
+        </p>
+      </details>
+
+      <FakeSiteChecker onOpenTemple={setActiveId} locale={locale} t={t} />
+
       <section>
         <h2 className="section-title" id="others">{t('othersTitle')}</h2>
         {others.length > 0 ? (
@@ -1365,6 +1445,14 @@ export default function App() {
           <p className="note">{t('othersEmpty')}</p>
         )}
       </section>
+
+
+      <nav className="bottom-nav" aria-label={t('navSections')}>
+        <a href="#main">{t('navHome')}</a>
+        <a href="#calendar">{t('navCalendar')}</a>
+        <a href="#pilgrimage">{t('navPlannerShort')}</a>
+        <a href="#verify-site">{t('navVerify')}</a>
+      </nav>
 
       {footerTarget
         ? createPortal(
