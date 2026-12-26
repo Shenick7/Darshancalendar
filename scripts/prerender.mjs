@@ -152,7 +152,16 @@ function head({ title, description, canonical, locale = 'en', alternates = '' })
 </head>`
 }
 
-export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new Date(), locale = 'en', dict, names, prose } = {}) {
+/** The temple's own written dress rule, quoted with its source, under our general note. */
+function officialDress(rule, locale) {
+  if (!rule) return ''
+  const lang = locale === 'en' ? '' : ' lang="en"'
+  const text = `Official rule (${rule.appliesTo}): men, ${rule.men.wear.toLowerCase()}; women, ${rule.women.wear.toLowerCase()}.` +
+    (rule.notAllowed ? ` Not allowed: ${rule.notAllowed.toLowerCase()}.` : '')
+  return `<br><span class="official-dress"${lang}>${escapeHtml(text)} <a href="${escapeHtml(rule.source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(`Source: ${rule.source.label}, checked ${rule.source.checkedOn}`)} ↗</a></span>`
+}
+
+export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new Date(), locale = 'en', dict, names, prose, dressRule } = {}) {
   const tpl = (key, vars, english) => fill(prose?.templates?.[key] ?? english, vars)
   const d = (key, english) => dict?.[key] ?? english
   const native = names?.temples?.[temple.id]
@@ -227,7 +236,7 @@ ${quotas}
 
 <h2>${escapeHtml(tpl('guideBeforeYouGo', {}, 'Before you go'))}</h2>
 <dl>
-<dt>${escapeHtml(d('dressCode', 'Dress code'))}</dt><dd>${escapeHtml(field('dressCode'))}</dd>
+<dt>${escapeHtml(d('dressCode', 'Dress code'))}</dt><dd>${escapeHtml(field('dressCode'))}${officialDress(dressRule, locale)}</dd>
 <dt>${escapeHtml(d('idProof', 'ID proof'))}</dt><dd>${escapeHtml(field('idProof'))}</dd>
 <dt>${escapeHtml(d('lockerRules', 'Mobile / camera / locker'))}</dt><dd>${escapeHtml(field('lockerRules'))}</dd>
 <dt>${escapeHtml(d('darshanTimings', 'Darshan timings'))}</dt><dd>${escapeHtml(field('darshanTimings'))}</dd>
@@ -350,6 +359,7 @@ async function main() {
     pathToFileURL(join(root, 'src/data/temples.ts')).href
   )
   if (!Array.isArray(TEMPLES) || TEMPLES.length === 0) throw new Error('No temples loaded for prerender')
+  const { DRESS_RULES } = await import(pathToFileURL(join(root, 'src/data/devotee.ts')).href)
 
   // Localized static guides: /<lang>/temple/<id>/ + /<lang>/temples/ for
   // ta/te/hi/kn/mr/bn, fully translated prose + chrome, hreflang alternates.
@@ -376,7 +386,12 @@ async function main() {
       await mkdir(dir, { recursive: true })
       await writeFile(
         join(dir, 'index.html'),
-        renderTemplePage(temple, TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL, locale, ...data }),
+        renderTemplePage(temple, TEMPLES, {
+          lastReviewedLabel: DATA_LAST_REVIEWED_LABEL,
+          locale,
+          ...data,
+          dressRule: DRESS_RULES.find((rule) => rule.templeId === temple.id),
+        }),
       )
     }
     const indexDir = locale === 'en' ? join(dist, 'temples') : join(dist, locale, 'temples')

@@ -149,6 +149,39 @@ await check('pilgrimage planner: add, persist on reload, share link restores the
   await context.close()
 })
 
+await check('devotee home: one search box finds a temple, next openings show IST, dress drawings are sourced', async () => {
+  const { page, context, errors } = await openPage('/')
+  const finder = page.getByRole('searchbox', { name: 'Which temple are you visiting?' })
+  await finder.fill('guruv')
+  await page.locator('.finder-results').getByRole('button', { name: /Guruvayur/ }).click()
+  const sheet = page.getByRole('dialog')
+  await sheet.getByRole('heading', { name: 'What to wear' }).waitFor()
+  assert((await sheet.locator('svg.dress-fig').count()) === 2, 'expected two dress drawings in the sheet')
+  assert(await sheet.getByText(/Kerala Tourism, Government of Kerala, checked/).isVisible(), 'dress source missing')
+  assert(await sheet.getByRole('heading', { name: 'Before you go' }).isVisible(), 'before-you-go missing')
+  await sheet.getByRole('button', { name: 'Close' }).click()
+  const cards = page.locator('.next-card')
+  assert((await cards.count()) === 3, `expected 3 next openings, got ${await cards.count()}`)
+  const when = await cards.first().locator('.next-when strong').innerText()
+  assert(/IST$/.test(when.trim()), `opening time not in IST: ${when}`)
+  assert((await page.locator('#wear .dress-card').count()) === 3, 'expected three dress cards on home')
+  // A temple with no checked rule gets no drawing and no open/closed guess.
+  await finder.fill('sabarimala')
+  await page.locator('.finder-results').getByRole('button', { name: /Sabarimala/ }).click()
+  assert((await page.getByRole('dialog').locator('svg.dress-fig').count()) === 0, 'unexpected drawing for Sabarimala')
+  assert(await page.getByRole('dialog').getByText(/No checked timetable yet/).isVisible(), 'missing honest timetable line')
+  assert(errors.length === 0, errors.join(' | '))
+  await context.close()
+})
+
+await check('today at a glance: Dwarkadhish follows its published timetable in IST', async () => {
+  const { page, context } = await openPage('/?temple=dwarka', { timezoneId: 'America/New_York' })
+  const line = await page.getByRole('dialog').locator('.glance-line').innerText()
+  assert(/^(● Open now, until|○ Closed now\. Opens)/.test(line.trim()), `unexpected glance line: ${line}`)
+  assert(/IST$/.test(line.trim()), `glance time not in IST: ${line}`)
+  await context.close()
+})
+
 await check('temple guide: static page works without JavaScript and links to the official portal', async () => {
   const { page, context } = await openPage('/temple/tirumala/', { js: false })
   assert((await page.locator('h1').innerText()).includes('Tirumala'), 'missing h1')

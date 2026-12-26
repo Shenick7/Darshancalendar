@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom'
 import { PilgrimagePlanner } from './components/PilgrimagePlanner'
 import { ReleaseCalendar } from './components/ReleaseCalendar'
 import { TrustBadge } from './components/TrustBadge'
+import { BeforeYouGo, DressCodeCard, HomeFinder, NextOpenings, TodayAtGlance, WhatToWear } from './components/Devotee'
+import { dressRuleFor } from './data/devotee'
 import { trustFromSourceKind } from './lib/trust'
 import { TraditionMotif, TtdTimelineBar } from './components/Icons'
 import { PushReminderControl } from './components/PushReminderControl'
@@ -540,6 +542,7 @@ function TempleSheet({
   const native = displayName(locale, temple)
   const quotas = upcomingForTemple(temple, now)
   const checks = portalChecks(temple)
+  const dressRule = dressRuleFor(temple.id)
   const sheetRef = useRef<HTMLElement>(null)
   const onCloseRef = useRef(onClose)
   const [copied, setCopied] = useState(false)
@@ -626,6 +629,7 @@ function TempleSheet({
           {temple.flagship ? <span className="badge flagship">{t('flagshipShowcase')}</span> : null}
         </div>
         <p>{templeProse(locale, temple, 'summary')}</p>
+        <TodayAtGlance temple={temple} now={now} locale={locale} t={t} />
         <p className="muted">{templeProse(locale, temple, 'officialNote')}</p>
         <div className="row">
           <a className="btn" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
@@ -682,24 +686,17 @@ function TempleSheet({
           </div>
         ) : null}
 
-        <h3 className="section-title">{t('crowdTitle')}</h3>
-        <p className="muted">{t('crowdNote')}</p>
-        <CrowdCalendar temple={temple} locale={locale} t={t} />
+        {dressRule ? (
+          <>
+            <h3 className="section-title">{t('whatToWearTitle')}</h3>
+            <DressCodeCard rule={dressRule} temple={temple} locale={locale} t={t} />
+          </>
+        ) : null}
+
+        <BeforeYouGo temple={temple} locale={locale} t={t} />
 
         <h3 className="section-title">{t('checklistTitle')}</h3>
         <div className="check-grid">
-          <div className="check">
-            <h4>{t('dressCode')}</h4>
-            <p>{templeProse(locale, temple, 'dressCode')}</p>
-          </div>
-          <div className="check">
-            <h4>{t('idProof')}</h4>
-            <p>{templeProse(locale, temple, 'idProof')}</p>
-          </div>
-          <div className="check">
-            <h4>{t('lockerRules')}</h4>
-            <p>{templeProse(locale, temple, 'lockerRules')}</p>
-          </div>
           <div className="check">
             <h4>{t('darshanTimings')}</h4>
             <p>{templeProse(locale, temple, 'darshanTimings')}</p>
@@ -723,6 +720,10 @@ function TempleSheet({
             <li key={item}>{item}</li>
           ))}
         </ul>
+        <h3 className="section-title">{t('crowdTitle')}</h3>
+        <p className="muted">{t('crowdNote')}</p>
+        <CrowdCalendar temple={temple} locale={locale} t={t} />
+
         {locale !== 'en' ? <p className="muted">{t('detailsEnglishNote')}</p> : null}
         <p className="note">{t('verifyFinalNote', { domain: temple.officialDomain })}</p>
       </aside>
@@ -1166,9 +1167,15 @@ export default function App() {
         </p>
       ) : null}
 
+      <HomeFinder onOpenTemple={setActiveId} locale={locale} t={t} />
+
       {bannerRelease ? (
         <ReleaseBanner quota={bannerRelease} now={now} onOpen={() => openReleaseMode(bannerRelease)} locale={locale} t={t} />
       ) : null}
+
+      <NextOpenings quotas={allUpcoming} now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
+
+      <WhatToWear onOpenTemple={setActiveId} locale={locale} t={t} />
 
       <details className="trust-strip">
         <summary data-details={t('detailsLabel')} data-hide={t('hideLabel')}>
