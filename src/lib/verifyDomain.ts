@@ -39,6 +39,9 @@ function extractUrl(raw: string): { host: string; protocol: string } | null {
   }
 }
 
+/** URL and TLD words that would otherwise match a temple's keywords (e.g. "com" in shrishyammandir.com). */
+export const SUGGESTION_STOP_TOKENS = new Set(['com', 'www', 'org', 'gov', 'net', 'app', 'online', 'site', 'booking'])
+
 /** Every address we accept for a temple, without www. */
 export function officialHostsFor(temple: Temple): string[] {
   const hosts = [temple.officialDomain, ...(temple.otherOfficialDomains ?? [])].map(stripWww)
@@ -72,7 +75,7 @@ function looksLikeCopy(inputHost: string, temple: Temple): boolean {
 function suggestOfficialTemples(raw: string, host: string, temples: Temple[]): Temple[] {
   const hay = normalizeSearch(raw + ' ' + host.replace(/\./g, ' '))
   if (!hay) return []
-  const tokens = hay.split(' ').filter((token) => token.length >= 3)
+  const tokens = hay.split(' ').filter((token) => token.length >= 3 && !SUGGESTION_STOP_TOKENS.has(token))
   const matches: Temple[] = []
   for (const temple of temples) {
     const keywords = normalizeSearch(

@@ -14,10 +14,10 @@ import { REGIONS, filterTemples } from './lib/filters'
 import { downloadQuotaBundleIcs, downloadQuotaIcs, googleCalendarUrl } from './lib/ics'
 import { formatCountdown, formatIstClock, formatIstMonthYear, getIstParts } from './lib/ist'
 import { planForVisit, planUrl, plannableRules, readSavedPlan, visitMonthOptions, type SavedPlan } from './lib/plan'
-import { readSubscribedTempleIds } from './lib/push'
+import { isPushCoveredTemple, PUSH_UNSUPPORTED_NOTE, readSubscribedTempleIds } from './lib/push'
 import { portalChecks, upcomingForTemple, upcomingQuotas } from './lib/quota'
 import { quotaShareText, whatsappShareUrl, xShareUrl } from './lib/share'
-import { SITE_URL } from './lib/site'
+import { SITE_URL, templeUrl } from './lib/site'
 import { defaultTripMonthKey, planTirumalaTripMonth, tripMonthOptions } from './lib/tripPlanner'
 import { RELEASE_WINDOW_AFTER_MS, currentRelease, inReleaseWindow } from './lib/morning'
 import { verifyPortalInput } from './lib/verifyDomain'
@@ -466,7 +466,7 @@ function TempleSheet({
   }, [temple.id])
 
   const handleCopyOrShare = () => {
-    const url = `${window.location.origin}/?temple=${temple.id}`
+    const url = templeUrl(temple.id)
     if (navigator.share) {
       void navigator.share({ title: temple.name, text: `${temple.name} — official darshan planner`, url }).catch(() => undefined)
       return
@@ -527,13 +527,17 @@ function TempleSheet({
           </a>
         </div>
 
-        <PushReminderControl
-          templeId={temple.id}
-          templeName={temple.shortName}
-          subscribedIds={subscribedPushIds}
-          onSubscribedChange={onSubscribedPushChange}
-          variant="sheet"
-        />
+        {isPushCoveredTemple(temple.id) ? (
+          <PushReminderControl
+            templeId={temple.id}
+            templeName={temple.shortName}
+            subscribedIds={subscribedPushIds}
+            onSubscribedChange={onSubscribedPushChange}
+            variant="sheet"
+          />
+        ) : (
+          <p className="note push-note">{PUSH_UNSUPPORTED_NOTE}</p>
+        )}
 
         <h3 className="section-title">Upcoming quotas</h3>
         {quotas.length > 0 ? (

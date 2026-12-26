@@ -1,6 +1,39 @@
 {
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "darshancalendar.vercel.app"
+        }
+      ],
+      "destination": "https://darshanslot.vercel.app/",
+      "permanent": true
+    },
+    {
+      "source": "/temples/",
+      "has": [
+        {
+          "type": "host",
+          "value": "darshancalendar.vercel.app"
+        }
+      ],
+      "destination": "https://darshanslot.vercel.app/temples/",
+      "permanent": true
+    },
+    {
+      "source": "/temple/:id/",
+      "has": [
+        {
+          "type": "host",
+          "value": "darshancalendar.vercel.app"
+        }
+      ],
+      "destination": "https://darshanslot.vercel.app/temple/:id/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {

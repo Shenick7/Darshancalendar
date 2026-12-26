@@ -6,6 +6,16 @@ export const VAPID_PUBLIC_KEY =
 export const PUSH_STORAGE_KEY = 'darshancalendar:push-temples:v1'
 export const DEFAULT_LEAD_MINUTES = [1440, 15] as const
 
+/** The reminder worker's QUOTA_RULES cover only these shrines (tests keep the two in step). */
+export const PUSH_COVERED_TEMPLE_IDS = ['tirumala', 'sabarimala'] as const
+
+export const PUSH_UNSUPPORTED_NOTE =
+  'Phone alerts cover only Tirumala and Sabarimala for now. Use the calendar reminder on any quota below instead.'
+
+export function isPushCoveredTemple(templeId: string): boolean {
+  return (PUSH_COVERED_TEMPLE_IDS as readonly string[]).includes(templeId)
+}
+
 export function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4)
   const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/')

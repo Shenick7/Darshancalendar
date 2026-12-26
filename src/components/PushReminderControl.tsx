@@ -88,7 +88,9 @@ export function PushReminderControl({
           <p className="muted push-sub">
             {isSubscribed
               ? `Subscribed on this device (${subscribedIds.length} shrine${subscribedIds.length === 1 ? '' : 's'}). No login or phone number.`
-              : 'Native browser push — zero login, zero WhatsApp fees, works even when the tab is closed.'}
+              : variant === 'hero'
+                ? 'Covers Tirumala’s 19th–24th monthly quotas and Sabarimala releases. No login, and it works even when the tab is closed.'
+                : 'Native browser push — zero login, zero WhatsApp fees, works even when the tab is closed.'}
           </p>
         </div>
         <div className="row push-actions">
