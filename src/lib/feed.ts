@@ -35,6 +35,8 @@ export function feedQuotas(temples: Temple[], from: Date, horizonDays = 186): Up
           forLabel: next.forLabel,
           msUntil: at - from.getTime(),
           source: rule.source,
+          sourceKind: rule.sourceKind,
+          sourceUrl: rule.sourceUrl,
         })
         if (rule.cadence.kind === 'fixed') break
         cursor = new Date(at + 60 * 1000)

@@ -18,19 +18,25 @@ const MAX_TEMPLE_IDS = 25;
 
 // Expected IST quota schedule matching src/data/temples.ts
 export const QUOTA_RULES = [
+  // trust mirrors the site's label: expected (past official notices), reported (press), confirmed (official notice).
   // Tirumala TTD monthly cadence (19th-24th IST, 3 months ahead)
-  { id: 'ttd-arjitha', templeId: 'tirumala', templeName: 'Tirumala TTD', title: 'Srivari Arjitha Seva Electronic Dip', officialUrl: 'https://ttdevasthanams.ap.gov.in', cadence: { kind: 'monthly', day: 19, hour: 10, minute: 0, monthsAhead: 3 } },
-  { id: 'ttd-kalyanam', templeId: 'tirumala', templeName: 'Tirumala TTD', title: 'Kalyanotsavam / Unjal / Sahasra Deepalankara', officialUrl: 'https://ttdevasthanams.ap.gov.in', cadence: { kind: 'monthly', day: 22, hour: 10, minute: 0, monthsAhead: 3 } },
-  { id: 'ttd-virtual', templeId: 'tirumala', templeName: 'Tirumala TTD', title: 'Virtual Seva quota with darshan slots', officialUrl: 'https://ttdevasthanams.ap.gov.in', cadence: { kind: 'monthly', day: 22, hour: 15, minute: 0, monthsAhead: 3 } },
-  { id: 'ttd-anga', templeId: 'tirumala', templeName: 'Tirumala TTD', title: 'Angapradakshinam tokens', officialUrl: 'https://ttdevasthanams.ap.gov.in', cadence: { kind: 'monthly', day: 23, hour: 10, minute: 0, monthsAhead: 3 } },
-  { id: 'ttd-srivani', templeId: 'tirumala', templeName: 'Tirumala TTD', title: 'SRIVANI Trust darshan', officialUrl: 'https://ttdevasthanams.ap.gov.in', cadence: { kind: 'monthly', day: 23, hour: 11, minute: 0, monthsAhead: 3 } },
-  { id: 'ttd-senior', templeId: 'tirumala', templeName: 'Tirumala TTD', title: 'Senior Citizens / Differently Abled darshan', officialUrl: 'https://ttdevasthanams.ap.gov.in', cadence: { kind: 'monthly', day: 23, hour: 15, minute: 0, monthsAhead: 3 } },
-  { id: 'ttd-sed', templeId: 'tirumala', templeName: 'Tirumala TTD', title: '₹300 Special Entry Darshan', officialUrl: 'https://ttdevasthanams.ap.gov.in', cadence: { kind: 'monthly', day: 24, hour: 10, minute: 0, monthsAhead: 3 } },
-  { id: 'ttd-rooms', templeId: 'tirumala', templeName: 'Tirumala TTD', title: 'Tirumala & Tirupati Accommodation', officialUrl: 'https://ttdevasthanams.ap.gov.in', cadence: { kind: 'monthly', day: 24, hour: 15, minute: 0, monthsAhead: 3 } },
+  { id: 'ttd-arjitha', templeId: 'tirumala', templeName: 'Tirumala TTD', title: 'Srivari Arjitha Seva Electronic Dip', trust: 'expected', officialUrl: 'https://ttdevasthanams.ap.gov.in', cadence: { kind: 'monthly', day: 19, hour: 10, minute: 0, monthsAhead: 3 } },
+  { id: 'ttd-kalyanam', templeId: 'tirumala', templeName: 'Tirumala TTD', title: 'Kalyanotsavam / Unjal / Sahasra Deepalankara', trust: 'expected', officialUrl: 'https://ttdevasthanams.ap.gov.in', cadence: { kind: 'monthly', day: 22, hour: 10, minute: 0, monthsAhead: 3 } },
+  { id: 'ttd-virtual', templeId: 'tirumala', templeName: 'Tirumala TTD', title: 'Virtual Seva quota with darshan slots', trust: 'expected', officialUrl: 'https://ttdevasthanams.ap.gov.in', cadence: { kind: 'monthly', day: 22, hour: 15, minute: 0, monthsAhead: 3 } },
+  { id: 'ttd-anga', templeId: 'tirumala', templeName: 'Tirumala TTD', title: 'Angapradakshinam tokens', trust: 'expected', officialUrl: 'https://ttdevasthanams.ap.gov.in', cadence: { kind: 'monthly', day: 23, hour: 10, minute: 0, monthsAhead: 3 } },
+  { id: 'ttd-srivani', templeId: 'tirumala', templeName: 'Tirumala TTD', title: 'SRIVANI Trust darshan', trust: 'expected', officialUrl: 'https://ttdevasthanams.ap.gov.in', cadence: { kind: 'monthly', day: 23, hour: 11, minute: 0, monthsAhead: 3 } },
+  { id: 'ttd-senior', templeId: 'tirumala', templeName: 'Tirumala TTD', title: 'Senior Citizens / Differently Abled darshan', trust: 'expected', officialUrl: 'https://ttdevasthanams.ap.gov.in', cadence: { kind: 'monthly', day: 23, hour: 15, minute: 0, monthsAhead: 3 } },
+  { id: 'ttd-sed', templeId: 'tirumala', templeName: 'Tirumala TTD', title: '₹300 Special Entry Darshan', trust: 'expected', officialUrl: 'https://ttdevasthanams.ap.gov.in', cadence: { kind: 'monthly', day: 24, hour: 10, minute: 0, monthsAhead: 3 } },
+  { id: 'ttd-rooms', templeId: 'tirumala', templeName: 'Tirumala TTD', title: 'Tirumala & Tirupati Accommodation', trust: 'expected', officialUrl: 'https://ttdevasthanams.ap.gov.in', cadence: { kind: 'monthly', day: 24, hour: 15, minute: 0, monthsAhead: 3 } },
   // Sabarimala Makaravilakku Virtual-Q
-  { id: 'sabarimala-makara-1', templeId: 'sabarimala', templeName: 'Sabarimala', title: 'Makaravilakku Virtual-Q (first half)', officialUrl: 'https://sabarimalaonline.org', cadence: { kind: 'fixed', year: 2026, month: 12, day: 26, hour: 10, minute: 0, forLabel: '30 Dec – 14 Jan darshan' } },
-  { id: 'sabarimala-makara-2', templeId: 'sabarimala', templeName: 'Sabarimala', title: 'Makaravilakku Virtual-Q (remaining slots)', officialUrl: 'https://sabarimalaonline.org', cadence: { kind: 'fixed', year: 2027, month: 1, day: 7, hour: 10, minute: 0, forLabel: '30 Dec – 14 Jan darshan' } },
+  { id: 'sabarimala-makara-1', templeId: 'sabarimala', templeName: 'Sabarimala', title: 'Makaravilakku Virtual-Q (first half)', trust: 'reported', officialUrl: 'https://sabarimalaonline.org', cadence: { kind: 'fixed', year: 2026, month: 12, day: 26, hour: 10, minute: 0, forLabel: '30 Dec – 14 Jan darshan' } },
 ];
+
+const TRUST_WORDS = {
+  confirmed: 'Confirmed',
+  expected: 'Expected',
+  reported: 'Reported by the press, not yet confirmed:',
+};
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -498,7 +504,7 @@ export default {
         const whenText = alert.window === '24h' ? 'in 24 hours' : 'in 15 minutes';
         const payload = {
           title: `${alert.rule.templeName}: ${alert.rule.title} opens ${whenText}`,
-          body: `Expected ${formatIstLabel(alert.opensAt)} · For ${alert.forLabel}. Tap to open official portal.`,
+          body: `${TRUST_WORDS[alert.rule.trust] || TRUST_WORDS.expected} ${formatIstLabel(alert.opensAt)} · For ${alert.forLabel}. Tap to open official portal.`,
           url: alert.rule.officialUrl,
           templeId: alert.rule.templeId,
           tag: `quota-${alert.occurrenceKey}-${alert.window}`,

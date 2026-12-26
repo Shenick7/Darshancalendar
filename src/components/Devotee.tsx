@@ -17,6 +17,7 @@ import {
 } from '../i18n'
 import type { Temple, UpcomingQuota } from '../types'
 import { TrustBadge } from './TrustBadge'
+import { SourceLink } from './SourceLink'
 
 function formatChecked(iso: string, locale: Locale): string {
   return new Intl.DateTimeFormat(intlTag(locale), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
@@ -385,6 +386,11 @@ export function NextOpenings({
                 <strong>{formatIstDateTime(quota.opensAt, intlTag(locale))} IST</strong>
                 <span className="countdown"> · {formatCountdown(quota.opensAt.getTime() - now.getTime(), countdownLabelsFor(t))}</span>
               </p>
+              {quota.sourceUrl ? (
+                <p className="source next-source">
+                  <SourceLink url={quota.sourceUrl} t={t} bare />
+                </p>
+              ) : null}
               <div className="row">
                 <button className="btn secondary" type="button" onClick={() => downloadQuotaIcs(quota, locale)}>
                   {t('downloadIcs')}

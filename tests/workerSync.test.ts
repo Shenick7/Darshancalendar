@@ -7,6 +7,7 @@ interface WorkerRule {
   id: string
   templeId: string
   officialUrl: string
+  trust: string
   cadence: Record<string, unknown>
 }
 
@@ -24,5 +25,18 @@ describe('push worker schedule', () => {
       cadence: Object.fromEntries(Object.entries(rule.cadence).filter(([key]) => key !== 'forLabel' || rule.cadence.kind === 'fixed')),
     }))
     expect(workerRules).toEqual(siteRules)
+  })
+
+  it('labels each alert the way the site labels the date', () => {
+    const want: Record<string, string> = {}
+    for (const temple of TEMPLES) {
+      for (const rule of temple.quotas) {
+        if (rule.status !== 'expected') continue
+        want[rule.id] = rule.sourceKind === 'news-report' ? 'reported' : rule.sourceKind === 'official-notice' ? 'confirmed' : 'expected'
+      }
+    }
+    for (const rule of QUOTA_RULES as WorkerRule[]) {
+      expect(rule.trust, rule.id).toBe(want[rule.id])
+    }
   })
 })

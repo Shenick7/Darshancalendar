@@ -298,6 +298,7 @@ export const bn: Dictionary = {
   calToday: 'আজ',
   calForState: '{label}-এর জন্য · {state}',
   calSource: 'সূত্র: {source}',
+  sourceLink: 'সূত্র পড়ুন',
   calAddReminder: 'রিমাইন্ডার যোগ করুন (.ics)',
   calTempleDetails: 'মন্দিরের বিবরণ',
   calEmptyAwaiting: 'অফিসিয়াল ঘোষণার অপেক্ষায়। এই মন্দির আমরা আস্থা রাখতে পারি এমন তারিখযুক্ত প্রকাশ করেনি।',

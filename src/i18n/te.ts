@@ -299,6 +299,7 @@ export const te: Dictionary = {
   calToday: 'ఈరోజు',
   calForState: '{label} కోసం · {state}',
   calSource: 'మూలం: {source}',
+  sourceLink: 'మూలాన్ని చదవండి',
   calAddReminder: 'రిమైండర్ జోడించండి (.ics)',
   calTempleDetails: 'దేవాలయ వివరాలు',
   calEmptyAwaiting: 'అధికారిక ప్రకటన కోసం వేచి ఉంది. ఈ దేవాలయం మేము ఖచ్చితంగా చెప్పగల తేదీతో కూడిన విడుదలను ప్రచురించలేదు.',

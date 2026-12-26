@@ -29,10 +29,14 @@ describe('quota status: no countdown without a date we can stand behind', () => 
     const sabarimala = upcomingQuotas([getTemple('sabarimala')!], now, 10)
     expect(sabarimala.map((item) => item.opensAt.toISOString())).toEqual([
       istWallTimeToUtc(2026, 12, 26, 10, 0).toISOString(),
-      istWallTimeToUtc(2027, 1, 7, 10, 0).toISOString(),
     ])
-    const after = upcomingQuotas([getTemple('sabarimala')!], istWallTimeToUtc(2027, 1, 7, 10, 1), 10)
+    const after = upcomingQuotas([getTemple('sabarimala')!], istWallTimeToUtc(2026, 12, 26, 10, 1), 10)
     expect(after).toHaveLength(0)
+    // The second release has two reported dates, so it stays a "check the portal" note with both dates.
+    const second = getTemple('sabarimala')!.quotas.find((rule) => rule.id === 'sabarimala-makara-2')!
+    expect(second.status).toBe('check')
+    expect(second.detail).toMatch(/7 Jan/)
+    expect(second.detail).toMatch(/4 Jan/)
     const rules = getTemple('sabarimala')!.quotas
     expect(rules.some((rule) => rule.cadence.kind === 'daily' && rule.cadence.hour === 22)).toBe(false)
   })

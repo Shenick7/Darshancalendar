@@ -46,6 +46,7 @@ export const TEMPLES: Temple[] = [
         status: 'expected',
         source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
         sourceKind: 'past-official-notices',
+        sourceUrl: 'https://www.thehansindia.com/news/cities/tirupathi/ttd-online-quota-for-march-to-be-released-from-dec-19-1151087',
         cadence: { kind: 'monthly', day: 19, hour: 10, minute: 0, monthsAhead: 3 },
       },
       {
@@ -55,6 +56,7 @@ export const TEMPLES: Temple[] = [
         status: 'expected',
         source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
         sourceKind: 'past-official-notices',
+        sourceUrl: 'https://www.thehansindia.com/news/cities/tirupathi/ttd-online-quota-for-march-to-be-released-from-dec-19-1151087',
         cadence: { kind: 'monthly', day: 22, hour: 10, minute: 0, monthsAhead: 3 },
       },
       {
@@ -64,6 +66,7 @@ export const TEMPLES: Temple[] = [
         status: 'expected',
         source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
         sourceKind: 'past-official-notices',
+        sourceUrl: 'https://www.thehansindia.com/news/cities/tirupathi/ttd-online-quota-for-march-to-be-released-from-dec-19-1151087',
         cadence: { kind: 'monthly', day: 22, hour: 15, minute: 0, monthsAhead: 3 },
       },
       {
@@ -73,6 +76,7 @@ export const TEMPLES: Temple[] = [
         status: 'expected',
         source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
         sourceKind: 'past-official-notices',
+        sourceUrl: 'https://www.thehansindia.com/news/cities/tirupathi/ttd-online-quota-for-march-to-be-released-from-dec-19-1151087',
         cadence: { kind: 'monthly', day: 23, hour: 10, minute: 0, monthsAhead: 3 },
       },
       {
@@ -82,6 +86,7 @@ export const TEMPLES: Temple[] = [
         status: 'expected',
         source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
         sourceKind: 'past-official-notices',
+        sourceUrl: 'https://www.thehansindia.com/news/cities/tirupathi/ttd-online-quota-for-march-to-be-released-from-dec-19-1151087',
         cadence: { kind: 'monthly', day: 23, hour: 11, minute: 0, monthsAhead: 3 },
       },
       {
@@ -91,6 +96,7 @@ export const TEMPLES: Temple[] = [
         status: 'expected',
         source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
         sourceKind: 'past-official-notices',
+        sourceUrl: 'https://www.thehansindia.com/news/cities/tirupathi/ttd-online-quota-for-march-to-be-released-from-dec-19-1151087',
         cadence: { kind: 'monthly', day: 23, hour: 15, minute: 0, monthsAhead: 3 },
       },
       {
@@ -100,6 +106,7 @@ export const TEMPLES: Temple[] = [
         status: 'expected',
         source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
         sourceKind: 'past-official-notices',
+        sourceUrl: 'https://www.thehansindia.com/news/cities/tirupathi/ttd-online-quota-for-march-to-be-released-from-dec-19-1151087',
         cadence: { kind: 'monthly', day: 24, hour: 10, minute: 0, monthsAhead: 3 },
       },
       {
@@ -109,6 +116,7 @@ export const TEMPLES: Temple[] = [
         status: 'expected',
         source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
         sourceKind: 'past-official-notices',
+        sourceUrl: 'https://www.thehansindia.com/news/cities/tirupathi/ttd-online-quota-for-march-to-be-released-from-dec-19-1151087',
         cadence: { kind: 'monthly', day: 24, hour: 15, minute: 0, monthsAhead: 3 },
       },
       {
@@ -291,6 +299,7 @@ export const TEMPLES: Temple[] = [
     region: 'West',
     tradition: 'sai',
     aliases: ['Sai Baba', 'Sai Sansthan', 'Saibaba'],
+    reviewedOn: '2026-12-26',
     officialUrl: 'https://online.sai.org.in',
     officialDomain: 'online.sai.org.in',
     // The Sansthan's main information site.
@@ -298,19 +307,22 @@ export const TEMPLES: Temple[] = [
     officialNote: 'Darshan, Aarti and Bhakta Niwas bookings are on online.sai.org.in.',
     summary: 'Online darshan, Aarti passes and Sansthan accommodation are booked on the official Sansthan portal with mobile OTP.',
     dressCode: 'Modest clothing. Traditional attire is preferred for Aarti. Avoid shorts inside the Samadhi Mandir.',
-    idProof: 'Photo ID may be checked with the booking. Carry the same mobile number used for OTP.',
+    idProof:
+      'Enter one photo ID (Aadhaar, voter ID, PAN, passport, ration card or driving licence) when booking; it is checked at Shirdi. Carry the same mobile number used for OTP.',
     lockerRules: 'Follow Sansthan security. Large bags and some electronics are restricted in the queue.',
     darshanTimings: 'Kakad Aarti is early morning, Madhyan and Dhoop Aarti follow, and Shej Aarti is at night. Confirm today’s timetable on the official site.',
     nearestRail: 'Sainagar Shirdi (SNSI) and Kopargaon (KPG)',
     nearestAirport: 'Shirdi Airport (SAG); also Nashik (ISK) and Aurangabad (IXU)',
     freeDarshan: 'General darshan is free. Some Aarti and darshan passes are official paid or quota services.',
-    bookingNotes: 'Aarti and accommodation quotas open on the official portal. Festival Thursdays and weekends fill quickly.',
+    bookingNotes:
+      'Paid darshan, Aarti, pooja and room quotas open 60 days ahead on the official portal (checked 26 Dec 2026). Rooms can be booked at any hour. Festival Thursdays and weekends fill quickly.',
     crowdNotes: 'Thursdays, Guru Purnima, Ram Navami and weekends are the main peaks.',
     quotas: [
       {
         id: 'shirdi-aarti',
         title: 'Online Aarti / darshan quota',
-        detail: 'Check online.sai.org.in for the next open Aarti and darshan dates.',
+        detail:
+          'The Sansthan portal says paid darshan, Aarti, pooja and room quotas open 60 days ahead. It gives no release time. Up to 4 people per Aarti booking.',
         status: 'check',
         cadence: { kind: 'daily', hour: 10, minute: 0, forLabel: 'rolling Sansthan slots' },
       },
@@ -379,11 +391,12 @@ export const TEMPLES: Temple[] = [
     region: 'South',
     tradition: 'ayyappa',
     aliases: ['Ayyappa', 'Ayyappan', 'Sabarimalai', 'Virtual Q', 'Virtual-Q'],
+    reviewedOn: '2026-12-26',
     officialUrl: 'https://sabarimalaonline.org',
     officialDomain: 'sabarimalaonline.org',
     officialNote: 'Virtual-Q coupons are issued free on sabarimalaonline.org by the Travancore Devaswom Board.',
     summary:
-      'Virtual-Q booking is mandatory in peak season. The temple follows Mandala–Makaravilakku and monthly opening dates. For Makaravilakku 2026–27, Kerala Kaumudi reported Virtual-Q releases on 26 Dec and 7 Jan at 10:00 AM IST; confirm on the official portal.',
+      'Virtual-Q booking is mandatory. Spot booking stopped on 25 Dec 2026 after a Kerala High Court order. Press reports say the temple closes after Mandala Pooja on 27 Dec and reopens on 30 Dec at 5 PM for Makaravilakku; confirm on the official portal.',
     dressCode:
       'Pilgrims traditionally wear black, blue or saffron and observe vratham. The irumudi is carried for the holy climb. Follow Devaswom notices for the season.',
     idProof: 'Aadhaar or voter ID for registration. Carry the original ID with the Virtual-Q coupon.',
@@ -404,21 +417,22 @@ export const TEMPLES: Temple[] = [
         status: 'expected',
         source: 'reported by Kerala Kaumudi on 22 Dec 2026; confirm on sabarimalaonline.org',
         sourceKind: 'news-report',
+        sourceUrl: 'https://keralakaumudi.com/kerala/general/sabarimala-makaravilakku-virtual-booking-30000-slots-1840025',
         cadence: { kind: 'fixed', year: 2026, month: 12, day: 26, hour: 10, minute: 0, forLabel: '30 Dec – 14 Jan darshan' },
       },
       {
         id: 'sabarimala-makara-2',
         title: 'Makaravilakku Virtual-Q (remaining slots)',
-        detail: 'Remaining Virtual-Q slots for the Makaravilakku season. Coupons are free.',
-        status: 'expected',
-        source: 'reported by Kerala Kaumudi on 22 Dec 2026; confirm on sabarimalaonline.org',
-        sourceKind: 'news-report',
-        cadence: { kind: 'fixed', year: 2027, month: 1, day: 7, hour: 10, minute: 0, forLabel: '30 Dec – 14 Jan darshan' },
+        detail:
+          'News reports differ on when the rest of the Virtual-Q slots for 10–14 Jan open: Kerala Kaumudi (22 Dec) said 7 Jan at 10 AM, while reports on 24 Dec quoting the Devaswom Board president said 4 Jan. Check sabarimalaonline.org.',
+        status: 'check',
+        cadence: { kind: 'daily', hour: 10, minute: 0, forLabel: '30 Dec – 14 Jan darshan' },
       },
       {
         id: 'sabarimala-vq',
         title: 'Virtual-Q booking',
-        detail: 'Book free Virtual-Q coupons on sabarimalaonline.org. Release times change by season.',
+        detail:
+          'Book free Virtual-Q coupons on sabarimalaonline.org. Press reports on 24 Dec said the Board releases 8,000 extra slots a day until 9 Jan: 4,000 at 10 AM and 4,000 at 10 PM IST. Spot booking has stopped.',
         status: 'check',
         cadence: { kind: 'daily', hour: 10, minute: 0, forLabel: 'Virtual-Q / next open slots' },
       },

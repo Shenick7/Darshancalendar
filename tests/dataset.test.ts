@@ -8,6 +8,15 @@ describe('temple dataset integrity', () => {
     expect(TEMPLES[0].id).toBe('tirumala')
   })
 
+  it('links every dated quota to the notice or report its date rests on', () => {
+    const dated = TEMPLES.flatMap((temple) => temple.quotas.filter((rule) => rule.status === 'expected'))
+    expect(dated.length).toBeGreaterThan(0)
+    for (const rule of dated) {
+      expect(rule.sourceUrl, rule.id).toMatch(/^https:\/\/[^\s]+$/)
+      expect(rule.source, rule.id).toBeTruthy()
+    }
+  })
+
   it('gives every temple an https official URL, dress code and checklist', () => {
     const ids = new Set<string>()
     for (const temple of TEMPLES) {
