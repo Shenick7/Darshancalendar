@@ -659,7 +659,7 @@ export const TEMPLES: Temple[] = [
     officialNote: 'Guruvayur Devaswom official portal is guruvayurdevaswom.in.',
     summary: 'Strict dress code and famous Nirmalya Darshan at dawn. Online vazhipadu is offered by the Devaswom.',
     dressCode:
-      'Men wear mundu, usually without shirt in the traditional rule. Women wear saree or the customary set-mundu. Jeans, T-shirts and salwar are not allowed.',
+      'Men wear a plain white or cream dhoti, with no shirt. Women wear a saree, skirt with blouse, or churidar. Shirts, trousers, jeans, lungis and footwear are not allowed inside.',
     idProof: 'Photo ID for Devaswom bookings.',
     lockerRules: 'Mobiles and cameras stay outside. Use Devaswom cloak rooms. Children have separate practical allowances as posted.',
     darshanTimings: 'Nirmalya Darshan is early morning. Later sessions follow the published timetable, with afternoon closure.',
