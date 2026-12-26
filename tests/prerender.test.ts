@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { DATA_LAST_REVIEWED, DATA_LAST_REVIEWED_LABEL, TEMPLES } from '../src/data/temples'
 // @ts-expect-error plain-JS build script, no type declarations
-import { cadenceLabel, renderHomeFallback, renderSitemap, renderTemplePage, statusLabel } from '../scripts/prerender.mjs'
+import { ITEMLIST_PLACEHOLDER, cadenceLabel, renderHomeFallback, renderItemList, renderSitemap, renderTemplePage, renderTemplesIndex, statusLabel } from '../scripts/prerender.mjs'
+import { proseHi } from '../src/i18n/prose-hi'
+import { readFileSync } from 'node:fs'
 import { getTemple } from '../src/data/temples'
 
 describe('prerendered temple pages', () => {
@@ -85,5 +87,46 @@ describe('prerendered temple pages', () => {
   it('home fallback links every temple guide', () => {
     const html = renderHomeFallback(TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL })
     for (const temple of TEMPLES) expect(html).toContain(`href="/temple/${temple.id}/"`)
+  })
+})
+
+describe('home page ItemList', () => {
+  it('is filled from the dataset at build time and stays valid JSON', () => {
+    const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+    expect(html).toContain(ITEMLIST_PLACEHOLDER)
+    const list = JSON.parse(`{${renderItemList(TEMPLES)}}`)
+    expect(list.numberOfItems).toBe(TEMPLES.length)
+    expect(list.itemListElement).toHaveLength(TEMPLES.length)
+    expect(list.itemListElement[0]).toEqual({
+      '@type': 'ListItem',
+      position: 1,
+      name: TEMPLES[0].name,
+      url: `https://darshanslot.vercel.app/temple/${TEMPLES[0].id}/`,
+    })
+  })
+})
+
+describe('temple count on static pages', () => {
+  it('comes from the dataset, in English and translated pages', () => {
+    const n = TEMPLES.length
+    const page = renderTemplePage(TEMPLES[0], TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL })
+    expect(page).toContain(`All ${n} temple guides`)
+    expect(renderHomeFallback(TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL })).toContain(`for ${n} major Indian shrines`)
+    const index = renderTemplesIndex(TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL })
+    expect(index).toContain(`<title>${n} Temple Darshan Guides`)
+    const hi = renderTemplesIndex(TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL, locale: 'hi', prose: proseHi })
+    expect(hi).toContain(`${n} मंदिर दर्शन`)
+    expect(hi).not.toContain('{count}')
+    expect(page).not.toMatch(/\b20 (temple|major)/)
+  })
+})
+
+describe('temples with no festival windows yet', () => {
+  it('leave out the empty festival section', () => {
+    const amarnath = TEMPLES.find((t) => t.id === 'amarnath')!
+    expect(amarnath.peakFestivals).toHaveLength(0)
+    const html = renderTemplePage(amarnath, TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL })
+    expect(html).not.toContain('Peak festival windows')
+    expect(renderTemplePage(TEMPLES[0], TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL })).toContain('Peak festival windows')
   })
 })
