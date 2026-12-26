@@ -4,6 +4,7 @@ import { PilgrimagePlanner } from './components/PilgrimagePlanner'
 import { ReleaseCalendar } from './components/ReleaseCalendar'
 import { TrustBadge } from './components/TrustBadge'
 import { TempleSketch } from './components/TempleSketch'
+import { SourceLink } from './components/SourceLink'
 import { BeforeYouGo, DressCodeCard, HomeFinder, NextOpenings, TodayAtGlance, WhatToWear } from './components/Devotee'
 import { dressRuleFor } from './data/devotee'
 import { trustFromSourceKind } from './lib/trust'
@@ -232,6 +233,7 @@ function QuotaCard({ quota, now, locale, t }: { quota: UpcomingQuota; now: Date 
       {quota.source ? (
         <p className="source">
           {t('sourceLine', { explain: trustExplain(t, trust.kind), source: localizeSource(locale, quota.source) })}
+          <SourceLink url={quota.sourceUrl} t={t} />
         </p>
       ) : null}
       <p className="muted">{detail}</p>
@@ -363,7 +365,10 @@ function TirumalaPlanner({ temple, now, locale, t }: { temple: Temple; now: Date
               <p className="plan-date">{formatIstDateTime(result.quota.opensAt, intlTag(locale))} IST</p>
               <p className="countdown plan-countdown">{formatCountdown(result.msUntil, countdownLabelsFor(t))}</p>
               {result.rule.source ? (
-                <p className="source">{t('planSource', { source: localizeSource(locale, result.rule.source) })}</p>
+                <p className="source">
+                  {t('planSource', { source: localizeSource(locale, result.rule.source) })}
+                  <SourceLink url={result.rule.sourceUrl} t={t} />
+                </p>
               ) : null}
               <div className="row">
                 <a className="btn saffron" href={googleCalendarUrl(result.quota, locale)} target="_blank" rel="noopener noreferrer">
@@ -655,7 +660,7 @@ function TempleSheet({
         <p className="muted">{templeProse(locale, temple, 'officialNote')}</p>
         <div className="row">
           <a className="btn" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
-            {t('openOfficialPortal')}
+            {temple.domainUnconfirmed ? t('openListedSite') : t('openOfficialPortal')}
           </a>
           <a className="btn secondary" href={whatsappShareUrl(temple, quotas[0], now, locale)} target="_blank" rel="noopener noreferrer">
             {t('whatsappShare')}
@@ -1007,7 +1012,7 @@ function FakeSiteChecker({ onOpenTemple, locale, t }: { onOpenTemple: (id: strin
               <span className="muted">{t('officialSitesLabel')}</span>
               {result.suggestions.map((temple) => (
                 <a key={temple.id} className="btn secondary" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
-                  {t('officialNameDomain', { name: displayName(locale, temple).short, domain: temple.officialDomain })}
+                  {t(temple.domainUnconfirmed ? 'listedNameDomain' : 'officialNameDomain', { name: displayName(locale, temple).short, domain: temple.officialDomain })}
                 </a>
               ))}
             </div>
@@ -1355,7 +1360,7 @@ export default function App() {
                     {t('openPlanner')}
                   </button>
                   <a className="btn secondary" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
-                    {t('officialSite')}
+                    {temple.domainUnconfirmed ? t('listedSite') : t('officialSite')}
                   </a>
                   <a className="btn secondary" href={locale === 'en' ? `/temple/${temple.id}/` : `/${locale}/temple/${temple.id}/`}>
                     {t('guide')}

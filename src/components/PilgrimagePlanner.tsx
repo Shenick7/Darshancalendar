@@ -257,7 +257,9 @@ export function PilgrimagePlanner({ now, locale, t }: { now: Date } & I18nProps)
               </ul>
               <p>
                 <a href={stop.temple.officialUrl} target="_blank" rel="noopener noreferrer">
-                  {t('pilBookOnly', { domain: stop.temple.officialDomain })}
+                  {stop.temple.domainUnconfirmed
+                    ? `${t('listedSite')}: ${stop.temple.officialDomain} ↗`
+                    : t('pilBookOnly', { domain: stop.temple.officialDomain })}
                 </a>
               </p>
               <h4>{t('pilCarry')}</h4>

@@ -148,6 +148,8 @@ export interface UpcomingQuota {
   msUntil: number
   source?: string
   sourceKind?: SourceKind
+  /** Link to the notice or report the date rests on. */
+  sourceUrl?: string
 }
 
 export interface DayCrowd {

@@ -3,6 +3,7 @@ import { formatIstDateTime, formatIstTime } from '../lib/ist'
 import { displayTempleName, intlTag, localizeForLabel, localizeSource, quotaTitle, type I18nProps } from '../i18n'
 import { getTemple } from '../data/temples'
 import { trustFromSourceKind } from '../lib/trust'
+import { SourceLink } from './SourceLink'
 import {
   RELEASE_CHECKLIST,
   checklistKey,
@@ -180,6 +181,7 @@ export function ReleaseDayMode({ quota, now, onClose, locale, t }: { quota: Upco
           {quota.source
             ? t('relNote', { basis, source: localizeSource(locale, quota.source), domain: quota.officialDomain })
             : t('relNoteNoSource', { basis, domain: quota.officialDomain })}
+          <SourceLink url={quota.sourceUrl} t={t} />
         </p>
       </div>
     </div>

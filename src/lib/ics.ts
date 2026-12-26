@@ -42,11 +42,31 @@ export function foldLine(line: string): string {
   return chunks.join('\r\n')
 }
 
+/** The calendar title prefix and first description line follow the date's trust label. */
+function trustPrefix(quota: UpcomingQuota, locale: Locale): string {
+  if (quota.kind === 'daily-check') return proseTemplate(locale, 'icsPrefixCheck', {}, 'Check official site: ')
+  if (quota.sourceKind === 'news-report') return proseTemplate(locale, 'icsPrefixReported', {}, 'Reported: ')
+  if (quota.sourceKind === 'official-notice') return proseTemplate(locale, 'icsPrefixConfirmed', {}, 'Confirmed: ')
+  return proseTemplate(locale, 'icsPrefixExpected', {}, 'Expected: ')
+}
+
+function trustLead(quota: UpcomingQuota, locale: Locale, title: string, label: string): string {
+  if (quota.sourceKind === 'news-report')
+    return proseTemplate(locale, 'icsReportedDescription', { title, label }, `Reported by the press, not yet confirmed by the trust: ${quota.title} for ${quota.forLabel}.`)
+  if (quota.sourceKind === 'official-notice')
+    return proseTemplate(locale, 'icsConfirmedDescription', { title, label }, `Confirmed by the trust: ${quota.title} for ${quota.forLabel}.`)
+  return proseTemplate(locale, 'icsExpectedDescription', { title, label }, `Expected opening (trust confirms monthly): ${quota.title} for ${quota.forLabel}.`)
+}
+
+function sourceLines(quota: UpcomingQuota, locale: Locale): string[] {
+  return quota.sourceUrl ? [proseTemplate(locale, 'icsSourceLink', { url: quota.sourceUrl }, `Source: ${quota.sourceUrl}`)] : []
+}
+
 function buildVeventLines(quota: UpcomingQuota, now: Date, locale: Locale = 'en'): string[] {
   const start = quota.opensAt
   const end = new Date(start.getTime() + 30 * 60 * 1000)
   const uid = `${quota.ruleId}-${toIcsUtc(start)}@darshanslot`
-  const prefix = proseTemplate(locale, quota.kind === 'daily-check' ? 'icsPrefixCheck' : 'icsPrefixExpected', {}, quota.kind === 'daily-check' ? 'Check official site: ' : 'Expected: ')
+  const prefix = trustPrefix(quota, locale)
   const title = quotaTitle(locale, quota.ruleId) ?? quota.title
   const temple = templeName(locale, quota.templeId)?.short ?? quota.templeName
   const label = localizeForLabel(locale, quota.forLabel)
@@ -54,8 +74,9 @@ function buildVeventLines(quota: UpcomingQuota, now: Date, locale: Locale = 'en'
   const description = [
     quota.kind === 'daily-check'
       ? proseTemplate(locale, 'icsCheckDescription', { title, label }, `${quota.title} — daily check reminder for ${quota.forLabel}. This is not a confirmed quota opening; check the official portal.`)
-      : proseTemplate(locale, 'icsExpectedDescription', { title, label }, `Expected opening (trust confirms monthly): ${quota.title} for ${quota.forLabel}.`),
+      : trustLead(quota, locale, title, label),
     quotaDetail(locale, quota.ruleId) ?? quota.detail,
+    ...sourceLines(quota, locale),
     proseTemplate(locale, 'icsBookOnly', { url: quota.officialUrl }, `Book only on the official portal: ${quota.officialUrl}`),
     proseTemplate(locale, 'icsReminder', {}, 'Darshan Slot reminder. Verify the final notice on the official site.'),
   ].join('\n')
@@ -126,14 +147,14 @@ export function buildQuotaBundleIcs(quotas: UpcomingQuota[], now: Date = new Dat
 export function googleCalendarUrl(quota: UpcomingQuota, locale: Locale = 'en'): string {
   const start = quota.opensAt
   const end = new Date(start.getTime() + 30 * 60 * 1000)
-  const prefix = proseTemplate(locale, quota.kind === 'daily-check' ? 'icsPrefixCheck' : 'icsPrefixExpected', {}, quota.kind === 'daily-check' ? 'Check official site: ' : 'Expected: ')
+  const prefix = trustPrefix(quota, locale)
   const title = quotaTitle(locale, quota.ruleId) ?? quota.title
   const temple = templeName(locale, quota.templeId)?.short ?? quota.templeName
   const label = localizeForLabel(locale, quota.forLabel)
   const lead =
     quota.kind === 'daily-check'
       ? proseTemplate(locale, 'gcalCheck', { label }, `Daily official-site check for ${quota.forLabel} (not a confirmed quota opening).`)
-      : proseTemplate(locale, 'icsExpectedDescription', { title, label }, `Expected opening (trust confirms monthly): ${quota.title} for ${quota.forLabel}.`)
+      : trustLead(quota, locale, title, label)
   const params = new URLSearchParams({
     action: 'TEMPLATE',
     text: `${prefix}${temple}: ${title}`,
@@ -142,6 +163,7 @@ export function googleCalendarUrl(quota: UpcomingQuota, locale: Locale = 'en'): 
     details: [
       lead,
       quotaDetail(locale, quota.ruleId) ?? quota.detail,
+      ...sourceLines(quota, locale),
       proseTemplate(locale, 'icsBookOnly', { url: quota.officialUrl }, `Book only on the official portal: ${quota.officialUrl}`),
       proseTemplate(locale, 'icsReminder', {}, 'Darshan Slot reminder. Verify the final notice on the official site.'),
     ].join('\n'),

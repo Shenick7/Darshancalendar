@@ -23,6 +23,7 @@ import {
 } from '../lib/releases'
 import type { TrustKind } from '../lib/trust'
 import { TrustBadge } from './TrustBadge'
+import { SourceLink } from './SourceLink'
 
 type View = 'upcoming' | 'week' | 'month'
 type TrustFilter = 'all' | TrustKind
@@ -82,7 +83,12 @@ function EventRow({ event, now, onOpenTemple, locale, t }: { event: ReleaseEvent
         <div className="row">
           <TrustBadge trust={event.trust} t={t} />
         </div>
-        {event.source ? <p className="source">{t('calSource', { source: localizeSource(locale, event.source) })}</p> : null}
+        {event.source ? (
+          <p className="source">
+            {t('calSource', { source: localizeSource(locale, event.source) })}
+            <SourceLink url={event.sourceUrl} t={t} />
+          </p>
+        ) : null}
         <div className="row">
           {msLeft > 0 ? (
             <button className="btn secondary small-btn" type="button" onClick={() => downloadQuotaIcs(event, locale)}>

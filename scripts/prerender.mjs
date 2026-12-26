@@ -64,6 +64,35 @@ export function statusLabel(rule, now = new Date(), templates) {
   return tpl('statusExpected', 'Expected — based on recent official notices; the next release is awaiting official announcement. Confirm on the official portal.')
 }
 
+/** UTC instant a fixed-date rule opens, or null for recurring and check rules. */
+export function fixedOpensAt(rule) {
+  if (rule.status === 'check' || rule.cadence.kind !== 'fixed') return null
+  const c = rule.cadence
+  return new Date(Date.UTC(c.year, c.month - 1, c.day, c.hour, c.minute) - 330 * 60 * 1000)
+}
+
+/** IST label such as "26 Dec 2026, 10:19 am IST", used to stamp when a static page was built. */
+export function istStamp(date) {
+  return `${new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).format(date)} IST`
+}
+
+/**
+ * Status line for one rule. A fixed-date rule carries both its before and after text, and
+ * /guide-live.js shows the right one for the reader's clock, so the page stays true between
+ * deploys. Without JavaScript the build-time state shows, stamped with the build time.
+ */
+export function statusBlock(rule, now, { label, templates, d }) {
+  const opensAt = fixedOpensAt(rule)
+  const strong = `<strong>${escapeHtml(label)}</strong>`
+  if (!opensAt) return `<p class="status">${strong} ${escapeHtml(statusLabel(rule, now, templates))}</p>`
+  const passed = opensAt.getTime() <= now.getTime()
+  const before = statusLabel(rule, new Date(opensAt.getTime() - 1), templates)
+  const after = (d ?? ((_, en) => en))('stateOpened', 'Opened · check portal for slots left')
+  const asOf = (d ?? ((_, en) => en))('guideStatusAsOf', 'Status as of {time}.').split('{time}').join(istStamp(now))
+  return `<p class="status" data-opens="${opensAt.toISOString()}">${strong} <span data-when="before"${passed ? ' hidden' : ''}>${escapeHtml(before)}</span><span data-when="after"${passed ? '' : ' hidden'}>${escapeHtml(after)}</span></p>
+<noscript><p class="muted">${escapeHtml(asOf)}</p></noscript>`
+}
+
 /** "official portal", unless we could not confirm the listed site belongs to the trust. */
 export function portalLabel(temple) {
   return temple.domainUnconfirmed ? 'listed site (not confirmed as official)' : 'official portal'
@@ -205,10 +234,10 @@ export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new
     .map(
       (rule) => `<article class="quota">
 <h3>${escapeHtml(names?.quotaTitles?.[rule.id] ?? rule.title)}</h3>
-<p class="status"><strong>${escapeHtml(tpl('guideStatus', {}, 'Status:'))}</strong> ${escapeHtml(statusLabel(rule, now, prose?.templates))}</p>
+${statusBlock(rule, now, { label: tpl('guideStatus', {}, 'Status:'), templates: prose?.templates, d })}
 <p>${escapeHtml(names?.quotaDetails?.[rule.id] ?? rule.detail)}</p>
 <p>${escapeHtml(cadenceLabel(rule, prose?.templates, (label) => names?.forLabels?.[label] ?? label))}</p>
-${rule.source ? `<p class="source"><strong>${escapeHtml(tpl('guideSource', {}, 'Source:'))}</strong> ${escapeHtml(prose?.quotaSources?.[rule.source] ?? rule.source)}</p>` : ''}
+${rule.source ? `<p class="source"><strong>${escapeHtml(tpl('guideSource', {}, 'Source:'))}</strong> ${escapeHtml(prose?.quotaSources?.[rule.source] ?? rule.source)}${rule.sourceUrl && /^https:\/\//.test(rule.sourceUrl) ? ` · <a href="${escapeHtml(rule.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(tpl('guideSourceLink', {}, 'Read the source'))} ↗</a>` : ''}</p>` : ''}
 </article>`,
     )
     .join('\n')
@@ -261,6 +290,7 @@ ${templeNav(temples, temple.id, locale, names, tpl('guideAll', {}, 'All 20 templ
 <p>Darshan Slot — A Shenick Jain Product · <a href="/">darshanslot.vercel.app</a></p>
 </footer>
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+<script src="/guide-live.js" defer></script>
 </body>
 </html>
 `
@@ -414,7 +444,7 @@ async function main() {
 
   const swPath = join(dist, 'sw.js')
   const sw = await readFile(swPath, 'utf8')
-  const precache = ['/', '/temples/', '/temple.css', ...TEMPLES.map((t) => `/temple/${t.id}/`)]
+  const precache = ['/', '/temples/', '/temple.css', '/guide-live.js', ...TEMPLES.map((t) => `/temple/${t.id}/`)]
   if (!sw.includes('/*__PRECACHE__*/[]')) throw new Error('dist/sw.js precache placeholder not found')
   await writeFile(swPath, sw.replace('/*__PRECACHE__*/[]', JSON.stringify(precache)))
 
