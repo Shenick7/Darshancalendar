@@ -1,5 +1,6 @@
 import type { UpcomingQuota } from '../types'
 import { istDateStamp } from './ist'
+import { localizeForLabel, proseTemplate, quotaDetail, quotaTitle, templeName, type Locale } from '../i18n'
 
 function pad(value: number): string {
   return String(value).padStart(2, '0')
@@ -41,19 +42,22 @@ export function foldLine(line: string): string {
   return chunks.join('\r\n')
 }
 
-function buildVeventLines(quota: UpcomingQuota, now: Date): string[] {
+function buildVeventLines(quota: UpcomingQuota, now: Date, locale: Locale = 'en'): string[] {
   const start = quota.opensAt
   const end = new Date(start.getTime() + 30 * 60 * 1000)
   const uid = `${quota.ruleId}-${toIcsUtc(start)}@darshanslot`
-  const prefix = quota.kind === 'daily-check' ? 'Check official site: ' : 'Expected: '
-  const summary = `${prefix}${quota.templeName}: ${quota.title}`
+  const prefix = proseTemplate(locale, quota.kind === 'daily-check' ? 'icsPrefixCheck' : 'icsPrefixExpected', {}, quota.kind === 'daily-check' ? 'Check official site: ' : 'Expected: ')
+  const title = quotaTitle(locale, quota.ruleId) ?? quota.title
+  const temple = templeName(locale, quota.templeId)?.short ?? quota.templeName
+  const label = localizeForLabel(locale, quota.forLabel)
+  const summary = `${prefix}${temple}: ${title}`
   const description = [
     quota.kind === 'daily-check'
-      ? `${quota.title} — daily check reminder for ${quota.forLabel}. This is not a confirmed quota opening; check the official portal.`
-      : `Expected opening (trust confirms monthly): ${quota.title} for ${quota.forLabel}.`,
-    quota.detail,
-    `Book only on the official portal: ${quota.officialUrl}`,
-    'Darshan Slot reminder. Verify the final notice on the official site.',
+      ? proseTemplate(locale, 'icsCheckDescription', { title, label }, `${quota.title} — daily check reminder for ${quota.forLabel}. This is not a confirmed quota opening; check the official portal.`)
+      : proseTemplate(locale, 'icsExpectedDescription', { title, label }, `Expected opening (trust confirms monthly): ${quota.title} for ${quota.forLabel}.`),
+    quotaDetail(locale, quota.ruleId) ?? quota.detail,
+    proseTemplate(locale, 'icsBookOnly', { url: quota.officialUrl }, `Book only on the official portal: ${quota.officialUrl}`),
+    proseTemplate(locale, 'icsReminder', {}, 'Darshan Slot reminder. Verify the final notice on the official site.'),
   ].join('\n')
 
   return [
@@ -68,20 +72,20 @@ function buildVeventLines(quota: UpcomingQuota, now: Date): string[] {
     `URL:${quota.officialUrl}`,
     'BEGIN:VALARM',
     'ACTION:DISPLAY',
-    `DESCRIPTION:${escapeIcs(`Tomorrow: ${summary} — verify on the official portal`)}`,
+    `DESCRIPTION:${escapeIcs(proseTemplate(locale, 'icsAlarmDay', { summary }, `Tomorrow: ${summary} — verify on the official portal`))}`,
     'TRIGGER:-P1D',
     'END:VALARM',
     'BEGIN:VALARM',
     'ACTION:DISPLAY',
-    `DESCRIPTION:${escapeIcs(`In 15 minutes: ${summary}`)}`,
+    `DESCRIPTION:${escapeIcs(proseTemplate(locale, 'icsAlarm15', { summary }, `In 15 minutes: ${summary}`))}`,
     'TRIGGER:-PT15M',
     'END:VALARM',
     'END:VEVENT',
   ]
 }
 
-export function buildQuotaIcs(quota: UpcomingQuota, now: Date = new Date()): string {
-  return buildQuotaBundleIcs([quota], now)
+export function buildQuotaIcs(quota: UpcomingQuota, now: Date = new Date(), locale: Locale = 'en'): string {
+  return buildQuotaBundleIcs([quota], now, undefined, locale)
 }
 
 /**
@@ -93,7 +97,7 @@ export interface FeedOptions {
   description: string
 }
 
-export function buildQuotaBundleIcs(quotas: UpcomingQuota[], now: Date = new Date(), feed?: FeedOptions): string {
+export function buildQuotaBundleIcs(quotas: UpcomingQuota[], now: Date = new Date(), feed?: FeedOptions, locale: Locale = 'en'): string {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -109,7 +113,7 @@ export function buildQuotaBundleIcs(quotas: UpcomingQuota[], now: Date = new Dat
           'X-PUBLISHED-TTL:PT12H',
         ]
       : []),
-    ...quotas.flatMap((quota) => buildVeventLines(quota, now)),
+    ...quotas.flatMap((quota) => buildVeventLines(quota, now, locale)),
     'END:VCALENDAR',
   ]
   return `${lines.map(foldLine).join('\r\n')}\r\n`
@@ -119,24 +123,27 @@ export function buildQuotaBundleIcs(quotas: UpcomingQuota[], now: Date = new Dat
  * Google Calendar on Android cannot import .ics files, so offer a direct link too.
  * Times are sent in UTC (the trailing Z), and ctz shows them in IST.
  */
-export function googleCalendarUrl(quota: UpcomingQuota): string {
+export function googleCalendarUrl(quota: UpcomingQuota, locale: Locale = 'en'): string {
   const start = quota.opensAt
   const end = new Date(start.getTime() + 30 * 60 * 1000)
-  const prefix = quota.kind === 'daily-check' ? 'Check official site: ' : 'Expected: '
+  const prefix = proseTemplate(locale, quota.kind === 'daily-check' ? 'icsPrefixCheck' : 'icsPrefixExpected', {}, quota.kind === 'daily-check' ? 'Check official site: ' : 'Expected: ')
+  const title = quotaTitle(locale, quota.ruleId) ?? quota.title
+  const temple = templeName(locale, quota.templeId)?.short ?? quota.templeName
+  const label = localizeForLabel(locale, quota.forLabel)
   const lead =
     quota.kind === 'daily-check'
-      ? `Daily official-site check for ${quota.forLabel} (not a confirmed quota opening).`
-      : `Expected opening (trust confirms monthly): ${quota.title} for ${quota.forLabel}.`
+      ? proseTemplate(locale, 'gcalCheck', { label }, `Daily official-site check for ${quota.forLabel} (not a confirmed quota opening).`)
+      : proseTemplate(locale, 'icsExpectedDescription', { title, label }, `Expected opening (trust confirms monthly): ${quota.title} for ${quota.forLabel}.`)
   const params = new URLSearchParams({
     action: 'TEMPLATE',
-    text: `${prefix}${quota.templeName}: ${quota.title}`,
+    text: `${prefix}${temple}: ${title}`,
     dates: `${toIcsUtc(start)}/${toIcsUtc(end)}`,
     ctz: 'Asia/Kolkata',
     details: [
       lead,
-      quota.detail,
-      `Book only on the official portal: ${quota.officialUrl}`,
-      'Darshan Slot reminder. Verify the final notice on the official site.',
+      quotaDetail(locale, quota.ruleId) ?? quota.detail,
+      proseTemplate(locale, 'icsBookOnly', { url: quota.officialUrl }, `Book only on the official portal: ${quota.officialUrl}`),
+      proseTemplate(locale, 'icsReminder', {}, 'Darshan Slot reminder. Verify the final notice on the official site.'),
     ].join('\n'),
   })
   return `https://calendar.google.com/calendar/render?${params.toString()}`
@@ -166,11 +173,11 @@ function triggerIcsDownload(content: string, filename: string): void {
   URL.revokeObjectURL(url)
 }
 
-export function downloadQuotaIcs(quota: UpcomingQuota): void {
-  triggerIcsDownload(buildQuotaIcs(quota), icsFileName(quota))
+export function downloadQuotaIcs(quota: UpcomingQuota, locale: Locale = 'en'): void {
+  triggerIcsDownload(buildQuotaIcs(quota, new Date(), locale), icsFileName(quota))
 }
 
-export function downloadQuotaBundleIcs(quotas: UpcomingQuota[], slug = 'ttd-bundle'): void {
+export function downloadQuotaBundleIcs(quotas: UpcomingQuota[], slug = 'ttd-bundle', locale: Locale = 'en'): void {
   if (quotas.length === 0) return
-  triggerIcsDownload(buildQuotaBundleIcs(quotas), bundleIcsFileName(quotas, slug))
+  triggerIcsDownload(buildQuotaBundleIcs(quotas, new Date(), undefined, locale), bundleIcsFileName(quotas, slug))
 }

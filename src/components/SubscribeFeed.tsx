@@ -1,14 +1,14 @@
 import { useState } from 'react'
-import { FEED_PATHS, feedUrl, googleSubscribeUrl, webcalUrl } from '../lib/site'
-import type { Translator } from '../i18n'
+import { feedPath, feedUrl, googleSubscribeUrl, webcalUrl } from '../lib/site'
+import type { Locale, Translator } from '../i18n'
 
 /**
  * Subscribe once: the calendar app keeps re-reading the feed, so when a date is
  * corrected on Darshan Slot the phone's calendar updates by itself.
  */
-export function SubscribeFeed({ t }: { t: Translator }) {
+export function SubscribeFeed({ t, locale }: { t: Translator; locale: Locale }) {
   const [copied, setCopied] = useState(false)
-  const path = FEED_PATHS.tirumala
+  const path = feedPath('tirumala', locale)
 
   const copyLink = () => {
     if (!navigator.clipboard?.writeText) return

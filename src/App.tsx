@@ -31,6 +31,9 @@ import {
   quotaTitle,
   resolveLocale,
   templeName,
+  templeProse,
+  templeChecklist,
+  localizeReasons,
   trustExplain,
   countdownLabelsFor,
   type Locale,
@@ -138,7 +141,7 @@ function motifLabel(t: Translator, tradition: Temple['tradition']): string {
   )
 }
 
-function ShareImageButton({ quota, t }: { quota: UpcomingQuota; t: Translator }) {
+function ShareImageButton({ quota, t, locale }: { quota: UpcomingQuota; t: Translator; locale: Locale }) {
   const [state, setState] = useState<'idle' | 'busy' | 'downloaded' | 'error'>('idle')
   return (
     <>
@@ -150,7 +153,7 @@ function ShareImageButton({ quota, t }: { quota: UpcomingQuota; t: Translator })
           setState('busy')
           try {
             const { buildShareCardModel, shareCardImage } = await import('./lib/shareCard')
-            const outcome = await shareCardImage(buildShareCardModel(quota, new Date()), quotaShareText(quota))
+            const outcome = await shareCardImage(buildShareCardModel(quota, new Date()), quotaShareText(quota, locale))
             setState(outcome === 'downloaded' ? 'downloaded' : 'idle')
           } catch {
             setState('error')
@@ -216,20 +219,20 @@ function QuotaCard({ quota, now, locale, t }: { quota: UpcomingQuota; now: Date 
       ) : null}
       <p className="muted">{detail}</p>
       <div className="row">
-        <a className="btn saffron" href={googleCalendarUrl(quota)} target="_blank" rel="noopener noreferrer">
+        <a className="btn saffron" href={googleCalendarUrl(quota, locale)} target="_blank" rel="noopener noreferrer">
           {t('googleCalendar')}
         </a>
         <button
           className="btn secondary"
           type="button"
           onClick={() => {
-            downloadQuotaIcs(quota)
+            downloadQuotaIcs(quota, locale)
             setReminded(true)
           }}
         >
           {t('downloadIcs')}
         </button>
-        <ShareImageButton quota={quota} t={t} />
+        <ShareImageButton quota={quota} t={t} locale={locale} />
         {inReleaseWindow(quota, now) ? (
           <button className="btn" type="button" onClick={() => openReleaseMode(quota)}>
             {t('releaseDayMode')}
@@ -346,19 +349,19 @@ function TirumalaPlanner({ temple, now, locale, t }: { temple: Temple; now: Date
                 <p className="source">{t('planSource', { source: localizeSource(locale, result.rule.source) })}</p>
               ) : null}
               <div className="row">
-                <a className="btn saffron" href={googleCalendarUrl(result.quota)} target="_blank" rel="noopener noreferrer">
+                <a className="btn saffron" href={googleCalendarUrl(result.quota, locale)} target="_blank" rel="noopener noreferrer">
                   {t('addGoogleCalendar')}
                 </a>
-                <button className="btn secondary" type="button" onClick={() => { downloadQuotaIcs(result.quota); setReminded(true) }}>
+                <button className="btn secondary" type="button" onClick={() => { downloadQuotaIcs(result.quota, locale); setReminded(true) }}>
                   {t('downloadIcs')}
                 </button>
-                <ShareImageButton quota={result.quota} t={t} />
+                <ShareImageButton quota={result.quota} t={t} locale={locale} />
                 <button
                   className="btn secondary"
                   type="button"
                   onClick={() => {
                     const url = planUrl(SITE_URL, plan)
-                    if (navigator.share) void navigator.share({ title: t('planTitle'), text: quotaShareText(result.quota), url }).catch(() => undefined)
+                    if (navigator.share) void navigator.share({ title: t('planTitle'), text: quotaShareText(result.quota, locale), url }).catch(() => undefined)
                     else void navigator.clipboard?.writeText(url).then(() => setCopied(true))
                   }}
                 >
@@ -487,7 +490,7 @@ function CrowdCalendar({ temple, locale, t }: { temple: Temple } & I18n) {
         ))}
       </div>
       <p className="note">
-        {selected} {monthLabel} · {crowdLabel(t, selectedCrowd.level)} · {selectedCrowd.reasons.join(' · ')}
+        {selected} {monthLabel} · {crowdLabel(t, selectedCrowd.level)} · {localizeReasons(locale, selectedCrowd.reasons).join(' · ')}
       </p>
       <div className="best-days">
         <strong>
@@ -622,22 +625,22 @@ function TempleSheet({
           </span>
           {temple.flagship ? <span className="badge flagship">{t('flagshipShowcase')}</span> : null}
         </div>
-        <p>{temple.summary}</p>
-        <p className="muted">{temple.officialNote}</p>
+        <p>{templeProse(locale, temple, 'summary')}</p>
+        <p className="muted">{templeProse(locale, temple, 'officialNote')}</p>
         <div className="row">
           <a className="btn" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
             {t('openOfficialPortal')}
           </a>
-          <a className="btn secondary" href={whatsappShareUrl(temple, quotas[0], now)} target="_blank" rel="noopener noreferrer">
+          <a className="btn secondary" href={whatsappShareUrl(temple, quotas[0], now, locale)} target="_blank" rel="noopener noreferrer">
             {t('whatsappShare')}
           </a>
-          <a className="btn secondary" href={xShareUrl(temple, quotas[0])} target="_blank" rel="noopener noreferrer">
+          <a className="btn secondary" href={xShareUrl(temple, quotas[0], locale)} target="_blank" rel="noopener noreferrer">
             {t('shareOnX')}
           </a>
           <button className="btn secondary" type="button" onClick={handleCopyOrShare}>
             {copied ? t('copied') : t('shareCopyLink')}
           </button>
-          <a className="btn secondary" href={`/temple/${temple.id}/`}>
+          <a className="btn secondary" href={locale === 'en' ? `/temple/${temple.id}/` : `/${locale}/temple/${temple.id}/`}>
             {t('templeGuidePage')}
           </a>
         </div>
@@ -683,36 +686,36 @@ function TempleSheet({
         <div className="check-grid">
           <div className="check">
             <h4>{t('dressCode')}</h4>
-            <p>{temple.dressCode}</p>
+            <p>{templeProse(locale, temple, 'dressCode')}</p>
           </div>
           <div className="check">
             <h4>{t('idProof')}</h4>
-            <p>{temple.idProof}</p>
+            <p>{templeProse(locale, temple, 'idProof')}</p>
           </div>
           <div className="check">
             <h4>{t('lockerRules')}</h4>
-            <p>{temple.lockerRules}</p>
+            <p>{templeProse(locale, temple, 'lockerRules')}</p>
           </div>
           <div className="check">
             <h4>{t('darshanTimings')}</h4>
-            <p>{temple.darshanTimings}</p>
+            <p>{templeProse(locale, temple, 'darshanTimings')}</p>
           </div>
           <div className="check">
             <h4>{t('nearestTrain')}</h4>
-            <p>{temple.nearestRail}</p>
+            <p>{templeProse(locale, temple, 'nearestRail')}</p>
           </div>
           <div className="check">
             <h4>{t('nearestAirport')}</h4>
-            <p>{temple.nearestAirport}</p>
+            <p>{templeProse(locale, temple, 'nearestAirport')}</p>
           </div>
         </div>
         <div className="check">
           <h4>{t('freeNotes')}</h4>
-          <p>{temple.freeDarshan}</p>
-          <p>{temple.bookingNotes}</p>
+          <p>{templeProse(locale, temple, 'freeDarshan')}</p>
+          <p>{templeProse(locale, temple, 'bookingNotes')}</p>
         </div>
         <ul>
-          {temple.checklist.map((item) => (
+          {templeChecklist(locale, temple).map((item) => (
             <li key={item}>{item}</li>
           ))}
         </ul>
@@ -836,7 +839,7 @@ function TripMonthPlanner({ tirumala, now, locale, t }: { tirumala: Temple; now:
           type="button"
           disabled={selectedQuotas.length === 0}
           onClick={() => {
-            downloadQuotaBundleIcs(selectedQuotas, `ttd-${selectedOption.key}`)
+            downloadQuotaBundleIcs(selectedQuotas, `ttd-${selectedOption.key}`, locale)
             setBundleDone(true)
           }}
         >
@@ -1196,7 +1199,7 @@ export default function App() {
             </button>
           ) : null}
           <p className="note">{t('expectedNote', { domain: flagship.officialDomain })}</p>
-          <SubscribeFeed t={t} />
+          <SubscribeFeed t={t} locale={locale} />
         </section>
       ) : null}
 
@@ -1303,7 +1306,7 @@ export default function App() {
                 <p className="muted">
                   {native.place} · {native.deity}
                 </p>
-                <p>{temple.summary}</p>
+                <p>{templeProse(locale, temple, 'summary')}</p>
                 <div className="row">
                   <button className="btn" type="button" onClick={() => setActiveId(temple.id)}>
                     {t('openPlanner')}
@@ -1311,7 +1314,7 @@ export default function App() {
                   <a className="btn secondary" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
                     {t('officialSite')}
                   </a>
-                  <a className="btn secondary" href={`/temple/${temple.id}/`}>
+                  <a className="btn secondary" href={locale === 'en' ? `/temple/${temple.id}/` : `/${locale}/temple/${temple.id}/`}>
                     {t('guide')}
                   </a>
                   <button

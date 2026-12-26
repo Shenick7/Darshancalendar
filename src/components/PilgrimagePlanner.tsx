@@ -8,6 +8,8 @@ import {
   intlTag,
   localizeForLabel,
   quotaTitle,
+  templeProse,
+  localizeReasons,
   trustLabel,
   type I18nProps,
 } from '../i18n'
@@ -218,7 +220,7 @@ export function PilgrimagePlanner({ now, locale, t }: { now: Date } & I18nProps)
               </div>
               <p className="muted">
                 {t('pilCrowd', { level: crowdLabelText(t, stop.crowd.level) })}
-                {stop.crowd.reasons.length > 0 ? ` (${stop.crowd.reasons.join('; ')})` : ''}. {t('pilCrowdNote')}
+                {stop.crowd.reasons.length > 0 ? ` (${localizeReasons(locale, stop.crowd.reasons).join('; ')})` : ''}. {t('pilCrowdNote')}
               </p>
               <h4>{t('pilWhenBook')}</h4>
               <ul className="booking-steps">
@@ -244,7 +246,7 @@ export function PilgrimagePlanner({ now, locale, t }: { now: Date } & I18nProps)
                       {quota ? (
                         <>
                           {' '}
-                          <button className="btn secondary small-btn no-print" type="button" onClick={() => downloadQuotaIcs(quota)}>
+                          <button className="btn secondary small-btn no-print" type="button" onClick={() => downloadQuotaIcs(quota, locale)}>
                             {t('pilReminderIcs')}
                           </button>
                         </>
@@ -262,7 +264,7 @@ export function PilgrimagePlanner({ now, locale, t }: { now: Date } & I18nProps)
               <ul>
                 <li>
                   {input.adults + input.seniors > 0 ? `${input.adults + input.seniors} × ` : ''}
-                  {stop.temple.idProof}
+                  {templeProse(locale, stop.temple, 'idProof')}
                 </li>
                 {input.children > 0 ? (
                   <li>{t('docChildren', { n: input.children, domain: stop.temple.officialDomain })}</li>
@@ -273,13 +275,13 @@ export function PilgrimagePlanner({ now, locale, t }: { now: Date } & I18nProps)
               <ul>
                 <li>
                   {input.transport === 'flight'
-                    ? t('travelAirport', { place: stop.temple.nearestAirport })
+                    ? t('travelAirport', { place: templeProse(locale, stop.temple, 'nearestAirport') })
                     : input.transport === 'train'
-                      ? t('travelRail', { place: stop.temple.nearestRail })
-                      : t('travelRoad', { place: stop.temple.nearestRail })}
+                      ? t('travelRail', { place: templeProse(locale, stop.temple, 'nearestRail') })
+                      : t('travelRoad', { place: templeProse(locale, stop.temple, 'nearestRail') })}
                 </li>
-                <li>{t('noteDress', { text: stop.temple.dressCode })}</li>
-                <li>{t('noteLocker', { text: stop.temple.lockerRules })}</li>
+                <li>{t('noteDress', { text: templeProse(locale, stop.temple, 'dressCode') })}</li>
+                <li>{t('noteLocker', { text: templeProse(locale, stop.temple, 'lockerRules') })}</li>
                 {input.seniors > 0 ? (
                   <li>
                     {(() => {

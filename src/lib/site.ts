@@ -10,6 +10,11 @@ export const FEED_PATHS = {
   all: '/calendar/all.ics',
 } as const
 
+/** Localized feed path: English at /calendar/, others at /calendar/<lang>/. */
+export function feedPath(kind: keyof typeof FEED_PATHS, locale: string): string {
+  return locale === 'en' ? FEED_PATHS[kind] : `/calendar/${locale}/${kind}.ics`
+}
+
 export function feedUrl(path: string): string {
   return `${SITE_URL}${path}`
 }

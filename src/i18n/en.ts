@@ -45,7 +45,7 @@ export const en = {
     'No other dated releases we can confirm right now. Open a temple’s planner for how to book.',
   templesTitle: 'Top 20 pilgrimage temples',
   detailsEnglishNote:
-    'Temple summaries and detailed notes are in English for now. Headings, quota names and guidance labels are in your language; temple names are transliterated, with the English name kept below for matching the official portal.',
+    'Temple summaries and detailed notes are now in your language too. Temple names are transliterated, with the English name kept below for matching the official portal.',
   savedStrip: '★ Saved ({n}):',
   savedTemplesLabel: 'Saved temples',
   searchPlaceholder: 'Search temple, city or deity (e.g. Tirupati, Kashi, Balaji)',

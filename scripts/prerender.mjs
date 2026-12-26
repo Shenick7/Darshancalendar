@@ -43,18 +43,25 @@ function timeLabel(hour, minute) {
 }
 
 /** Honest status vocabulary: confirmed is never claimed from pattern/report data. */
-export function statusLabel(rule, now = new Date()) {
+function fill(template, vars) {
+  let text = template
+  for (const [k, v] of Object.entries(vars)) text = text.split(`{${k}}`).join(String(v))
+  return text
+}
+
+export function statusLabel(rule, now = new Date(), templates) {
+  const tpl = (key, english) => templates?.[key] ?? english
   if (rule.status === 'check') {
-    return 'Awaiting official announcement — no dated release we can confirm. Check the official portal.'
+    return tpl('statusCheck', 'Awaiting official announcement — no dated release we can confirm. Check the official portal.')
   }
   if (rule.cadence.kind === 'fixed') {
     const opensUtc = Date.UTC(rule.cadence.year, rule.cadence.month - 1, rule.cadence.day, rule.cadence.hour, rule.cadence.minute) - 330 * 60 * 1000
     if (opensUtc <= now.getTime()) {
-      return 'This reported window has passed. Awaiting official announcement for the next window — confirm on the official portal.'
+      return tpl('statusPassed', 'This reported window has passed. Awaiting official announcement for the next window — confirm on the official portal.')
     }
-    return 'Expected — reported/pattern date, not yet an official announcement. Confirm on the official portal.'
+    return tpl('statusExpectedFixed', 'Expected — reported/pattern date, not yet an official announcement. Confirm on the official portal.')
   }
-  return 'Expected — based on recent official notices; the next release is awaiting official announcement. Confirm on the official portal.'
+  return tpl('statusExpected', 'Expected — based on recent official notices; the next release is awaiting official announcement. Confirm on the official portal.')
 }
 
 /** "official portal", unless we could not confirm the listed site belongs to the trust. */
@@ -62,53 +69,81 @@ export function portalLabel(temple) {
   return temple.domainUnconfirmed ? 'listed site (not confirmed as official)' : 'official portal'
 }
 
-export function cadenceLabel(rule) {
+export function cadenceLabel(rule, templates, localizeLabel) {
+  const tpl = (key, vars, english) => fill(templates?.[key] ?? english, vars)
   const c = rule.cadence
   if (rule.status === 'check') {
-    return 'No confirmed release day or time is published here, on purpose: guessing one could send you to the portal on the wrong day.'
+    return tpl('cadenceCheck', {}, 'No confirmed release day or time is published here, on purpose: guessing one could send you to the portal on the wrong day.')
   }
   switch (c.kind) {
     case 'monthly':
-      return `Pattern from recent notices: usually opens on day ${c.day} of the month at ${timeLabel(c.hour, c.minute)}, for darshan about ${c.monthsAhead} month${c.monthsAhead === 1 ? '' : 's'} ahead. The trust confirms each month's exact dates about a week ahead.`
+      return tpl('cadenceMonthly', { day: c.day, time: timeLabel(c.hour, c.minute), months: c.monthsAhead }, `Pattern from recent notices: usually opens on day ${c.day} of the month at ${timeLabel(c.hour, c.minute)}, for darshan about ${c.monthsAhead} month${c.monthsAhead === 1 ? '' : 's'} ahead. The trust confirms each month's exact dates about a week ahead.`)
     case 'monthStart':
-      return `Pattern from recent notices: usually opens on day 1 of the month at ${timeLabel(c.hour, c.minute)}, for darshan about ${c.monthsAhead} month${c.monthsAhead === 1 ? '' : 's'} ahead.`
+      return tpl('cadenceMonthStart', { time: timeLabel(c.hour, c.minute), months: c.monthsAhead }, `Pattern from recent notices: usually opens on day 1 of the month at ${timeLabel(c.hour, c.minute)}, for darshan about ${c.monthsAhead} month${c.monthsAhead === 1 ? '' : 's'} ahead.`)
     case 'daily':
-      return `Daily pattern: check around ${timeLabel(c.hour, c.minute)} for ${c.forLabel}.`
+      return tpl('cadenceDaily', { time: timeLabel(c.hour, c.minute), label: localizeLabel ? localizeLabel(c.forLabel) : c.forLabel }, `Daily pattern: check around ${timeLabel(c.hour, c.minute)} for ${c.forLabel}.`)
     case 'daysAhead':
-      return `Booking window about ${c.days} days ahead of the visit date.`
+      return tpl('cadenceDaysAhead', { days: c.days }, `Booking window about ${c.days} days ahead of the visit date.`)
     case 'fixed':
-      return `Reported opening: ${c.day} ${MONTHS[c.month - 1]} ${c.year} at ${timeLabel(c.hour, c.minute)}, for ${c.forLabel}.`
+      return tpl('cadenceFixed', { day: c.day, month: MONTHS[c.month - 1], year: c.year, time: timeLabel(c.hour, c.minute), label: localizeLabel ? localizeLabel(c.forLabel) : c.forLabel }, `Reported opening: ${c.day} ${MONTHS[c.month - 1]} ${c.year} at ${timeLabel(c.hour, c.minute)}, for ${c.forLabel}.`)
     default:
       return ''
   }
 }
 
-function templeNav(temples, currentId) {
+function templeNav(temples, currentId, locale = 'en', names, heading) {
+  const short = (t) => names?.temples?.[t.id]?.short ?? t.shortName
   const items = temples
     .map((t) =>
       t.id === currentId
-        ? `<li><strong aria-current="page">${escapeHtml(t.shortName)}</strong></li>`
-        : `<li><a href="/temple/${t.id}/">${escapeHtml(t.shortName)}</a></li>`,
+        ? `<li><strong aria-current="page">${escapeHtml(short(t))}</strong></li>`
+        : `<li><a href="${templePath(locale, t.id)}">${escapeHtml(short(t))}</a></li>`,
     )
     .join('\n')
-  return `<nav aria-label="All temple guides"><h2>All 20 temple guides</h2><ul class="temple-nav">${items}</ul></nav>`
+  return `<nav aria-label="${escapeHtml(heading ?? 'All temple guides')}"><h2>${escapeHtml(heading ?? 'All 20 temple guides')}</h2><ul class="temple-nav">${items}</ul></nav>`
 }
 
-function head({ title, description, canonical }) {
+const LANG_LABELS = { en: 'English', ta: 'தமிழ்', te: 'తెలుగు', hi: 'हिन्दी', kn: 'ಕನ್ನಡ', mr: 'मराठी', bn: 'বাংলা' }
+function langNav(locale, pathFor) {
+  const links = LOCALES.map((l) =>
+    l === locale
+      ? `<strong aria-current="true" lang="${l}">${LANG_LABELS[l]}</strong>`
+      : `<a href="${pathFor(l)}" lang="${l}">${LANG_LABELS[l]}</a>`,
+  ).join(' · ')
+  return `<nav aria-label="Language"><p>${links}</p></nav>`
+}
+
+export const LOCALES = ['en', 'ta', 'te', 'hi', 'kn', 'mr', 'bn']
+const OG_LOCALE = { en: 'en_IN', ta: 'ta_IN', te: 'te_IN', hi: 'hi_IN', kn: 'kn_IN', mr: 'mr_IN', bn: 'bn_IN' }
+
+export function templePath(locale, id) {
+  return locale === 'en' ? `/temple/${id}/` : `/${locale}/temple/${id}/`
+}
+export function templesIndexPath(locale) {
+  return locale === 'en' ? '/temples/' : `/${locale}/temples/`
+}
+function hreflangLinks(pathFor) {
+  return [
+    ...LOCALES.map((l) => `<link rel="alternate" hreflang="${l}" href="${SITE_URL}${pathFor(l)}">`),
+    `<link rel="alternate" hreflang="x-default" href="${SITE_URL}${pathFor('en')}">`,
+  ].join('\n')
+}
+
+function head({ title, description, canonical, locale = 'en', alternates = '' }) {
   return `<!doctype html>
-<html lang="en">
+<html lang="${locale}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(description)}">
-<link rel="canonical" href="${canonical}">
+<link rel="canonical" href="${canonical}">\n${alternates}
 <meta property="og:title" content="${escapeHtml(title)}">
 <meta property="og:description" content="${escapeHtml(description)}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${canonical}">
 <meta property="og:site_name" content="Darshan Slot">
-<meta property="og:locale" content="en_IN">
+<meta property="og:locale" content="${OG_LOCALE[locale] ?? 'en_IN'}">
 <meta property="og:image" content="${SITE_URL}/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#7a1f2b">
@@ -117,10 +152,19 @@ function head({ title, description, canonical }) {
 </head>`
 }
 
-export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new Date() } = {}) {
-  const canonical = `${SITE_URL}/temple/${temple.id}/`
-  const title = `${temple.name} — Darshan Quota, Dress Code & Official Booking | Darshan Slot`
-  const description = `${temple.shortName}, ${temple.city}: darshan quota status, dress code, ID rules and the ${portalLabel(temple)} (${temple.officialDomain}). Independent guide; book only on the official site.`
+export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new Date(), locale = 'en', dict, names, prose } = {}) {
+  const tpl = (key, vars, english) => fill(prose?.templates?.[key] ?? english, vars)
+  const d = (key, english) => dict?.[key] ?? english
+  const native = names?.temples?.[temple.id]
+  const p = prose?.temples?.[temple.id]
+  const field = (f) => p?.[f] ?? temple[f]
+  const displayName = native?.name ?? temple.name
+  const short = native?.short ?? temple.shortName
+  const place = native?.place ?? `${temple.city}, ${temple.state}`
+  const deity = native?.deity ?? temple.deity
+  const canonical = `${SITE_URL}${templePath(locale, temple.id)}`
+  const title = tpl('guideTitle', { temple: displayName }, `${temple.name} — Darshan Quota, Dress Code & Official Booking | Darshan Slot`)
+  const description = tpl('guideDescription', { temple: short, place, domain: temple.officialDomain }, `${temple.shortName}, ${temple.city}: darshan quota status, dress code, ID rules and the ${portalLabel(temple)} (${temple.officialDomain}). Independent guide; book only on the official site.`)
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -129,11 +173,11 @@ export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new
         name: title,
         url: canonical,
         description,
-        inLanguage: 'en-IN',
+        inLanguage: locale === 'en' ? 'en-IN' : `${locale}-IN`,
         isPartOf: { '@type': 'WebSite', name: 'Darshan Slot', url: `${SITE_URL}/` },
         about: {
           '@type': 'PlaceOfWorship',
-          name: temple.name,
+          name: displayName,
           address: { '@type': 'PostalAddress', addressLocality: temple.city, addressRegion: temple.state, addressCountry: 'IN' },
           url: temple.officialUrl,
         },
@@ -142,8 +186,8 @@ export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new
         '@type': 'BreadcrumbList',
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Darshan Slot', item: `${SITE_URL}/` },
-          { '@type': 'ListItem', position: 2, name: 'Temple guides', item: `${SITE_URL}/temples/` },
-          { '@type': 'ListItem', position: 3, name: temple.shortName, item: canonical },
+          { '@type': 'ListItem', position: 2, name: tpl('guideAll', {}, 'Temple guides'), item: `${SITE_URL}${templesIndexPath(locale)}` },
+          { '@type': 'ListItem', position: 3, name: short, item: canonical },
         ],
       },
     ],
@@ -151,59 +195,60 @@ export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new
   const quotas = temple.quotas
     .map(
       (rule) => `<article class="quota">
-<h3>${escapeHtml(rule.title)}</h3>
-<p class="status"><strong>Status:</strong> ${escapeHtml(statusLabel(rule, now))}</p>
-<p>${escapeHtml(rule.detail)}</p>
-<p>${escapeHtml(cadenceLabel(rule))}</p>
-${rule.source ? `<p class="source"><strong>Source:</strong> ${escapeHtml(rule.source)}</p>` : ''}
+<h3>${escapeHtml(names?.quotaTitles?.[rule.id] ?? rule.title)}</h3>
+<p class="status"><strong>${escapeHtml(tpl('guideStatus', {}, 'Status:'))}</strong> ${escapeHtml(statusLabel(rule, now, prose?.templates))}</p>
+<p>${escapeHtml(names?.quotaDetails?.[rule.id] ?? rule.detail)}</p>
+<p>${escapeHtml(cadenceLabel(rule, prose?.templates, (label) => names?.forLabels?.[label] ?? label))}</p>
+${rule.source ? `<p class="source"><strong>${escapeHtml(tpl('guideSource', {}, 'Source:'))}</strong> ${escapeHtml(prose?.quotaSources?.[rule.source] ?? rule.source)}</p>` : ''}
 </article>`,
     )
     .join('\n')
   const festivals = temple.peakFestivals
-    .map((f) => `<li><strong>${escapeHtml(f.name)}</strong> (${escapeHtml(f.start)} to ${escapeHtml(f.end)}) — expected crowd level: ${escapeHtml(f.level)}. Planning guidance only, not live crowd data.</li>`)
+    .map((f) => `<li>${escapeHtml(tpl('guideFestivalLine', { name: prose?.festivalNames?.[f.name] ?? f.name, start: f.start, end: f.end, level: tpl(`crowd${f.level[0].toUpperCase()}${f.level.slice(1)}`, {}, f.level) }, `${f.name} (${f.start} to ${f.end}) — expected crowd level: ${f.level}. Planning guidance only, not live crowd data.`))}</li>`)
     .join('\n')
-  const checklist = temple.checklist.map((item) => `<li>${escapeHtml(item)}</li>`).join('\n')
+  const checklist = (p?.checklist ?? temple.checklist).map((item) => `<li>${escapeHtml(item)}</li>`).join('\n')
 
-  return `${head({ title, description, canonical })}
+  return `${head({ title, description, canonical, locale, alternates: hreflangLinks((l) => templePath(l, temple.id)) })}
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header><p class="kicker">Darshan Slot · independent temple quota guide</p>
-<p><a href="/">Home</a> · <a href="/temples/">All temple guides</a> · <a href="/?temple=${temple.id}">Open interactive planner</a></p><nav aria-label="Language / भाषा"><p>Planner in your language: <a href="/?lang=ta" lang="ta">தமிழ்</a> · <a href="/?lang=te" lang="te">తెలుగు</a> · <a href="/?lang=hi" lang="hi">हिन्दी</a> · <a href="/?lang=kn" lang="kn">ಕನ್ನಡ</a> · <a href="/?lang=mr" lang="mr">मराठी</a> · <a href="/?lang=bn" lang="bn">বাংলা</a> · <a href="/">English</a>. This guide page is in English.</p></nav></header>
+<a class="skip" href="#main">${escapeHtml(d('skipToMain', 'Skip to content'))}</a>
+<header><p class="kicker">${escapeHtml(tpl('guideKicker', {}, 'Darshan Slot · independent temple quota guide'))}</p>
+<p><a href="/">${escapeHtml(tpl('guideHome', {}, 'Home'))}</a> · <a href="${templesIndexPath(locale)}">${escapeHtml(tpl('guideAll', {}, 'All temple guides'))}</a> · <a href="/?temple=${temple.id}${locale === 'en' ? '' : `&lang=${locale}`}">${escapeHtml(tpl('guidePlanner', {}, 'Open interactive planner'))}</a></p>${langNav(locale, (l) => templePath(l, temple.id))}</header>
 <main id="main">
-<h1>${escapeHtml(temple.name)}</h1>
-<p class="meta">${escapeHtml(temple.city)}, ${escapeHtml(temple.state)} · ${escapeHtml(temple.deity)}</p>
-<p>${escapeHtml(temple.summary)}</p>
-<p class="official"><a class="btn" href="${escapeHtml(temple.officialUrl)}" target="_blank" rel="noopener noreferrer">${temple.domainUnconfirmed ? 'Listed site, not confirmed as official' : 'Book only on the official portal'}: ${escapeHtml(temple.officialDomain)} ↗</a></p>
-<p>${escapeHtml(temple.officialNote)}</p>
-<p class="reviewed">Rules last reviewed ${escapeHtml(lastReviewedLabel)}. Source for booking rules: the official portal above.</p>
+<h1>${escapeHtml(displayName)}</h1>
+${locale !== 'en' ? `<p class="orig-name" lang="en">${escapeHtml(temple.name)}</p>` : ''}
+<p class="meta">${escapeHtml(place)} · ${escapeHtml(deity)}</p>
+<p>${escapeHtml(field('summary'))}</p>
+<p class="official"><a class="btn" href="${escapeHtml(temple.officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(tpl(temple.domainUnconfirmed ? 'guideListedSite' : 'guideBookOnly', { domain: temple.officialDomain }, `${temple.domainUnconfirmed ? 'Listed site, not confirmed as official' : 'Book only on the official portal'}: ${temple.officialDomain} ↗`))}</a></p>
+<p>${escapeHtml(field('officialNote'))}</p>
+<p class="reviewed">${escapeHtml(tpl('guideReviewed', { date: lastReviewedLabel }, `Rules last reviewed ${lastReviewedLabel}. Source for booking rules: the official portal above.`))}</p>
 
-<h2>Darshan quota status</h2>
+<h2>${escapeHtml(tpl('guideQuotaStatus', {}, 'Darshan quota status'))}</h2>
 ${quotas}
 
-<h2>Before you go</h2>
+<h2>${escapeHtml(tpl('guideBeforeYouGo', {}, 'Before you go'))}</h2>
 <dl>
-<dt>Dress code</dt><dd>${escapeHtml(temple.dressCode)}</dd>
-<dt>ID proof</dt><dd>${escapeHtml(temple.idProof)}</dd>
-<dt>Mobile / camera / locker</dt><dd>${escapeHtml(temple.lockerRules)}</dd>
-<dt>Darshan timings</dt><dd>${escapeHtml(temple.darshanTimings)}</dd>
-<dt>Free darshan</dt><dd>${escapeHtml(temple.freeDarshan)}</dd>
-<dt>Booking notes</dt><dd>${escapeHtml(temple.bookingNotes)}</dd>
-<dt>Nearest railway station</dt><dd>${escapeHtml(temple.nearestRail)}</dd>
-<dt>Nearest airport</dt><dd>${escapeHtml(temple.nearestAirport)}</dd>
-<dt>Crowd notes</dt><dd>${escapeHtml(temple.crowdNotes)}</dd>
+<dt>${escapeHtml(d('dressCode', 'Dress code'))}</dt><dd>${escapeHtml(field('dressCode'))}</dd>
+<dt>${escapeHtml(d('idProof', 'ID proof'))}</dt><dd>${escapeHtml(field('idProof'))}</dd>
+<dt>${escapeHtml(d('lockerRules', 'Mobile / camera / locker'))}</dt><dd>${escapeHtml(field('lockerRules'))}</dd>
+<dt>${escapeHtml(d('darshanTimings', 'Darshan timings'))}</dt><dd>${escapeHtml(field('darshanTimings'))}</dd>
+<dt>${escapeHtml(tpl('guideFreeDarshan', {}, 'Free darshan'))}</dt><dd>${escapeHtml(field('freeDarshan'))}</dd>
+<dt>${escapeHtml(tpl('guideBookingNotes', {}, 'Booking notes'))}</dt><dd>${escapeHtml(field('bookingNotes'))}</dd>
+<dt>${escapeHtml(d('nearestTrain', 'Nearest railway station'))}</dt><dd>${escapeHtml(field('nearestRail'))}</dd>
+<dt>${escapeHtml(d('nearestAirport', 'Nearest airport'))}</dt><dd>${escapeHtml(field('nearestAirport'))}</dd>
+<dt>${escapeHtml(tpl('guideCrowdNotes', {}, 'Crowd notes'))}</dt><dd>${escapeHtml(field('crowdNotes'))}</dd>
 </dl>
 
-<h2>Peak festival windows</h2>
+<h2>${escapeHtml(tpl('guidePeakFestivals', {}, 'Peak festival windows'))}</h2>
 <ul>${festivals}</ul>
-<p>Festival windows are planning guidance from past patterns, not official announcements or live crowd levels. Confirm dates and restrictions on the official portal.</p>
+<p>${escapeHtml(tpl('guideFestivalNote', {}, 'Festival windows are planning guidance from past patterns, not official announcements or live crowd levels. Confirm dates and restrictions on the official portal.'))}</p>
 
-<h2>Devotee checklist</h2>
+<h2>${escapeHtml(d('checklistTitle', 'Devotee checklist'))}</h2>
 <ul>${checklist}</ul>
 
-${templeNav(temples, temple.id)}
+${templeNav(temples, temple.id, locale, names, tpl('guideAll', {}, 'All 20 temple guides'))}
 </main>
 <footer>
-<p>${escapeHtml(DISCLAIMER)}</p>
+<p>${escapeHtml(tpl('guideDisclaimer', {}, DISCLAIMER))}</p>
 <p>Darshan Slot — A Shenick Jain Product · <a href="/">darshanslot.vercel.app</a></p>
 </footer>
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
@@ -212,26 +257,27 @@ ${templeNav(temples, temple.id)}
 `
 }
 
-export function renderTemplesIndex(temples, { lastReviewedLabel } = {}) {
-  const canonical = `${SITE_URL}/temples/`
-  const title = '20 Temple Darshan Guides — Quota Status & Official Portals | Darshan Slot'
-  const description = 'Readable guides for 20 major Indian shrines: darshan quota status, dress code, ID rules and verified official booking portals. Independent; no agents, no ticket sales.'
+export function renderTemplesIndex(temples, { lastReviewedLabel, locale = 'en', dict, names, prose } = {}) {
+  const tpl = (key, vars, english) => fill(prose?.templates?.[key] ?? english, vars)
+  const canonical = `${SITE_URL}${templesIndexPath(locale)}`
+  const title = tpl('guideIndexTitle', {}, '20 Temple Darshan Guides — Quota Status & Official Portals | Darshan Slot')
+  const description = tpl('guideIndexBody', { date: lastReviewedLabel }, 'Readable guides for 20 major Indian shrines: darshan quota status, dress code, ID rules and verified official booking portals. Independent; no agents, no ticket sales.')
   const items = temples
     .map(
-      (t) => `<li><a href="/temple/${t.id}/"><strong>${escapeHtml(t.shortName)}</strong></a> — ${escapeHtml(t.city)}, ${escapeHtml(t.state)} · ${portalLabel(t)}: ${escapeHtml(t.officialDomain)}</li>`,
+      (t) => `<li><a href="${templePath(locale, t.id)}"><strong>${escapeHtml(names?.temples?.[t.id]?.short ?? t.shortName)}</strong></a> — ${escapeHtml(names?.temples?.[t.id]?.place ?? `${t.city}, ${t.state}`)} · ${escapeHtml(t.officialDomain)}</li>`,
     )
     .join('\n')
-  return `${head({ title, description, canonical })}
+  return `${head({ title, description, canonical, locale, alternates: hreflangLinks((l) => templesIndexPath(l)) })}
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<header><p class="kicker">Darshan Slot · independent temple quota guide</p>
-<p><a href="/">Home</a></p><nav aria-label="Language / भाषा"><p>Planner in your language: <a href="/?lang=ta" lang="ta">தமிழ்</a> · <a href="/?lang=te" lang="te">తెలుగు</a> · <a href="/?lang=hi" lang="hi">हिन्दी</a> · <a href="/?lang=kn" lang="kn">ಕನ್ನಡ</a> · <a href="/?lang=mr" lang="mr">मराठी</a> · <a href="/?lang=bn" lang="bn">বাংলা</a> · <a href="/">English</a>. This guide page is in English.</p></nav></header>
+<a class="skip" href="#main">${escapeHtml(dict?.skipToMain ?? 'Skip to content')}</a>
+<header><p class="kicker">${escapeHtml(tpl('guideKicker', {}, 'Darshan Slot · independent temple quota guide'))}</p>
+<p><a href="/">${escapeHtml(tpl('guideHome', {}, 'Home'))}</a></p>${langNav(locale, (l) => templesIndexPath(l))}</header>
 <main id="main">
-<h1>Temple darshan guides</h1>
-<p>Quota status, dress code, ID rules and the verified official booking portal for 20 major Indian shrines. Rules last reviewed ${escapeHtml(lastReviewedLabel)}.</p>
+<h1>${escapeHtml(tpl('guideIndexHeading', {}, 'Temple darshan guides'))}</h1>
+<p>${escapeHtml(tpl('guideIndexBody', { date: lastReviewedLabel }, `Quota status, dress code, ID rules and the verified official booking portal for 20 major Indian shrines. Rules last reviewed ${lastReviewedLabel}.`))}</p>
 <ul class="index-list">${items}</ul>
 </main>
-<footer><p>${escapeHtml(DISCLAIMER)}</p></footer>
+<footer><p>${escapeHtml(tpl('guideDisclaimer', {}, DISCLAIMER))}</p></footer>
 </body>
 </html>
 `
@@ -240,13 +286,23 @@ export function renderTemplesIndex(temples, { lastReviewedLabel } = {}) {
 export function renderSitemap(temples, lastmod) {
   const urls = [
     { loc: `${SITE_URL}/`, priority: '1.0' },
-    { loc: `${SITE_URL}/temples/`, priority: '0.9' },
-    ...temples.map((t) => ({ loc: `${SITE_URL}/temple/${t.id}/`, priority: t.flagship ? '0.9' : '0.8' })),
+    ...LOCALES.map((l) => ({ loc: `${SITE_URL}${templesIndexPath(l)}`, priority: '0.9' })),
+    ...LOCALES.flatMap((l) =>
+      temples.map((t) => ({ loc: `${SITE_URL}${templePath(l, t.id)}`, priority: t.flagship ? '0.9' : '0.8' })),
+    ),
   ]
   const body = urls
-    .map((u) => `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <priority>${u.priority}</priority>\n  </url>`)
+    .map((u) => `  <url>
+    <loc>${u.loc}</loc>
+    <lastmod>${lastmod}</lastmod>
+    <priority>${u.priority}</priority>
+  </url>`)
     .join('\n')
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${body}
+</urlset>
+`
 }
 
 /** Static content for the home #root; React replaces it when the app loads. */
@@ -295,13 +351,41 @@ async function main() {
   )
   if (!Array.isArray(TEMPLES) || TEMPLES.length === 0) throw new Error('No temples loaded for prerender')
 
-  for (const temple of TEMPLES) {
-    const dir = join(dist, 'temple', temple.id)
-    await mkdir(dir, { recursive: true })
-    await writeFile(join(dir, 'index.html'), renderTemplePage(temple, TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL }))
+  // Localized static guides: /<lang>/temple/<id>/ + /<lang>/temples/ for
+  // ta/te/hi/kn/mr/bn, fully translated prose + chrome, hreflang alternates.
+  const localeData = { en: {} }
+  for (const locale of LOCALES.slice(1)) {
+    const cap = locale[0].toUpperCase() + locale.slice(1)
+    const [dictModule, namesModule, proseModule] = await Promise.all([
+      import(pathToFileURL(join(root, `src/i18n/${locale}.ts`)).href),
+      import(pathToFileURL(join(root, `src/i18n/names-${locale}.ts`)).href),
+      import(pathToFileURL(join(root, `src/i18n/prose-${locale}.ts`)).href),
+    ])
+    localeData[locale] = {
+      dict: dictModule[locale],
+      names: namesModule[`names${cap}`],
+      prose: proseModule[`prose${cap}`],
+    }
+    if (!localeData[locale].prose) throw new Error(`Missing prose overlay for ${locale}`)
   }
-  await mkdir(join(dist, 'temples'), { recursive: true })
-  await writeFile(join(dist, 'temples', 'index.html'), renderTemplesIndex(TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL }))
+
+  for (const locale of LOCALES) {
+    const data = localeData[locale]
+    for (const temple of TEMPLES) {
+      const dir = locale === 'en' ? join(dist, 'temple', temple.id) : join(dist, locale, 'temple', temple.id)
+      await mkdir(dir, { recursive: true })
+      await writeFile(
+        join(dir, 'index.html'),
+        renderTemplePage(temple, TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL, locale, ...data }),
+      )
+    }
+    const indexDir = locale === 'en' ? join(dist, 'temples') : join(dist, locale, 'temples')
+    await mkdir(indexDir, { recursive: true })
+    await writeFile(
+      join(indexDir, 'index.html'),
+      renderTemplesIndex(TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL, locale, ...data }),
+    )
+  }
   await writeFile(join(dist, 'temple.css'), TEMPLE_CSS)
   await writeFile(join(dist, 'sitemap.xml'), renderSitemap(TEMPLES, DATA_LAST_REVIEWED))
 
@@ -319,7 +403,7 @@ async function main() {
   if (!sw.includes('/*__PRECACHE__*/[]')) throw new Error('dist/sw.js precache placeholder not found')
   await writeFile(swPath, sw.replace('/*__PRECACHE__*/[]', JSON.stringify(precache)))
 
-  console.log(`Prerendered ${TEMPLES.length} temple pages + index, sitemap, home fallback, SW precache.`)
+  console.log(`Prerendered ${TEMPLES.length} temple pages x ${LOCALES.length} languages + indexes, sitemap, home fallback, SW precache (English guides only; localized guides cached on visit).`)
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

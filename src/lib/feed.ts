@@ -1,5 +1,6 @@
 import type { Temple, UpcomingQuota } from '../types'
 import { buildQuotaBundleIcs } from './ics'
+import { proseTemplate, type Locale } from '../i18n'
 import { formatIstDateTime } from './ist'
 import { nextOpening } from './quota'
 
@@ -43,10 +44,9 @@ export function feedQuotas(temples: Temple[], from: Date, horizonDays = 186): Up
   return items.sort((a, b) => a.opensAt.getTime() - b.opensAt.getTime())
 }
 
-export function feedIcs(temples: Temple[], name: string, from: Date): string {
+export function feedIcs(temples: Temple[], name: string, from: Date, locale: Locale = 'en'): string {
   return buildQuotaBundleIcs(feedQuotas(temples, from), from, {
     name,
-    description:
-      'Expected darshan and seva quota openings in IST from Darshan Slot. The temple trust confirms each date; book only on the official site.',
-  })
+    description: proseTemplate(locale, 'feedDescription', {}, 'Expected darshan and seva quota openings in IST from Darshan Slot. The temple trust confirms each date; book only on the official site.'),
+  }, locale)
 }
