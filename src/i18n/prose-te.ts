@@ -612,6 +612,12 @@ export const proseTe: LocaleProse = {
     shareShort: '{temple}: {opening} {domain}లో మాత్రమే బుక్ చేయండి.',
     icsPrefixCheck: 'అధికారిక సైట్‌ను తనిఖీ చేయండి: ',
     icsPrefixExpected: 'అంచనా: ',
+    icsPrefixReported: 'నివేదించబడింది: ',
+    icsPrefixConfirmed: 'నిర్ధారించబడింది: ',
+    icsReportedDescription: 'పత్రికలు నివేదించాయి, ట్రస్ట్ ఇంకా నిర్ధారించలేదు: {label} కోసం {title}.',
+    icsConfirmedDescription: 'ట్రస్ట్ నిర్ధారించింది: {label} కోసం {title}.',
+    icsSourceLink: 'మూలం: {url}',
+    guideSourceLink: 'మూలాన్ని చదవండి',
     icsCheckDescription:
       '{title} — {label} కోసం రోజువారీ తనిఖీ రిమైండర్. ఇది నిర్ధారించబడిన కోటా తెరుచుకోవడం కాదు; అధికారిక పోర్టల్‌ను తనిఖీ చేయండి.',
     feedDescription:

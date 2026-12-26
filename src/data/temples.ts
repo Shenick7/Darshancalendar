@@ -46,6 +46,7 @@ export const TEMPLES: Temple[] = [
         status: 'expected',
         source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
         sourceKind: 'past-official-notices',
+        sourceUrl: 'https://www.thehansindia.com/news/cities/tirupathi/ttd-online-quota-for-march-to-be-released-from-dec-19-1151087',
         cadence: { kind: 'monthly', day: 19, hour: 10, minute: 0, monthsAhead: 3 },
       },
       {
@@ -55,6 +56,7 @@ export const TEMPLES: Temple[] = [
         status: 'expected',
         source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
         sourceKind: 'past-official-notices',
+        sourceUrl: 'https://www.thehansindia.com/news/cities/tirupathi/ttd-online-quota-for-march-to-be-released-from-dec-19-1151087',
         cadence: { kind: 'monthly', day: 22, hour: 10, minute: 0, monthsAhead: 3 },
       },
       {
@@ -64,6 +66,7 @@ export const TEMPLES: Temple[] = [
         status: 'expected',
         source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
         sourceKind: 'past-official-notices',
+        sourceUrl: 'https://www.thehansindia.com/news/cities/tirupathi/ttd-online-quota-for-march-to-be-released-from-dec-19-1151087',
         cadence: { kind: 'monthly', day: 22, hour: 15, minute: 0, monthsAhead: 3 },
       },
       {
@@ -73,6 +76,7 @@ export const TEMPLES: Temple[] = [
         status: 'expected',
         source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
         sourceKind: 'past-official-notices',
+        sourceUrl: 'https://www.thehansindia.com/news/cities/tirupathi/ttd-online-quota-for-march-to-be-released-from-dec-19-1151087',
         cadence: { kind: 'monthly', day: 23, hour: 10, minute: 0, monthsAhead: 3 },
       },
       {
@@ -82,6 +86,7 @@ export const TEMPLES: Temple[] = [
         status: 'expected',
         source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
         sourceKind: 'past-official-notices',
+        sourceUrl: 'https://www.thehansindia.com/news/cities/tirupathi/ttd-online-quota-for-march-to-be-released-from-dec-19-1151087',
         cadence: { kind: 'monthly', day: 23, hour: 11, minute: 0, monthsAhead: 3 },
       },
       {
@@ -91,6 +96,7 @@ export const TEMPLES: Temple[] = [
         status: 'expected',
         source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
         sourceKind: 'past-official-notices',
+        sourceUrl: 'https://www.thehansindia.com/news/cities/tirupathi/ttd-online-quota-for-march-to-be-released-from-dec-19-1151087',
         cadence: { kind: 'monthly', day: 23, hour: 15, minute: 0, monthsAhead: 3 },
       },
       {
@@ -100,6 +106,7 @@ export const TEMPLES: Temple[] = [
         status: 'expected',
         source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
         sourceKind: 'past-official-notices',
+        sourceUrl: 'https://www.thehansindia.com/news/cities/tirupathi/ttd-online-quota-for-march-to-be-released-from-dec-19-1151087',
         cadence: { kind: 'monthly', day: 24, hour: 10, minute: 0, monthsAhead: 3 },
       },
       {
@@ -109,6 +116,7 @@ export const TEMPLES: Temple[] = [
         status: 'expected',
         source: 'based on TTD’s Nov and Dec 2026 notices; TTD confirms each month’s dates about a week ahead',
         sourceKind: 'past-official-notices',
+        sourceUrl: 'https://www.thehansindia.com/news/cities/tirupathi/ttd-online-quota-for-march-to-be-released-from-dec-19-1151087',
         cadence: { kind: 'monthly', day: 24, hour: 15, minute: 0, monthsAhead: 3 },
       },
       {
@@ -409,6 +417,7 @@ export const TEMPLES: Temple[] = [
         status: 'expected',
         source: 'reported by Kerala Kaumudi on 22 Dec 2026; confirm on sabarimalaonline.org',
         sourceKind: 'news-report',
+        sourceUrl: 'https://keralakaumudi.com/kerala/general/sabarimala-makaravilakku-virtual-booking-30000-slots-1840025',
         cadence: { kind: 'fixed', year: 2026, month: 12, day: 26, hour: 10, minute: 0, forLabel: '30 Dec – 14 Jan darshan' },
       },
       {

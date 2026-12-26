@@ -626,6 +626,12 @@ export const proseKn: LocaleProse = {
     shareShort: '{temple}: {opening} {domain} ನಲ್ಲಿ ಮಾತ್ರ ಬುಕ್ ಮಾಡಿ.',
     icsPrefixCheck: 'ಅಧಿಕೃತ ಸೈಟ್ ಪರಿಶೀಲಿಸಿ: ',
     icsPrefixExpected: 'ನಿರೀಕ್ಷಿತ: ',
+    icsPrefixReported: 'ವರದಿಯಾಗಿದೆ: ',
+    icsPrefixConfirmed: 'ಖಚಿತಪಡಿಸಲಾಗಿದೆ: ',
+    icsReportedDescription: 'ಪತ್ರಿಕೆಗಳಲ್ಲಿ ವರದಿಯಾಗಿದೆ, ಟ್ರಸ್ಟ್ ಇನ್ನೂ ಖಚಿತಪಡಿಸಿಲ್ಲ: {label} ಗಾಗಿ {title}.',
+    icsConfirmedDescription: 'ಟ್ರಸ್ಟ್ ಖಚಿತಪಡಿಸಿದೆ: {label} ಗಾಗಿ {title}.',
+    icsSourceLink: 'ಮೂಲ: {url}',
+    guideSourceLink: 'ಮೂಲವನ್ನು ಓದಿ',
     icsCheckDescription:
       '{title} — {label} ಗಾಗಿ ದೈನಂದಿನ ಪರಿಶೀಲನೆ ಜ್ಞಾಪನೆ. ಇದು ಖಚಿತಪಡಿಸಿದ ಕೋಟಾ ತೆರೆಯುವಿಕೆಯಲ್ಲ; ಅಧಿಕೃತ ಪೋರ್ಟಲ್ ಪರಿಶೀಲಿಸಿ.',
     feedDescription:

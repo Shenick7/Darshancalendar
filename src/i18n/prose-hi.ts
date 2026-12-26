@@ -636,6 +636,12 @@ export const proseHi: LocaleProse = {
     shareShort: '{temple}: {opening} केवल {domain} पर बुक करें।',
     icsPrefixCheck: 'आधिकारिक साइट जाँचें: ',
     icsPrefixExpected: 'अपेक्षित: ',
+    icsPrefixReported: 'रिपोर्ट के अनुसार: ',
+    icsPrefixConfirmed: 'पुष्टि हुई: ',
+    icsReportedDescription: 'प्रेस में रिपोर्ट, ट्रस्ट ने अभी पुष्टि नहीं की: {label} के लिए {title}।',
+    icsConfirmedDescription: 'ट्रस्ट ने पुष्टि की: {label} के लिए {title}।',
+    icsSourceLink: 'स्रोत: {url}',
+    guideSourceLink: 'स्रोत पढ़ें',
     icsCheckDescription:
       '{title} — {label} के लिए दैनिक जाँच रिमाइंडर। यह पुष्ट कोटा खुलना नहीं है; आधिकारिक पोर्टल जाँचें।',
     feedDescription:

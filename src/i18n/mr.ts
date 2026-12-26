@@ -298,6 +298,7 @@ export const mr: Dictionary = {
   calToday: 'आज',
   calForState: '{label} साठी · {state}',
   calSource: 'स्रोत: {source}',
+  sourceLink: 'स्रोत वाचा',
   calAddReminder: 'आठवण जोडा (.ics)',
   calTempleDetails: 'मंदिराचा तपशील',
   calEmptyAwaiting: 'अधिकृत घोषणेच्या प्रतीक्षेत. या मंदिराने तारीख असलेली अशी कोणतीही प्रसिद्धी केलेली नाही ज्याची आम्ही खात्री देऊ शकतो.',

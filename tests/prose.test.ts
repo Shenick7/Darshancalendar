@@ -39,7 +39,8 @@ const FIELDS = [
 const TEMPLATE_KEYS = [
   'shareTitle', 'shareNext', 'shareVerbCheck', 'shareVerbExpected', 'shareBookOnly',
   'shareReminders', 'shareOpening', 'shareFallback', 'shareShort', 'icsPrefixCheck',
-  'icsPrefixExpected', 'icsCheckDescription', 'feedDescription', 'proseNote',
+  'icsPrefixExpected', 'icsPrefixReported', 'icsPrefixConfirmed', 'icsReportedDescription',
+  'icsConfirmedDescription', 'icsSourceLink', 'guideSourceLink', 'icsCheckDescription', 'feedDescription', 'proseNote',
   'icsExpectedDescription', 'icsBookOnly', 'icsReminder', 'icsAlarmDay', 'icsAlarm15',
   'gcalCheck', 'guideTitle', 'guideDescription', 'guideKicker', 'guideHome', 'guideAll',
   'guidePlanner', 'guideQuotaStatus', 'guideBeforeYouGo', 'guideFreeDarshan',

@@ -586,6 +586,12 @@ export const proseMr: LocaleProse = {
     shareShort: '{temple}: {opening} फक्त {domain} वर बुक करा.',
     icsPrefixCheck: 'अधिकृत साइट तपासा: ',
     icsPrefixExpected: 'अपेक्षित: ',
+    icsPrefixReported: 'अहवालानुसार: ',
+    icsPrefixConfirmed: 'खात्री झाली: ',
+    icsReportedDescription: 'वृत्तपत्रांत आलेले, ट्रस्टने अजून खात्री दिलेली नाही: {label} साठी {title}.',
+    icsConfirmedDescription: 'ट्रस्टने खात्री दिली: {label} साठी {title}.',
+    icsSourceLink: 'स्रोत: {url}',
+    guideSourceLink: 'स्रोत वाचा',
     icsCheckDescription:
       '{title} — {label} साठी रोजची तपासणी आठवण. हे खात्री झालेले कोटा उघडणे नाही; अधिकृत पोर्टल तपासा.',
     feedDescription:
