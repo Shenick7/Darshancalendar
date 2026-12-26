@@ -112,6 +112,23 @@ await check('calendar: month view, day selection, filters and awaiting state', a
   await context.close()
 })
 
+await check('festival calendar: dated rows carry a status word and a source link, temple filter and undated list', async () => {
+  const { page, context, errors } = await openPage('/')
+  const fest = page.locator('#festivals')
+  await fest.scrollIntoViewIfNeeded()
+  const rows = fest.locator('.festival-row')
+  assert((await rows.count()) > 0, 'no festival rows')
+  const badges = await rows.locator('.trust').allInnerTexts()
+  assert(badges.every((b) => /Expected|Reported/.test(b)), `festival status without words: ${badges.join(', ')}`)
+  assert((await rows.locator('.source a').count()) === (await rows.count()), 'a festival row has no source link')
+  await fest.getByLabel('Show festivals at').selectOption('ayodhya')
+  assert(await fest.getByText('Ram Navami', { exact: true }).isVisible(), 'Ram Navami missing for Ayodhya')
+  await fest.getByLabel('Show festivals at').selectOption('tirumala')
+  assert(await fest.locator('details.awaiting').getByText(/Ratha Saptami 2027/).count() === 1, 'Tirumala undated list missing')
+  assert(errors.length === 0, errors.join(' | '))
+  await context.close()
+})
+
 await check('time zones: a viewer in New York still sees 10:00 am IST openings', async () => {
   const { page, context } = await openPage('/', { timezoneId: 'America/New_York' })
   const cal = page.locator('#calendar')
