@@ -2,6 +2,7 @@ import { Suspense, createContext, lazy, useCallback, useContext, useEffect, useM
 import { createPortal } from 'react-dom'
 import { PilgrimagePlanner } from './components/PilgrimagePlanner'
 import { ReleaseCalendar } from './components/ReleaseCalendar'
+import { BookingRehearsal } from './components/BookingRehearsal'
 import { TrustBadge } from './components/TrustBadge'
 import { TempleSketch } from './components/TempleSketch'
 import { YatraCardMaker } from './components/YatraCardMaker'
@@ -729,6 +730,7 @@ function TempleSheet({
             </ul>
           </div>
         ) : null}
+        <BookingRehearsal key={`rh-${temple.id}`} temple={temple} quotas={quotas} now={now} locale={locale} t={t} />
 
         {dressRule ? (
           <>
