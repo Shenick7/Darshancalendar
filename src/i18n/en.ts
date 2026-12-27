@@ -173,7 +173,7 @@ export const en = {
   rhTitle: 'Booking-day rehearsal',
   rhIntro: 'Get ready before the quota opens, then practise the steps once so booking day feels calm.',
   rhQuotaLabel: 'Which quota are you booking?',
- IST · {countdown}',
+  rhOpens: 'Opens {time} IST · {countdown}',
   rhReadyTitle: 'Before booking day',
   rhReadyAccount: 'I have signed in to {domain} once already, and I remember my login.',
   rhReadyIds: 'Every pilgrim\'s name and ID card number are written down, exactly as on the card.',
