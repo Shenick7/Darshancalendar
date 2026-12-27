@@ -43,7 +43,7 @@ export const WALKTHROUGHS: Walkthrough[] = [
     templeId: 'vaishno-devi',
     steps: [
       { icon: 'card', text: 'Register at the designated counters in Katra for your yatra card before you start. No one goes beyond the Banganga check post without it.' },
-      { icon: 'locker', text: 'Travel light. Leave extra luggage in the cloak rooms, and carry only water, light snacks, medicines, photo ID and the yatra slip.' },
+      { icon: 'locker', text: 'Travel light. Leave extra luggage in the cloak rooms, and carry only water, light snacks, medicines, photo ID and the yatra card.' },
       { icon: 'trek', text: 'Keep to the marked track, wear shoes with good grip, carry a raincoat, and rest only at the shelters. Do not set out in bad weather.' },
       { icon: 'locker', text: 'At Bhawan, put your belongings other than cash and offerings in the free cloak rooms before darshan.' },
       { icon: 'queue', text: 'Follow the announcements at Bhawan, wait for your turn and do not crowd the gates.' },
