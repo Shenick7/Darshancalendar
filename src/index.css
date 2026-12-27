@@ -1563,6 +1563,7 @@ p.glance { color: var(--muted); font-size: 15px; }
   .yatra-maker {
     display: none !important;
   }
+}
 
 /* Last checked + sources, on each temple sheet */
 .checked-sources {
