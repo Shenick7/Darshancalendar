@@ -465,6 +465,8 @@ export const en = {
   yatraUnofficial: 'Unofficial planning aid · Book only on {domain}',
   yatraCta: 'Plan yours free: {site}',
   yatraShareText: 'Our yatra to {name} on {date}. Plan yours free on Darshan Slot.',
+  yatraFocusLabel: 'What do you most want to book?',
+  yatraFocusAny: 'Show the first openings',
 } as const
 
 export type Dictionary = { [K in keyof typeof en]: string }

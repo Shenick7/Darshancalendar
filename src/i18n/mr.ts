@@ -459,4 +459,6 @@ export const mr: Dictionary = {
   yatraUnofficial: 'अनधिकृत नियोजन मदत · बुकिंग फक्त {domain} वर',
   yatraCta: 'तुमची यात्रा मोफत नियोजित करा: {site}',
   yatraShareText: '{date} रोजी {name} ची आमची यात्रा. Darshan Slot वर तुमची यात्रा मोफत नियोजित करा.',
+  yatraFocusLabel: 'तुम्हाला सर्वात जास्त काय बुक करायचे आहे?',
+  yatraFocusAny: 'सर्वात आधी उघडणारे बुकिंग दाखवा',
 }

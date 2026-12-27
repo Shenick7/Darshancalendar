@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import type { Temple } from '../types'
-import type { I18nProps } from '../i18n'
+import { quotaTitle, type I18nProps } from '../i18n'
 import type { YatraCardModel } from '../lib/yatraCard'
 
 function todayIst(now: Date, days = 0): string {
@@ -40,6 +40,9 @@ function Counter({ label, value, onChange, min = 0 }: { label: string; value: nu
  */
 export function YatraCardMaker({ temple, now, locale, t }: { temple: Temple; now: Date } & I18nProps) {
   const dateId = useId()
+  const focusId = useId()
+  const datedRules = temple.quotas.filter((rule) => rule.status === 'expected' && rule.cadence.kind !== 'fixed')
+  const [focusRuleId, setFocusRuleId] = useState('')
   const [visitDate, setVisitDate] = useState(() => todayIst(now, 30))
   const [adults, setAdults] = useState(2)
   const [seniors, setSeniors] = useState(0)
@@ -66,7 +69,7 @@ export function YatraCardMaker({ temple, now, locale, t }: { temple: Temple; now
     setBusy(true)
     try {
       const lib = await import('../lib/yatraCard')
-      const model = lib.buildYatraCardModel({ temple, visitDate, group: { adults, seniors, children }, locale, t, now: new Date() })
+      const model = lib.buildYatraCardModel({ temple, visitDate, group: { adults, seniors, children }, locale, t, now: new Date(), focusRuleId: focusRuleId || undefined })
       const rendered = await lib.renderYatraCard(model)
       setCard({ ...rendered, model })
     } catch {
@@ -107,6 +110,26 @@ export function YatraCardMaker({ temple, now, locale, t }: { temple: Temple; now
             }}
           />
         </div>
+        {datedRules.length > 1 ? (
+          <div className="yc-date">
+            <label htmlFor={focusId}>{t('yatraFocusLabel')}</label>
+            <select
+              id={focusId}
+              value={focusRuleId}
+              onChange={(event) => {
+                setFocusRuleId(event.target.value)
+                setCard(null)
+              }}
+            >
+              <option value="">{t('yatraFocusAny')}</option>
+              {datedRules.map((rule) => (
+                <option key={rule.id} value={rule.id}>
+                  {quotaTitle(locale, rule.id) ?? rule.title}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
         <Counter label={t('yatraAdults')} value={adults} onChange={(n) => (setAdults(n), setCard(null))} />
         <Counter label={t('yatraSeniors')} value={seniors} onChange={(n) => (setSeniors(n), setCard(null))} />
         <Counter label={t('yatraChildren')} value={children} onChange={(n) => (setChildren(n), setCard(null))} />

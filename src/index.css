@@ -1495,7 +1495,8 @@ p.glance { color: var(--muted); font-size: 15px; }
   gap: 0.3rem;
   font-weight: 600;
 }
-.yc-date input {
+.yc-date input,
+.yc-date select {
   min-height: 44px;
   font: inherit;
   padding: 0.3rem 0.5rem;

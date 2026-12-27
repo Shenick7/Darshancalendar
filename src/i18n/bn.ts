@@ -459,4 +459,6 @@ export const bn: Dictionary = {
   yatraUnofficial: 'অনানুষ্ঠানিক পরিকল্পনা সহায়ক · বুকিং শুধু {domain}-এ',
   yatraCta: 'বিনামূল্যে আপনার যাত্রার পরিকল্পনা করুন: {site}',
   yatraShareText: '{date} তারিখে {name}-এ আমাদের যাত্রা। Darshan Slot-এ বিনামূল্যে আপনার যাত্রার পরিকল্পনা করুন।',
+  yatraFocusLabel: 'আপনি সবচেয়ে বেশি কী বুক করতে চান?',
+  yatraFocusAny: 'সবার আগে যেগুলো খুলবে সেগুলো দেখান',
 }

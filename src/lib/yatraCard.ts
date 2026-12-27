@@ -15,7 +15,7 @@ import { wrapText } from './shareCard'
  */
 
 export const YATRA_W = 1080
-export const YATRA_H = 1350
+export const YATRA_H = 1500
 
 export interface YatraGroup {
   adults: number
@@ -92,6 +92,7 @@ export function bookingsForVisit(temple: Temple, visitDate: string, now: Date = 
 export interface YatraCardModel {
   kicker: string
   temple: string
+  fullName: string
   place: string
   sketch: ReturnType<typeof sketchFor>
   date: string
@@ -124,6 +125,8 @@ export function buildYatraCardModel(input: {
   locale: Locale
   t: Translator
   now?: Date
+  /** A booking the family cares about most; it goes first on the card. */
+  focusRuleId?: string
 }): YatraCardModel {
   const { temple, visitDate, group, locale, t } = input
   const now = input.now ?? new Date()
@@ -142,7 +145,9 @@ export function buildYatraCardModel(input: {
     group.children > 0 ? t('yatraChildrenCount', { n: group.children }) : '',
   ].filter(Boolean)
 
-  const bookings = bookingsForVisit(temple, visitDate, now, tag)
+  const allRows = bookingsForVisit(temple, visitDate, now, tag)
+  const focused = input.focusRuleId ? allRows.filter((row) => row.ruleId === input.focusRuleId) : []
+  const bookings = [...focused, ...allRows.filter((row) => !focused.includes(row))]
     .slice(0, 3)
     .map((row) => {
       const what = `${quotaTitle(locale, row.ruleId) ?? row.title} · ${trustLabel(t, trustFromSourceKind(row.sourceKind).kind)}`
@@ -162,7 +167,8 @@ export function buildYatraCardModel(input: {
 
   return {
     kicker: t('yatraKicker'),
-    temple: names.name,
+    temple: names.short,
+    fullName: names.name,
     place: `${names.place} · ${names.deity}`,
     sketch: sketchFor(temple.id),
     date,
@@ -258,13 +264,14 @@ export function drawYatraCard(ctx: CanvasRenderingContext2D, model: YatraCardMod
   ctx.fillText(model.kicker, pad, 112)
 
   ctx.fillStyle = '#ffffff'
-  ctx.font = `700 76px ${SERIF}`
-  const nameLines = wrapText(model.temple, inner - 350, measure, 2)
-  nameLines.forEach((line, index) => ctx.fillText(line, pad, 198 + index * 78))
+  ctx.font = `700 84px ${SERIF}`
+  ctx.fillText(wrapText(model.temple, inner - 350, measure, 1)[0], pad, 208)
 
   ctx.fillStyle = '#f7e6d0'
-  ctx.font = `600 32px ${SANS}`
-  ctx.fillText(wrapText(model.place, inner, measure, 1)[0], pad, bandH - 50)
+  ctx.font = `600 30px ${SANS}`
+  wrapText(model.fullName, inner - 350, measure, 2).forEach((line, index) => ctx.fillText(line, pad, 268 + index * 38))
+  ctx.font = `400 28px ${SANS}`
+  ctx.fillText(wrapText(model.place, inner, measure, 1)[0], pad, bandH - 40)
 
   // The visit.
   let y = bandH + 88
@@ -306,22 +313,23 @@ export function drawYatraCard(ctx: CanvasRenderingContext2D, model: YatraCardMod
     }
   }
 
+  // Footer: honest about what we are, and where to plan.
+  const footTop = H - 190
   const block = (title: string, text: string, lines: number) => {
+    const fits = Math.min(lines, Math.floor((footTop - 30 - (y + 66)) / 38))
+    if (fits < 1) return
     section(title)
     ctx.fillStyle = '#3d322b'
     ctx.font = `400 28px ${SANS}`
-    for (const line of wrapText(text, inner, measure, lines)) {
+    for (const line of wrapText(text, inner, measure, fits)) {
       y += 38
       ctx.fillText(line, pad, y)
     }
   }
-  const room = model.bookings.length > 2 ? 2 : 3
-  block(model.wearTitle, model.wear, room)
-  block(model.carryTitle, model.carry, 2)
-  block(model.timingsTitle, model.timings, 2)
+  block(model.wearTitle, model.wear, 3)
+  block(model.carryTitle, model.carry, 3)
+  block(model.timingsTitle, model.timings, 3)
 
-  // Footer: honest about what we are, and where to plan.
-  const footTop = H - 190
   ctx.font = `600 26px ${SANS}`
   const pill = wrapText(model.unofficial, inner - 44, measure, 1)[0]
   const pillW = Math.min(inner, measure(pill) + 44)

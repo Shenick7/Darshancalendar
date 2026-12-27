@@ -460,4 +460,6 @@ export const te: Dictionary = {
   yatraUnofficial: 'అనధికారిక ప్రణాళిక సహాయం · {domain} లో మాత్రమే బుక్ చేయండి',
   yatraCta: 'మీ యాత్రను ఉచితంగా ప్లాన్ చేసుకోండి: {site}',
   yatraShareText: '{date} న {name} కు మా యాత్ర. Darshan Slot లో మీ యాత్రను ఉచితంగా ప్లాన్ చేసుకోండి.',
+  yatraFocusLabel: 'మీరు ముఖ్యంగా ఏది బుక్ చేయాలనుకుంటున్నారు?',
+  yatraFocusAny: 'ముందుగా తెరిచేవి చూపించు',
 }

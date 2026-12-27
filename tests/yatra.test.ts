@@ -111,6 +111,12 @@ describe('yatra card: what it says', () => {
     expect(model.fileName).toBe('darshanslot-yatra-tirumala-2027-04-10.png')
   })
 
+  it('puts the booking the family picked first', () => {
+    const model = buildYatraCardModel({ temple: fixture, visitDate: '2027-04-10', group: { adults: 1, seniors: 0, children: 0 }, locale: 'en', t, now, focusRuleId: 'fx-daily' })
+    expect(model.bookings[0].what).toContain('Same-day tokens')
+    expect(model.bookings).toHaveLength(3)
+  })
+
   it('uses the language the pilgrim picked', async () => {
     await loadLocale('ta')
     const ta = makeTranslator('ta')

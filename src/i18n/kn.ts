@@ -459,4 +459,6 @@ export const kn: Dictionary = {
   yatraUnofficial: 'ಅನಧಿಕೃತ ಯೋಜನಾ ಸಹಾಯ · {domain} ನಲ್ಲಿ ಮಾತ್ರ ಬುಕ್ ಮಾಡಿ',
   yatraCta: 'ನಿಮ್ಮ ಯಾತ್ರೆಯನ್ನು ಉಚಿತವಾಗಿ ಯೋಜಿಸಿ: {site}',
   yatraShareText: '{date} ರಂದು {name} ಗೆ ನಮ್ಮ ಯಾತ್ರೆ. Darshan Slot ನಲ್ಲಿ ನಿಮ್ಮ ಯಾತ್ರೆಯನ್ನು ಉಚಿತವಾಗಿ ಯೋಜಿಸಿ.',
+  yatraFocusLabel: 'ನೀವು ಮುಖ್ಯವಾಗಿ ಯಾವುದನ್ನು ಬುಕ್ ಮಾಡಲು ಬಯಸುತ್ತೀರಿ?',
+  yatraFocusAny: 'ಮೊದಲು ತೆರೆಯುವವನ್ನು ತೋರಿಸಿ',
 }
