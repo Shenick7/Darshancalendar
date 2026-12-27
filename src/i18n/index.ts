@@ -1,4 +1,5 @@
 import { en, type DictKey, type Dictionary } from './en'
+import { TEMPLES } from '../data/temples'
 
 export type Locale = 'en' | 'ta' | 'te' | 'hi' | 'kn' | 'mr' | 'bn'
 
@@ -66,6 +67,8 @@ export function translate(
   vars?: Record<string, string | number>,
 ): string {
   let text = DICTIONARIES[locale]?.[key] ?? en[key]
+  // Temple counts come from the dataset, so adding a temple never leaves a stale number.
+  if (!vars || !('count' in vars)) text = text.split('{count}').join(String(TEMPLES.length))
   if (vars) {
     for (const [name, value] of Object.entries(vars)) {
       text = text.split(`{${name}}`).join(String(value))

@@ -744,6 +744,7 @@ export const TEMPLES: Temple[] = [
   },
   {
     id: 'kedarnath-badrinath',
+    seasonal: true,
     name: 'Shri Kedarnath & Badrinath (Char Dham)',
     shortName: 'Kedarnath & Badrinath',
     deity: 'Lord Kedarnath and Lord Badrinath',
@@ -1000,6 +1001,150 @@ export const TEMPLES: Temple[] = [
       'Keep the visit short and alert in the lanes.',
       'Use only bihariji.org for temple timings.',
     ],
+  },
+  {
+    id: 'srisailam',
+    name: 'Sri Bhramaramba Mallikarjuna Swamy Temple, Srisailam',
+    shortName: 'Srisailam',
+    deity: 'Lord Mallikarjuna and Goddess Bhramaramba',
+    city: 'Srisailam',
+    state: 'Andhra Pradesh',
+    region: 'South',
+    tradition: 'shiva',
+    aliases: ['Mallikarjuna', 'Mallikarjuna Jyotirlinga', 'Bhramaramba', 'Srisaila Devasthanam', 'Sparsha Darshan'],
+    officialUrl: 'https://www.srisailadevasthanam.org',
+    officialDomain: 'srisailadevasthanam.org',
+    // The Andhra Pradesh Endowments Department's booking portals, named by the Devasthanam's
+    // notices as reported by Deccan Chronicle (17 Dec 2025 and 25 Nov 2026).
+    otherOfficialDomains: ['tms.ap.gov.in', 'aptemples.ap.gov.in'],
+    officialNote:
+      'Book darshan, Arjitha sevas and rooms on srisailadevasthanam.org or the Andhra Pradesh Endowments portal tms.ap.gov.in. The state government’s Mana Mitra WhatsApp service also sells tickets. Entry is allowed only after your online ticket is scanned.',
+    summary:
+      'A Jyotirlinga and Shakti Peetha shrine. Sparsha Darshan, quick darshan and 14 Arjitha sevas are sold online one month at a time: December 2026 tickets went on sale on 25 November 2026. No fixed release day or time is published, so check the portal near the end of each month.',
+    dressCode:
+      'We could not find an official written dress rule. Wear modest traditional clothing, and read the Devasthanam’s notice board before Sparsha Darshan.',
+    idProof: 'Carry a printed copy of the online ticket and your original Aadhaar card. Entry is allowed only after the ticket is scanned.',
+    lockerRules: 'Follow the Devasthanam’s security and cloak room instructions at entry. Keep the printed ticket with you.',
+    darshanTimings:
+      'Sparsha Darshan runs in fixed slots. In August 2026 the temple stopped the morning and afternoon slots on Saturdays, Sundays and Mondays and kept the night slot. Confirm current slot times on the official portal.',
+    nearestRail: 'Markapur Road (MRK)',
+    nearestAirport: 'Rajiv Gandhi International Airport, Hyderabad (HYD)',
+    freeDarshan:
+      'General darshan is free. Sparsha Darshan, quick darshan and Arjitha sevas are paid tickets sold only on the official channels.',
+    bookingNotes:
+      'Most tickets are sold through the state government’s Mana Mitra WhatsApp service and the rest on tms.ap.gov.in. Festival days can block slots: there was no Sparsha Darshan on 5, 6 and 7 December 2026. Read each month’s notice before you pay.',
+    crowdNotes: 'Maha Shivaratri, Karthika month, weekends and public holidays bring the biggest crowds.',
+    quotas: [
+      {
+        id: 'srisailam-monthly',
+        title: 'Next month’s darshan and seva tickets',
+        detail:
+          'Sparsha Darshan, quick darshan and 14 Arjitha sevas for the coming month. December 2026 tickets went on sale on 25 November 2026. The Devasthanam does not publish a fixed day or time.',
+        status: 'check',
+        cadence: { kind: 'daily', hour: 10, minute: 0, forLabel: 'rolling official slots' },
+      },
+    ],
+    peakFestivals: [{ name: 'Maha Shivaratri Srisailam', start: '2027-03-05', end: '2027-03-07', level: 'extreme' }],
+    checklist: [
+      'Book only on srisailadevasthanam.org, tms.ap.gov.in or the government’s Mana Mitra WhatsApp service.',
+      'Print the ticket and carry the original Aadhaar for every devotee.',
+      'Read the month’s notice for days when Sparsha Darshan is blocked.',
+    ],
+    reviewedOn: '2026-12-26',
+  },
+  {
+    id: 'omkareshwar',
+    name: 'Shri Omkareshwar Jyotirlinga, Omkareshwar',
+    shortName: 'Omkareshwar',
+    deity: 'Lord Omkareshwar',
+    city: 'Omkareshwar',
+    state: 'Madhya Pradesh',
+    region: 'Central',
+    tradition: 'shiva',
+    aliases: ['Omkar', 'Omkareshwar Jyotirlinga', 'Onkareshwar', 'Narmada', 'Shighra Darshan'],
+    officialUrl: 'https://shriomkareshwar.org',
+    officialDomain: 'shriomkareshwar.org',
+    officialNote: 'Shighra Darshan and pujas are booked on shriomkareshwar.org, the temple trust’s site. Normal darshan is free and needs no booking.',
+    summary:
+      'A Jyotirlinga on an island in the Narmada. Normal darshan is free with no booking. The paid Shighra Darshan (₹300) is booked online for a chosen time slot, and the trust also takes puja bookings online. It does not publish a release time.',
+    dressCode: 'The trust’s own FAQ says there is no official dress code and recommends regular, modest clothing.',
+    idProof: 'Carry the printed ticket and a photo ID such as Aadhaar.',
+    lockerRules: 'Follow the trust’s security checks at entry. Keep the printed ticket and your photo ID with you.',
+    darshanTimings:
+      'The trust’s timetable lists Mangal Darshan 5:00 AM to 12:20 PM, Madhyanha Darshan 1:15 PM to 4:00 PM, Shringar Darshan 4:30 PM to 9:30 PM and Shayan Darshan 10:00 PM to 10:30 PM. Darshan stops during aarti and shringar, and times change on festival days.',
+    nearestRail: 'Omkareshwar Road (Mortakka) and Khandwa Junction (KNW)',
+    nearestAirport: 'Devi Ahilyabai Holkar Airport, Indore (IDR)',
+    freeDarshan: 'Normal darshan is free and needs no booking. Shighra Darshan is optional and paid.',
+    bookingNotes:
+      'A Shighra Darshan ticket is valid only for the slot you pick, and not during temple service breaks. Tickets and puja bookings are non-refundable; the trust allows one reschedule before the booked date through its helpline.',
+    crowdNotes: 'Maha Shivaratri, Shravan Mondays and weekends are the heaviest days.',
+    quotas: [
+      {
+        id: 'omkareshwar-shighra',
+        title: 'Shighra Darshan (₹300) slots',
+        detail: 'Paid quick darshan for a time slot you choose on shriomkareshwar.org. The trust does not publish when slots open.',
+        status: 'check',
+        cadence: { kind: 'daily', hour: 8, minute: 0, forLabel: 'darshan day' },
+      },
+    ],
+    peakFestivals: [
+      { name: 'Maha Shivaratri Omkareshwar', start: '2027-03-05', end: '2027-03-07', level: 'extreme' },
+      { name: 'Shravan Maas Omkareshwar', start: '2027-07-19', end: '2027-08-16', level: 'extreme' },
+    ],
+    checklist: [
+      'Book Shighra Darshan only on shriomkareshwar.org.',
+      'Print the ticket and carry photo ID.',
+      'Reach before your slot: tickets are not valid during service breaks.',
+    ],
+    reviewedOn: '2026-12-26',
+  },
+  {
+    id: 'amarnath',
+    seasonal: true,
+    name: 'Shri Amarnathji Yatra (Holy Cave), Jammu and Kashmir',
+    shortName: 'Amarnath Yatra',
+    deity: 'Lord Shiva (Baba Barfani)',
+    city: 'Amarnath Cave',
+    state: 'Jammu and Kashmir',
+    region: 'Himalaya',
+    tradition: 'shiva',
+    aliases: ['Amarnath', 'Amarnathji', 'Baba Barfani', 'Shrine Board', 'SASB', 'Baltal', 'Pahalgam'],
+    officialUrl: 'https://jksasb.nic.in',
+    officialDomain: 'jksasb.nic.in',
+    officialNote:
+      'Register on the Shri Amarnathji Shrine Board’s official site or app, or at a bank branch the Board names. Every pilgrim needs a Yatra Permit.',
+    summary:
+      'A yearly yatra to the holy cave by the Baltal or Pahalgam route. Advance registration opens each spring: in 2026 it opened on 15 April for a yatra from 3 July to 28 August. The Shrine Board has not announced the 2027 dates yet.',
+    dressCode:
+      'There is no published shrine dress code. The cave is at high altitude, so plan for cold and rain with warm layers and sturdy shoes.',
+    idProof:
+      'Registration is Aadhaar-based. Carry your Yatra Permit, photo ID and a Compulsory Health Certificate from a doctor the Board authorises, issued on or after the date the Board sets. Each pilgrim gets an RFID card.',
+    lockerRules:
+      'Expect security checks at the access points at Domel (Baltal) and Chandanwari (Pahalgam). Your permit names your route and the date you may cross.',
+    darshanTimings: 'Seasonal. The 2026 yatra ran from 3 July to 28 August. Your permit fixes the day you may start from your route’s access point.',
+    nearestRail: 'Jammu Tawi (JAT); trains also run to Srinagar',
+    nearestAirport: 'Srinagar International Airport (SXR)',
+    freeDarshan: 'There is no darshan ticket. In 2026 registration cost ₹150, paid when you registered.',
+    bookingNotes:
+      'Registration is first come, first served, with a daily quota for each route, and bookings for a date close seven days ahead. Groups of 5 to 30 can register together. Only pilgrims aged 13 to 70 may go, and women more than six weeks pregnant may not.',
+    crowdNotes: 'Each route has a fixed daily quota, so popular dates sell out. Register as soon as your dates are firm.',
+    quotas: [
+      {
+        id: 'amarnath-registration',
+        title: 'Amarnath Yatra advance registration',
+        detail:
+          'Online on the Shrine Board’s site or app, or at designated bank branches. In 2026 registration opened on 15 April; the Board has not announced the 2027 dates yet.',
+        status: 'check',
+        cadence: { kind: 'daily', hour: 10, minute: 0, forLabel: '2027 yatra season preparation' },
+      },
+    ],
+    peakFestivals: [],
+    checklist: [
+      'Register only on the Shrine Board’s site, its app or a designated bank branch.',
+      'Get the Compulsory Health Certificate from an authorised doctor before you register.',
+      'Carry your Yatra Permit and photo ID, and cross only on the date and route printed on it.',
+    ],
+    reviewedOn: '2026-12-26',
   },
 ]
 

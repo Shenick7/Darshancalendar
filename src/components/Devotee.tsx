@@ -203,6 +203,14 @@ export function WhatToWear({ locale, t, onOpenTemple }: { onOpenTemple: (id: str
 
 export function TodayAtGlance({ temple, now, locale, t }: { temple: Temple; now: Date } & I18nProps) {
   const hours = hoursFor(temple.id)
+  if (!hours && temple.seasonal) {
+    return (
+      <p className="glance glance-unknown">
+        <span aria-hidden="true">🗓 </span>
+        {t('todaySeasonal', { domain: temple.officialDomain })}
+      </p>
+    )
+  }
   if (!hours) {
     return (
       <p className="glance glance-unknown">

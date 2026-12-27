@@ -130,6 +130,23 @@ export const PUBLISHED_HOURS: PublishedHours[] = [
     note: 'Regular schedule. Special days open at 9:00 AM and close at sunset.',
     source: { label: 'Maa Kamakhya Devalaya, maakamakhya.org', url: 'https://maakamakhya.org', kind: 'temple', checkedOn: '2026-12-26' },
   },
+  {
+    templeId: 'omkareshwar',
+    // Mangal 5:00 AM–12:20 PM, Madhyanha 1:15–4:00 PM, Shringar 4:30–9:30 PM, Shayan 10:00–10:30 PM.
+    sessions: [
+      { open: '05:00', close: '12:20' },
+      { open: '13:15', close: '16:00' },
+      { open: '16:30', close: '21:30' },
+      { open: '22:00', close: '22:30' },
+    ],
+    note: 'Darshan stops during aarti and shringar. Times may change on special occasions.',
+    source: {
+      label: 'Shri Omkareshwar Temple Trust, shriomkareshwar.org',
+      url: 'https://shriomkareshwar.org/FAQ.aspx',
+      kind: 'temple',
+      checkedOn: '2026-12-26',
+    },
+  },
 ]
 
 /** Visit rules the temple itself publishes, shown in "Before you go" with their source. */
