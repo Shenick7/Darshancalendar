@@ -431,6 +431,20 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, .pill:focus-visible, 
   padding-left: 18px;
 }
 
+/* Booking-day rehearsal (inside the temple panel) */
+.rehearsal .rh-select { margin: 0.5rem 0; }
+.rh-quota { margin: 0.5rem 0 0.2rem; }
+.rh-opens { margin: 0.2rem 0 0.6rem; color: var(--maroon); font-weight: 600; }
+.rh-head { margin: 0.9rem 0 0.3rem; color: var(--maroon); }
+.rh-ready { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.rh-ready label { display: flex; gap: 0.6rem; align-items: flex-start; min-height: 44px; cursor: pointer; }
+.rh-ready input { width: 22px; height: 22px; margin-top: 2px; flex: none; accent-color: var(--maroon); }
+.rh-practice { margin: 0.4rem 0 0.6rem; }
+.rh-count { font-size: 1.4rem; font-weight: 700; color: var(--maroon); margin: 0.4rem 0; }
+.rh-step { padding: 0.7rem 0.8rem; border-radius: 12px; background: var(--ivory); }
+.rh-step-text { font-size: 1.1rem; font-weight: 600; margin: 0.2rem 0 0.6rem; }
+@media print { .rehearsal { display: none; } }
+
 .note.empty p { margin: 0 0 8px; }
 
 .card h3 {
@@ -1427,3 +1441,221 @@ p.glance { color: var(--muted); font-size: 15px; }
 }
 
 .lang-select:focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
+
+/* ---------- Temple-style sketches (original line drawings, decorative) ---------- */
+.sketch { display: block; overflow: visible; }
+.sketch .sk-fill { fill: var(--paper); stroke: var(--brass); stroke-width: 1.4; stroke-linejoin: round; }
+.sketch .sk-line { fill: none; stroke: var(--brass); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.sketch .sk-accent { fill: var(--saffron); stroke: var(--saffron); stroke-width: 1; stroke-linejoin: round; }
+.sketch .sk-sea { fill: none; stroke: #3b82a0; stroke-width: 1.2; stroke-linecap: round; }
+.finder-sketch { width: 56px; height: 30px; margin: 0 0 4px -2px; }
+.sheet-sketch { width: 100%; max-width: 170px; height: auto; aspect-ratio: 120 / 64; margin: 2px 0 6px; }
+.card-sketch { width: 84px; height: 45px; margin: -2px 0 6px; }
+.sheet .sheet-sketch .sk-fill, .card .card-sketch .sk-fill { fill: var(--sand); }
+
+/* ---------- Brand mark ---------- */
+.brand h1 { display: flex; align-items: center; gap: 8px; }
+.brand-mark { width: 0.95em; height: 0.95em; flex: 0 0 auto; border-radius: 22%; }
+
+/* ---------- Printable visit sheet (only exists while printing) ---------- */
+.visit-sheet { display: none; }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  body.printing-visit { background: #fff; overflow: visible !important; }
+  body.printing-visit > *:not(.visit-sheet) { display: none !important; }
+  body.printing-visit .visit-sheet {
+    display: block;
+    color: #1d1612;
+    font-size: 12pt;
+    line-height: 1.4;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .visit-sheet h1 { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 25pt; line-height: 1.05; color: #7a1f2b; }
+  .visit-sheet h2 { margin: 10pt 0 2pt; font-size: 11pt; text-transform: uppercase; letter-spacing: 0.06em; color: #7a1f2b; }
+  .visit-sheet p { margin: 0 0 3pt; }
+  .vs-head { display: grid; grid-template-columns: 34pt 1fr 92pt; gap: 10pt; align-items: center; border-bottom: 1.5pt solid #b0893e; padding-bottom: 6pt; }
+  .vs-mark { width: 34pt; height: 34pt; }
+  .vs-sketch { width: 92pt; height: 49pt; }
+  .vs-sketch .sk-fill { fill: #fbf3e6; stroke: #b0893e; }
+  .vs-sketch .sk-line { fill: none; stroke: #b0893e; }
+  .vs-sketch .sk-accent { fill: #b45309; stroke: #b45309; }
+  .vs-kicker { font-size: 8.5pt; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #b45309; }
+  .vs-place { color: #5b4a40; }
+  .vs-unofficial { margin: 6pt 0 2pt; padding: 4pt 8pt; border: 1pt solid #b45309; border-radius: 6pt; background: #fff6e6; font-size: 10.5pt; }
+  .vs-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14pt; }
+  .vs-list { margin: 0; padding-left: 12pt; }
+  .vs-list li { margin-bottom: 2pt; }
+  .vs-list em { color: #5b4a40; font-style: normal; font-size: 9pt; }
+  .vs-ticks { list-style: none; margin: 2pt 0 0; padding: 0; columns: 2; column-gap: 14pt; }
+  .vs-ticks li { break-inside: avoid; display: flex; gap: 6pt; align-items: flex-start; margin-bottom: 3pt; }
+  .vs-box { flex: 0 0 11pt; width: 11pt; height: 11pt; margin-top: 2pt; border: 1pt solid #1d1612; border-radius: 2pt; }
+  .vs-write { margin-top: 8pt; }
+  .vs-write p { display: flex; gap: 6pt; align-items: flex-end; margin-bottom: 14pt; }
+  .vs-line { flex: 1; border-bottom: 0.8pt solid #1d1612; height: 12pt; }
+  .vs-foot { margin-top: 10pt; padding-top: 4pt; border-top: 0.8pt solid #b0893e; font-size: 9.5pt; color: #5b4a40; }
+}
+.btn-icon { margin-right: 6px; }
+
+/* ---------- Printable family checklist (only exists while printing) ---------- */
+.family-sheet { display: none; }
+@media print {
+  body.printing-family { background: #fff; overflow: visible !important; }
+  body.printing-family > *:not(.family-sheet) { display: none !important; }
+  body.printing-family .family-sheet { display: block; color: #1d1612; font-size: 12pt; line-height: 1.4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .family-sheet h1 { margin: 0 0 4pt; font-family: "Cormorant Garamond", Georgia, serif; font-size: 22pt; line-height: 1.1; color: #7a1f2b; }
+  .family-sheet h2 { margin: 10pt 0 3pt; font-size: 11pt; text-transform: uppercase; letter-spacing: 0.06em; color: #7a1f2b; }
+  .fs-person { break-inside: avoid; }
+}
+
+/* Yatra card maker (inside the temple panel) */
+.yatra-maker {
+  margin: 0.75rem 0 1rem;
+  border: 1px solid var(--line, #e4d5c3);
+  border-radius: 14px;
+  padding: 0.6rem 0.9rem;
+  background: var(--paper);
+}
+.yatra-maker > summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--maroon, #7a1f2b);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.yc-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 0.5rem 0 0.75rem;
+}
+.yc-date,
+.yc-count {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+.yc-date input,
+.yc-date select {
+  min-height: 44px;
+  font: inherit;
+  padding: 0.3rem 0.5rem;
+  border-radius: 10px;
+  border: 1px solid var(--line, #d9c6ad);
+}
+.yc-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.yc-stepper .btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+.yc-stepper input {
+  width: 3.2rem;
+  min-height: 44px;
+  text-align: center;
+  font: inherit;
+  border-radius: 10px;
+  border: 1px solid var(--line, #d9c6ad);
+}
+.yc-error {
+  color: #9b1c1c;
+  font-weight: 600;
+}
+.yc-preview {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  margin-top: 0.75rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 12%);
+}
+@media print {
+  .yatra-maker {
+    display: none !important;
+  }
+}
+
+/* Last checked + sources, on each temple sheet */
+.checked-sources {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.checked-line {
+  margin: 0 0 0.35rem;
+}
+.checked-old {
+  color: var(--extreme);
+}
+.source-list {
+  margin: 0.25rem 0 0;
+  padding-left: 1.1rem;
+  line-height: 1.6;
+}
+.source-list a {
+  overflow-wrap: anywhere;
+}
+
+/* Family checklist */
+.fc-members { list-style: none; padding: 0; margin: 0.5rem 0; display: grid; gap: 0.5rem; }
+.fc-member { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.fc-member input[type='text'],
+.fc-member select { min-height: 44px; font: inherit; padding: 0.3rem 0.5rem; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+.fc-member input[type='text'] { flex: 1 1 9rem; min-width: 0; }
+.fc-senior { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; font-weight: 600; }
+.fc-senior input,
+.fc-tick input { width: 22px; height: 22px; accent-color: var(--maroon); }
+.fc-remove { min-width: 44px; min-height: 44px; padding: 0; }
+.fc-head { margin: 1rem 0 0.25rem; font-size: 1rem; color: var(--maroon); }
+.fc-list { list-style: none; padding: 0; margin: 0; }
+.fc-tick { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.35rem 0; min-height: 44px; }
+.fc-tick input:checked + span { text-decoration: line-through; color: var(--muted); }
+
+/* Darshan journal */
+.journal-count { margin: 0.25rem 0 0.75rem; }
+.journal-grid { list-style: none; padding: 0; margin: 0.75rem 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.6rem; }
+.stamp { width: 100%; min-height: 128px; display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.6rem 0.4rem; border: 2px dashed var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; text-align: center; }
+.stamp-sketch { width: 72px; height: 39px; opacity: 0.45; filter: grayscale(1); }
+.stamp .small { color: var(--muted); }
+.stamp-on { border: 2px solid var(--brass); background: #fff6e6; }
+.stamp-on .stamp-sketch { opacity: 1; filter: none; }
+.stamp-on strong { color: var(--maroon); }
+@media (prefers-color-scheme: dark) {
+  .stamp-on { background: rgb(176 137 62 / 14%); }
+}
+@media print {
+  .family-checklist,
+  .journal { display: none !important; }
+}
+
+/* Temple circuits, at the top of the pilgrimage planner */
+.circuits { margin: 1rem 0 1.25rem; padding: 1rem; border: 1px solid var(--line, #e8dccb); border-radius: 16px; background: var(--card, #fffdf8); }
+.circuits-title { margin: 0 0 0.25rem; font-size: 1.05rem; }
+.circuits-start { max-width: 16rem; margin: 0.5rem 0 0.75rem; }
+.circuit-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.circuit-card { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.85rem; border: 1px solid var(--line, #e8dccb); border-radius: 14px; background: var(--paper, #fbf6ee); }
+.circuit-card p { margin: 0; }
+.circuit-card .btn { margin-top: auto; align-self: flex-start; }
+.circuit-sketches { display: flex; gap: 0.5rem; align-items: flex-end; }
+.circuit-sketches svg { width: 3.5rem; height: auto; }
+.circuit-first { color: var(--ink, #3b2414); }
+
+/* First visit, step by step (inside the temple panel) */
+.first-visit { margin: 1rem 0; }
+.fv-steps { list-style: none; margin: 0.5rem 0; padding: 0; position: relative; }
+.fv-steps::before { content: ""; position: absolute; left: 21px; top: 22px; bottom: 22px; border-left: 2px dotted var(--line, #e4d5c3); }
+.fv-step { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.35rem 0; position: relative; }
+.fv-icon { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--paper); border: 1.5px solid var(--gold, #b08a3e); color: var(--maroon); }
+.fv-body p { margin: 0.1rem 0 0; }
+.fv-num { font-size: 0.8rem; font-weight: 700; color: var(--maroon); text-transform: uppercase; letter-spacing: 0.04em; }
+.fv-sources { list-style: none; margin: 0.4rem 0 0; padding: 0; font-size: 0.85rem; }
+.fv-sources a { color: var(--maroon); }
+@media print { .first-visit .fv-sources a::after { content: ""; } }

@@ -34,7 +34,30 @@ describe('ICS reminder generator', () => {
     expect(ics).toContain('TRIGGER:-P1D')
     expect(ics).toContain('SEQUENCE:0')
     expect(ics).toContain('PRODID:-//Darshan Slot//Quota Reminder//EN')
-    expect(ics).toContain('Darshan Slot reminder.')
+    // Long description lines are folded per RFC 5545, so read the text unfolded.
+    expect(ics.replace(/\r\n /g, '')).toContain('Darshan Slot reminder.')
+  })
+
+  it('labels a press-reported date Reported, never Expected, in the reminder and Google link', () => {
+    const now = istWallTimeToUtc(2026, 12, 25, 20, 0)
+    const quota = upcomingForTemple(getTemple('sabarimala')!, now).find((item) => item.ruleId === 'sabarimala-makara-1')
+    expect(quota?.sourceKind).toBe('news-report')
+    const ics = buildQuotaIcs(quota!, now)
+    expect(ics).toContain('SUMMARY:Reported:')
+    expect(ics).not.toContain('Expected opening')
+    expect(ics).toContain('not yet confirmed by the trust')
+    const unfolded = ics.replace(/\r\n /g, '')
+    expect(unfolded).toContain('Source: https://keralakaumudi.com/')
+    const gcal = decodeURIComponent(googleCalendarUrl(quota!).replace(/\+/g, ' '))
+    expect(gcal).toContain('text=Reported:')
+    expect(gcal).toContain('Source: https://keralakaumudi.com/')
+  })
+
+  it('links each Tirumala reminder to the notice its date rests on', () => {
+    const now = istWallTimeToUtc(2026, 12, 25, 20, 0)
+    const quota = upcomingForTemple(getTemple('tirumala')!, now).find((item) => item.ruleId === 'ttd-sed')
+    const unfolded = buildQuotaIcs(quota!, now).replace(/\r\n /g, '')
+    expect(unfolded).toContain('Source: https://www.thehansindia.com/')
   })
 
   it('folds lines by UTF-8 bytes without splitting characters', () => {
@@ -72,16 +95,16 @@ describe('ICS reminder generator', () => {
     expect(url.searchParams.get('details')).toContain('Expected opening (trust confirms monthly)')
   })
 
-  it('builds a valid multi-VEVENT .ics bundle for all 8 TTD quotas', () => {
+  it('builds a valid multi-VEVENT .ics bundle for all 10 TTD quotas', () => {
     const now = istWallTimeToUtc(2026, 12, 25, 20, 0)
     const quotas = upcomingForTemple(getTemple('tirumala')!, now)
-    expect(quotas.length).toBe(8)
+    expect(quotas.length).toBe(10)
     const bundle = buildQuotaBundleIcs(quotas, now)
-    expect(bundle.match(/BEGIN:VEVENT/g)?.length).toBe(8)
-    expect(bundle.match(/END:VEVENT/g)?.length).toBe(8)
+    expect(bundle.match(/BEGIN:VEVENT/g)?.length).toBe(10)
+    expect(bundle.match(/END:VEVENT/g)?.length).toBe(10)
     expect(bundle.match(/BEGIN:VCALENDAR/g)?.length).toBe(1)
     expect(bundle.match(/END:VCALENDAR/g)?.length).toBe(1)
-    expect(bundleIcsFileName(quotas, 'ttd-2027-04')).toBe('darshanslot-ttd-2027-04-20270119.ics')
+    expect(bundleIcsFileName(quotas, 'ttd-2027-04')).toBe('darshanslot-ttd-2027-04-20261228.ics')
   })
 
   it('formats countdowns under 1 minute in seconds instead of "in 0 min"', () => {

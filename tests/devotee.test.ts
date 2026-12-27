@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { DRESS_RULES, PUBLISHED_HOURS, VISIT_RULES, dressRuleFor, hoursFor } from '../src/data/devotee'
 import { getTemple } from '../src/data/temples'
 import { formatHhmm, inSeason, todayAtGlance } from '../src/lib/hours'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { TodayAtGlance } from '../src/components/Devotee'
+import { TEMPLES } from '../src/data/temples'
+import { makeTranslator } from '../src/i18n'
 
 /** Build a UTC instant from an IST wall time. */
 function ist(y: number, mo: number, d: number, h: number, mi: number): Date {
@@ -46,7 +51,16 @@ describe('devotee data is sourced', () => {
 
 describe('today at a glance (IST, from the published timetable)', () => {
   const dwarka = hoursFor('dwarka')!
-  const bihari = hoursFor('banke-bihari')!
+  // A winter-only timetable that wraps past 31 December (shape of Banke Bihari's published one).
+  const bihari = {
+    templeId: 'wrap-test',
+    sessions: [
+      { open: '08:45', close: '13:00' },
+      { open: '16:30', close: '20:30' },
+    ],
+    season: { from: '11-11', to: '03-24' },
+    source: { label: 'test', url: 'https://example.org', kind: 'temple' as const, checkedOn: '2026-12-27' },
+  }
 
   it('is open inside a window and says when it closes', () => {
     expect(todayAtGlance(dwarka, ist(2026, 12, 26, 7, 0))).toEqual({ kind: 'open', closes: '08:00' })
@@ -84,5 +98,17 @@ describe('today at a glance (IST, from the published timetable)', () => {
   it('formats times for people, not machines', () => {
     expect(formatHhmm('16:30').replace(/\s/g, ' ').toLowerCase()).toBe('4:30 pm')
     expect(formatHhmm('06:30').replace(/\s/g, ' ').toLowerCase()).toBe('6:30 am')
+  })
+})
+
+describe('seasonal yatras in today at a glance', () => {
+  it('say the registration sets the day instead of asking for today’s hours', () => {
+    const t = makeTranslator('en')
+    for (const id of ['amarnath', 'kedarnath-badrinath']) {
+      const temple = TEMPLES.find((x) => x.id === id)!
+      const html = renderToStaticMarkup(createElement(TodayAtGlance, { temple, now: new Date('2026-12-26T05:00:00Z'), locale: 'en', t }))
+      expect(html, id).toContain('Seasonal yatra')
+      expect(html, id).not.toContain('today’s hours')
+    }
   })
 })

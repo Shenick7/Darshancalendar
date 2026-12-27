@@ -64,6 +64,40 @@ export function statusLabel(rule, now = new Date(), templates) {
   return tpl('statusExpected', 'Expected — based on recent official notices; the next release is awaiting official announcement. Confirm on the official portal.')
 }
 
+/** UTC instant a fixed-date rule opens, or null for recurring and check rules. */
+export function fixedOpensAt(rule) {
+  if (rule.status === 'check' || rule.cadence.kind !== 'fixed') return null
+  const c = rule.cadence
+  return new Date(Date.UTC(c.year, c.month - 1, c.day, c.hour, c.minute) - 330 * 60 * 1000)
+}
+
+/** IST label such as "26 Dec 2026, 10:19 am IST", used to stamp when a static page was built. */
+export function istStamp(date) {
+  return `${new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).format(date)} IST`
+}
+
+/**
+ * Status line for one rule. A fixed-date rule carries both its before and after text, and
+ * /guide-live.js shows the right one for the reader's clock, so the page stays true between
+ * deploys. Without JavaScript the build-time state shows, stamped with the build time.
+ */
+export function statusBlock(rule, now, { label, templates, d }) {
+  const opensAt = fixedOpensAt(rule)
+  const strong = `<strong>${escapeHtml(label)}</strong>`
+  if (!opensAt) return `<p class="status">${strong} ${escapeHtml(statusLabel(rule, now, templates))}</p>`
+  const passed = opensAt.getTime() <= now.getTime()
+  const dd = d ?? ((_, en) => en)
+  // A date the temple itself published is Confirmed, not "reported/pattern".
+  const before =
+    rule.sourceKind === 'official-notice'
+      ? `${dd('trustConfirmed', 'Confirmed')}: ${dd('trustConfirmedExplain', 'The temple authority has published this date and time.')}`
+      : statusLabel(rule, new Date(opensAt.getTime() - 1), templates)
+  const after = (d ?? ((_, en) => en))('stateOpened', 'Opened · check portal for slots left')
+  const asOf = (d ?? ((_, en) => en))('guideStatusAsOf', 'Status as of {time}.').split('{time}').join(istStamp(now))
+  return `<p class="status" data-opens="${opensAt.toISOString()}">${strong} <span data-when="before"${passed ? ' hidden' : ''}>${escapeHtml(before)}</span><span data-when="after"${passed ? '' : ' hidden'}>${escapeHtml(after)}</span></p>
+<noscript><p class="muted">${escapeHtml(asOf)}</p></noscript>`
+}
+
 /** "official portal", unless we could not confirm the listed site belongs to the trust. */
 export function portalLabel(temple) {
   return temple.domainUnconfirmed ? 'listed site (not confirmed as official)' : 'official portal'
@@ -100,7 +134,7 @@ function templeNav(temples, currentId, locale = 'en', names, heading) {
         : `<li><a href="${templePath(locale, t.id)}">${escapeHtml(short(t))}</a></li>`,
     )
     .join('\n')
-  return `<nav aria-label="${escapeHtml(heading ?? 'All temple guides')}"><h2>${escapeHtml(heading ?? 'All 20 temple guides')}</h2><ul class="temple-nav">${items}</ul></nav>`
+  return `<nav aria-label="${escapeHtml(heading ?? 'All temple guides')}"><h2>${escapeHtml(heading ?? `All ${temples.length} temple guides`)}</h2><ul class="temple-nav">${items}</ul></nav>`
 }
 
 const LANG_LABELS = { en: 'English', ta: 'தமிழ்', te: 'తెలుగు', hi: 'हिन्दी', kn: 'ಕನ್ನಡ', mr: 'मराठी', bn: 'বাংলা' }
@@ -161,7 +195,26 @@ function officialDress(rule, locale) {
   return `<br><span class="official-dress"${lang}>${escapeHtml(text)} <a href="${escapeHtml(rule.source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(`Source: ${rule.source.label}, checked ${rule.source.checkedOn}`)} ↗</a></span>`
 }
 
-export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new Date(), locale = 'en', dict, names, prose, dressRule } = {}) {
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+/** "2026-12-27" -> "27 Dec 2026" */
+export function checkedLabel(iso) {
+  const [y, m, d] = String(iso).split('-').map(Number)
+  return y && m && d ? `${d} ${MONTHS_SHORT[m - 1]} ${y}` : String(iso)
+}
+
+const SOURCE_KIND_EN = { temple: 'temple site', government: 'government site', press: 'press report', listed: 'listed site, not confirmed' }
+const SOURCE_KIND_KEY = { temple: 'sourceKindTemple', government: 'sourceKindGovernment', press: 'sourceKindPress', listed: 'sourceKindListed' }
+
+function sourceList(sources, d) {
+  const safe = (sources ?? []).filter((source) => /^https:\/\//.test(source.url))
+  if (!safe.length) return ''
+  const items = safe
+    .map((source) => `<li><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.label)} ↗</a> (${escapeHtml(d(SOURCE_KIND_KEY[source.kind], SOURCE_KIND_EN[source.kind]))})</li>`)
+    .join('')
+  return `<p class="reviewed">${escapeHtml(d('sourcesTitle', 'Where this comes from (official pages first):'))}</p>\n<ul class="sources">${items}</ul>`
+}
+
+export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new Date(), locale = 'en', dict, names, prose, dressRule, sources } = {}) {
   const tpl = (key, vars, english) => fill(prose?.templates?.[key] ?? english, vars)
   const d = (key, english) => dict?.[key] ?? english
   const native = names?.temples?.[temple.id]
@@ -205,10 +258,10 @@ export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new
     .map(
       (rule) => `<article class="quota">
 <h3>${escapeHtml(names?.quotaTitles?.[rule.id] ?? rule.title)}</h3>
-<p class="status"><strong>${escapeHtml(tpl('guideStatus', {}, 'Status:'))}</strong> ${escapeHtml(statusLabel(rule, now, prose?.templates))}</p>
+${statusBlock(rule, now, { label: tpl('guideStatus', {}, 'Status:'), templates: prose?.templates, d })}
 <p>${escapeHtml(names?.quotaDetails?.[rule.id] ?? rule.detail)}</p>
-<p>${escapeHtml(cadenceLabel(rule, prose?.templates, (label) => names?.forLabels?.[label] ?? label))}</p>
-${rule.source ? `<p class="source"><strong>${escapeHtml(tpl('guideSource', {}, 'Source:'))}</strong> ${escapeHtml(prose?.quotaSources?.[rule.source] ?? rule.source)}</p>` : ''}
+<p>${escapeHtml(rule.sourceKind === 'official-notice' && rule.cadence.kind === 'fixed' ? `${d('trustConfirmed', 'Confirmed')}: ${rule.cadence.day} ${MONTHS[rule.cadence.month - 1]} ${rule.cadence.year}, ${timeLabel(rule.cadence.hour, rule.cadence.minute)} · ${names?.forLabels?.[rule.cadence.forLabel] ?? rule.cadence.forLabel}` : cadenceLabel(rule, prose?.templates, (label) => names?.forLabels?.[label] ?? label))}</p>
+${rule.source ? `<p class="source"><strong>${escapeHtml(tpl('guideSource', {}, 'Source:'))}</strong> ${escapeHtml(prose?.quotaSources?.[rule.source] ?? rule.source)}${rule.sourceUrl && /^https:\/\//.test(rule.sourceUrl) ? ` · <a href="${escapeHtml(rule.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(tpl('guideSourceLink', {}, 'Read the source'))} ↗</a>` : ''}</p>` : ''}
 </article>`,
     )
     .join('\n')
@@ -229,7 +282,8 @@ ${locale !== 'en' ? `<p class="orig-name" lang="en">${escapeHtml(temple.name)}</
 <p>${escapeHtml(field('summary'))}</p>
 <p class="official"><a class="btn" href="${escapeHtml(temple.officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(tpl(temple.domainUnconfirmed ? 'guideListedSite' : 'guideBookOnly', { domain: temple.officialDomain }, `${temple.domainUnconfirmed ? 'Listed site, not confirmed as official' : 'Book only on the official portal'}: ${temple.officialDomain} ↗`))}</a></p>
 <p>${escapeHtml(field('officialNote'))}</p>
-<p class="reviewed">${escapeHtml(tpl('guideReviewed', { date: lastReviewedLabel }, `Rules last reviewed ${lastReviewedLabel}. Source for booking rules: the official portal above.`))}</p>
+<p class="reviewed">${escapeHtml(tpl('guideReviewed', { date: temple.reviewedOn ? checkedLabel(temple.reviewedOn) : lastReviewedLabel }, `Last checked ${temple.reviewedOn ? checkedLabel(temple.reviewedOn) : lastReviewedLabel}. Book only on the official portal above.`))}</p>
+${sourceList(sources, d)}
 
 <h2>${escapeHtml(tpl('guideQuotaStatus', {}, 'Darshan quota status'))}</h2>
 ${quotas}
@@ -247,20 +301,21 @@ ${quotas}
 <dt>${escapeHtml(tpl('guideCrowdNotes', {}, 'Crowd notes'))}</dt><dd>${escapeHtml(field('crowdNotes'))}</dd>
 </dl>
 
-<h2>${escapeHtml(tpl('guidePeakFestivals', {}, 'Peak festival windows'))}</h2>
+${festivals ? `<h2>${escapeHtml(tpl('guidePeakFestivals', {}, 'Peak festival windows'))}</h2>
 <ul>${festivals}</ul>
 <p>${escapeHtml(tpl('guideFestivalNote', {}, 'Festival windows are planning guidance from past patterns, not official announcements or live crowd levels. Confirm dates and restrictions on the official portal.'))}</p>
-
+` : ''}
 <h2>${escapeHtml(d('checklistTitle', 'Devotee checklist'))}</h2>
 <ul>${checklist}</ul>
 
-${templeNav(temples, temple.id, locale, names, tpl('guideAll', {}, 'All 20 temple guides'))}
+${templeNav(temples, temple.id, locale, names, tpl('guideAll', {}, `All ${temples.length} temple guides`))}
 </main>
 <footer>
 <p>${escapeHtml(tpl('guideDisclaimer', {}, DISCLAIMER))}</p>
 <p>Darshan Slot — A Shenick Jain Product · <a href="/">darshanslot.vercel.app</a></p>
 </footer>
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+<script src="/guide-live.js" defer></script>
 </body>
 </html>
 `
@@ -269,8 +324,8 @@ ${templeNav(temples, temple.id, locale, names, tpl('guideAll', {}, 'All 20 templ
 export function renderTemplesIndex(temples, { lastReviewedLabel, locale = 'en', dict, names, prose } = {}) {
   const tpl = (key, vars, english) => fill(prose?.templates?.[key] ?? english, vars)
   const canonical = `${SITE_URL}${templesIndexPath(locale)}`
-  const title = tpl('guideIndexTitle', {}, '20 Temple Darshan Guides — Quota Status & Official Portals | Darshan Slot')
-  const description = tpl('guideIndexBody', { date: lastReviewedLabel }, 'Readable guides for 20 major Indian shrines: darshan quota status, dress code, ID rules and verified official booking portals. Independent; no agents, no ticket sales.')
+  const title = tpl('guideIndexTitle', { count: temples.length }, '{count} Temple Darshan Guides — Quota Status & Official Portals | Darshan Slot')
+  const description = tpl('guideIndexBody', { date: lastReviewedLabel, count: temples.length }, 'Readable guides for {count} major Indian shrines: darshan quota status, dress code, ID rules and verified official booking portals. Independent; no agents, no ticket sales.')
   const items = temples
     .map(
       (t) => `<li><a href="${templePath(locale, t.id)}"><strong>${escapeHtml(names?.temples?.[t.id]?.short ?? t.shortName)}</strong></a> — ${escapeHtml(names?.temples?.[t.id]?.place ?? `${t.city}, ${t.state}`)} · ${escapeHtml(t.officialDomain)}</li>`,
@@ -283,7 +338,7 @@ export function renderTemplesIndex(temples, { lastReviewedLabel, locale = 'en', 
 <p><a href="/">${escapeHtml(tpl('guideHome', {}, 'Home'))}</a></p>${langNav(locale, (l) => templesIndexPath(l))}</header>
 <main id="main">
 <h1>${escapeHtml(tpl('guideIndexHeading', {}, 'Temple darshan guides'))}</h1>
-<p>${escapeHtml(tpl('guideIndexBody', { date: lastReviewedLabel }, `Quota status, dress code, ID rules and the verified official booking portal for 20 major Indian shrines. Rules last reviewed ${lastReviewedLabel}.`))}</p>
+<p>${escapeHtml(tpl('guideIndexBody', { date: lastReviewedLabel, count: temples.length }, `Quota status, dress code, ID rules and the verified official booking portal for ${temples.length} major Indian shrines. Rules last reviewed ${lastReviewedLabel}.`))}</p>
 <ul class="index-list">${items}</ul>
 </main>
 <footer><p>${escapeHtml(tpl('guideDisclaimer', {}, DISCLAIMER))}</p></footer>
@@ -313,7 +368,7 @@ export function festivalText(festival, { dict, names, temples, sources }) {
   const t = (key, vars = {}) => fill(dict[key], vars)
   const name = t(`festName_${festival.id}`)
   const templeNames = festival.templeIds.map((id) => names?.temples?.[id]?.short ?? temples.find((x) => x.id === id)?.shortName ?? id)
-  const trust = t(festival.trust === 'reported' ? 'trustReported' : 'trustExpected')
+  const trust = t(festival.trust === 'reported' ? 'trustReported' : festival.trust === 'confirmed' ? 'trustConfirmed' : 'trustExpected')
   const sourceLabel = t(`festSrc_${festival.sourceId}`)
   return {
     name,
@@ -383,7 +438,7 @@ ${awaiting
     : ''
   const options = filterIds.map((id) => `<option value="${id}">${escapeHtml(templeShort(id))}</option>`).join('')
   const title = `${t('festTitle')} | Darshan Slot`
-  return `${head({ title, description: t('festPageMeta'), canonical, locale, alternates: hreflangLinks((l) => festivalsPath(l)) })}
+  return `${head({ title, description: t('festPageMeta', { n: temples.length }), canonical, locale, alternates: hreflangLinks((l) => festivalsPath(l)) })}
 <body>
 <a class="skip" href="#main">${escapeHtml(dict.skipToMain ?? 'Skip to content')}</a>
 <header><p class="kicker">${escapeHtml(tpl('guideKicker', {}, 'Darshan Slot · independent temple quota guide'))}</p>
@@ -436,7 +491,7 @@ export function renderHomeFallback(temples, { lastReviewedLabel } = {}) {
   // index.html already holds the header, h1, hero and <main>; this only fills #root inside main.
   return `<div class="static-fallback">
 <h2>Darshan Slot — temple darshan quota calendar</h2>
-<p>Expected quota patterns, crowd planner, dress code, ID rules, fake-site checker and calendar reminders for 20 major Indian shrines. Zero brokers, zero login, free.</p>
+<p>Expected quota patterns, crowd planner, dress code, ID rules, fake-site checker and calendar reminders for ${temples.length} major Indian shrines. Zero brokers, zero login, free.</p>
 <p>${escapeHtml(DISCLAIMER)}</p>
 <p>Rules last reviewed ${escapeHtml(lastReviewedLabel)}. The interactive planner needs JavaScript; every temple guide below works without it.</p>
 <h2>Temple guides</h2>
@@ -469,6 +524,23 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 `
 
+/** The home page's schema.org ItemList, built from the dataset so it never drifts from TEMPLES. */
+export const ITEMLIST_PLACEHOLDER = '"numberOfItems": 0,\n            "itemListElement": []'
+export function renderItemList(temples) {
+  const items = temples.map((t, i) =>
+    JSON.stringify({ '@type': 'ListItem', position: i + 1, name: t.name, url: `${SITE_URL}/temple/${t.id}/` }),
+  )
+  return `"numberOfItems": ${temples.length},\n            "itemListElement": [\n              ${items.join(',\n              ')}\n            ]`
+}
+
+/** index.html's static (no-JS, crawler) text names the temple count; keep it equal to the dataset. */
+export function fillTempleCounts(html, count) {
+  return html
+    .replace(/\b\d+ major Indian (pilgrimage )?shrines/g, (_m, p) => `${count} major Indian ${p ?? ''}shrines`)
+    .replace(/for \d+ temples\./g, `for ${count} temples.`)
+    .replace(/(data-i18n="navTemples">)\d+ temples/g, `$1${count} temples`)
+}
+
 async function main() {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..')
   const dist = join(root, 'dist')
@@ -477,6 +549,7 @@ async function main() {
   )
   if (!Array.isArray(TEMPLES) || TEMPLES.length === 0) throw new Error('No temples loaded for prerender')
   const { DRESS_RULES } = await import(pathToFileURL(join(root, 'src/data/devotee.ts')).href)
+  const { TEMPLE_SOURCES } = await import(pathToFileURL(join(root, 'src/data/sources.ts')).href)
 
   // Localized static guides: /<lang>/temple/<id>/ + /<lang>/temples/ for
   // ta/te/hi/kn/mr/bn, fully translated prose + chrome, hreflang alternates.
@@ -508,6 +581,7 @@ async function main() {
           locale,
           ...data,
           dressRule: DRESS_RULES.find((rule) => rule.templeId === temple.id),
+          sources: TEMPLE_SOURCES[temple.id],
         }),
       )
     }
@@ -555,14 +629,20 @@ async function main() {
   const indexPath = join(dist, 'index.html')
   const indexHtml = await readFile(indexPath, 'utf8')
   if (!indexHtml.includes('<div id="root"></div>')) throw new Error('dist/index.html #root placeholder not found')
+  if (!indexHtml.includes(ITEMLIST_PLACEHOLDER)) throw new Error('dist/index.html ItemList placeholder not found')
   await writeFile(
     indexPath,
-    indexHtml.replace('<div id="root"></div>', `<div id="root">${renderHomeFallback(TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL })}</div>`),
+    fillTempleCounts(
+      indexHtml
+        .replace('<div id="root"></div>', `<div id="root">${renderHomeFallback(TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL })}</div>`)
+        .replace(ITEMLIST_PLACEHOLDER, renderItemList(TEMPLES)),
+      TEMPLES.length,
+    ),
   )
 
   const swPath = join(dist, 'sw.js')
   const sw = await readFile(swPath, 'utf8')
-  const precache = ['/', '/temples/', '/festivals/', '/festivals.js', '/temple.css', ...TEMPLES.map((t) => `/temple/${t.id}/`)]
+  const precache = ['/', '/temples/', '/festivals/', '/festivals.js', '/temple.css', '/guide-live.js', ...TEMPLES.map((t) => `/temple/${t.id}/`)]
   if (!sw.includes('/*__PRECACHE__*/[]')) throw new Error('dist/sw.js precache placeholder not found')
   await writeFile(swPath, sw.replace('/*__PRECACHE__*/[]', JSON.stringify(precache)))
 

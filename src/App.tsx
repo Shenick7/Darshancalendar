@@ -1,9 +1,16 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, createContext, lazy, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { PilgrimagePlanner } from './components/PilgrimagePlanner'
 import { ReleaseCalendar } from './components/ReleaseCalendar'
 import { FestivalCalendar, TempleFestivals } from './components/Festivals'
+import { BookingRehearsal } from './components/BookingRehearsal'
 import { TrustBadge } from './components/TrustBadge'
+import { TempleSketch } from './components/TempleSketch'
+import { YatraCardMaker } from './components/YatraCardMaker'
+import { FamilyChecklist } from './components/FamilyChecklist'
+import { DarshanJournal } from './components/DarshanJournal'
+import { SourceLink } from './components/SourceLink'
+import { FirstVisit } from './components/FirstVisit'
 import { BeforeYouGo, DressCodeCard, HomeFinder, NextOpenings, TodayAtGlance, WhatToWear } from './components/Devotee'
 import { dressRuleFor } from './data/devotee'
 import { trustFromSourceKind } from './lib/trust'
@@ -51,6 +58,20 @@ import { defaultTripMonthKey, planTirumalaTripMonth, tripMonthOptions } from './
 import { RELEASE_WINDOW_AFTER_MS, currentRelease, inReleaseWindow } from './lib/morning'
 import { verifyPortalInput } from './lib/verifyDomain'
 import type { CrowdLevel, DayCrowd, Region, Temple, UpcomingQuota } from './types'
+
+/** Only needed when someone prints. Fetched when a temple panel opens, so it is cached for offline use. */
+const loadVisitSheet = () => import('./components/VisitSheet')
+type VisitSheetProps = Parameters<typeof import('./components/VisitSheet').VisitSheet>[0]
+function VisitSheetUnavailable({ onDone }: VisitSheetProps) {
+  // Offline and never fetched: close quietly instead of breaking the page.
+  useEffect(() => onDone(), [onDone])
+  return null
+}
+const VisitSheet = lazy(() =>
+  loadVisitSheet()
+    .then((module): { default: (props: VisitSheetProps) => ReactNode } => ({ default: module.VisitSheet }))
+    .catch(() => ({ default: VisitSheetUnavailable })),
+)
 
 interface I18n {
   locale: Locale
@@ -218,6 +239,7 @@ function QuotaCard({ quota, now, locale, t }: { quota: UpcomingQuota; now: Date 
       {quota.source ? (
         <p className="source">
           {t('sourceLine', { explain: trustExplain(t, trust.kind), source: localizeSource(locale, quota.source) })}
+          <SourceLink url={quota.sourceUrl} t={t} />
         </p>
       ) : null}
       <p className="muted">{detail}</p>
@@ -349,7 +371,10 @@ function TirumalaPlanner({ temple, now, locale, t }: { temple: Temple; now: Date
               <p className="plan-date">{formatIstDateTime(result.quota.opensAt, intlTag(locale))} IST</p>
               <p className="countdown plan-countdown">{formatCountdown(result.msUntil, countdownLabelsFor(t))}</p>
               {result.rule.source ? (
-                <p className="source">{t('planSource', { source: localizeSource(locale, result.rule.source) })}</p>
+                <p className="source">
+                  {t('planSource', { source: localizeSource(locale, result.rule.source) })}
+                  <SourceLink url={result.rule.sourceUrl} t={t} />
+                </p>
               ) : null}
               <div className="row">
                 <a className="btn saffron" href={googleCalendarUrl(result.quota, locale)} target="_blank" rel="noopener noreferrer">
@@ -547,6 +572,12 @@ function TempleSheet({
   const sheetRef = useRef<HTMLElement>(null)
   const onCloseRef = useRef(onClose)
   const [copied, setCopied] = useState(false)
+  const [printing, setPrinting] = useState(false)
+  const stopPrinting = useCallback(() => setPrinting(false), [])
+
+  useEffect(() => {
+    void loadVisitSheet().catch(() => undefined)
+  }, [])
 
   useEffect(() => {
     onCloseRef.current = onClose
@@ -615,6 +646,7 @@ function TempleSheet({
             {t('close')}
           </button>
         </div>
+        <TempleSketch templeId={temple.id} className="sheet-sketch" />
         <p className="brand-kicker">{native.place}</p>
         <div className="title-with-motif">
           <TraditionMotif tradition={temple.tradition} label={motifLabel(t, temple.tradition)} />
@@ -634,7 +666,7 @@ function TempleSheet({
         <p className="muted">{templeProse(locale, temple, 'officialNote')}</p>
         <div className="row">
           <a className="btn" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
-            {t('openOfficialPortal')}
+            {temple.domainUnconfirmed ? t('openListedSite') : t('openOfficialPortal')}
           </a>
           <a className="btn secondary" href={whatsappShareUrl(temple, quotas[0], now, locale)} target="_blank" rel="noopener noreferrer">
             {t('whatsappShare')}
@@ -648,7 +680,21 @@ function TempleSheet({
           <a className="btn secondary" href={locale === 'en' ? `/temple/${temple.id}/` : `/${locale}/temple/${temple.id}/`}>
             {t('templeGuidePage')}
           </a>
+          <button className="btn secondary" type="button" onClick={() => setPrinting(true)} aria-describedby="print-hint">
+            <span className="btn-icon" aria-hidden="true">🖨</span>
+            {t('printVisitSheet')}
+          </button>
         </div>
+        <p className="muted small" id="print-hint">
+          {t('visitSheetHint')}
+        </p>
+        <YatraCardMaker key={temple.id} temple={temple} now={now} locale={locale} t={t} />
+        <FamilyChecklist key={`fc-${temple.id}`} temple={temple} locale={locale} t={t} />
+        {printing ? (
+          <Suspense fallback={null}>
+            <VisitSheet temple={temple} quotas={quotas} now={now} locale={locale} t={t} onDone={stopPrinting} />
+          </Suspense>
+        ) : null}
 
         {isPushCoveredTemple(temple.id) ? (
           <PushReminderControl
@@ -686,6 +732,7 @@ function TempleSheet({
             </ul>
           </div>
         ) : null}
+        <BookingRehearsal key={`rh-${temple.id}`} temple={temple} quotas={quotas} now={now} locale={locale} t={t} />
 
         {dressRule ? (
           <>
@@ -694,7 +741,8 @@ function TempleSheet({
           </>
         ) : null}
 
-        <BeforeYouGo temple={temple} locale={locale} t={t} />
+        <FirstVisit temple={temple} locale={locale} t={t} />
+        <BeforeYouGo temple={temple} now={now} locale={locale} t={t} />
 
         <TempleFestivals templeId={temple.id} now={now} locale={locale} t={t} />
 
@@ -976,7 +1024,7 @@ function FakeSiteChecker({ onOpenTemple, locale, t }: { onOpenTemple: (id: strin
               <span className="muted">{t('officialSitesLabel')}</span>
               {result.suggestions.map((temple) => (
                 <a key={temple.id} className="btn secondary" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
-                  {t('officialNameDomain', { name: displayName(locale, temple).short, domain: temple.officialDomain })}
+                  {t(temple.domainUnconfirmed ? 'listedNameDomain' : 'officialNameDomain', { name: displayName(locale, temple).short, domain: temple.officialDomain })}
                 </a>
               ))}
             </div>
@@ -1222,6 +1270,8 @@ export default function App() {
 
       <PilgrimagePlanner now={now} locale={locale} t={t} />
 
+      <DarshanJournal locale={locale} t={t} />
+
       <FakeSiteChecker onOpenTemple={setActiveId} locale={locale} t={t} />
 
       <section>
@@ -1303,6 +1353,7 @@ export default function App() {
             const native = displayName(locale, temple)
             return (
               <article className="card" key={temple.id}>
+                <TempleSketch templeId={temple.id} className="card-sketch" />
                 <div className="row">
                   <span className={`badge${temple.domainUnconfirmed ? ' badge-warn' : ''}`}>
                     {temple.domainUnconfirmed
@@ -1325,7 +1376,7 @@ export default function App() {
                     {t('openPlanner')}
                   </button>
                   <a className="btn secondary" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
-                    {t('officialSite')}
+                    {temple.domainUnconfirmed ? t('listedSite') : t('officialSite')}
                   </a>
                   <a className="btn secondary" href={locale === 'en' ? `/temple/${temple.id}/` : `/${locale}/temple/${temple.id}/`}>
                     {t('guide')}
@@ -1384,6 +1435,7 @@ export default function App() {
           <a href="#calendar">{t('navCalendar')}</a> · <a href="#festivals">{t('navFestivals')}</a> ·{' '}
           <a href="#trip-planner">{t('navTrip')}</a> ·{' '}
           <a href="#pilgrimage">{t('navPilgrimage')}</a> · <a href="#verify-site">{t('navVerify')}</a> ·{' '}
+          <a href="#journal">{t('jnTitle')}</a> ·{' '}
           <a href="#temples">{t('footerTemples')}</a> ·{' '}
           <a href="https://darshanslot.vercel.app/">darshanslot.vercel.app</a>
         </p>

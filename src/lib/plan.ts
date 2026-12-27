@@ -95,6 +95,8 @@ export function planForVisit(
       forLabel: visit.label,
       msUntil,
       source: rule.source,
+      sourceKind: rule.sourceKind,
+      sourceUrl: rule.sourceUrl,
     },
   }
 }

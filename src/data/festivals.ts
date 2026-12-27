@@ -6,17 +6,24 @@
  * in FESTIVALS_AWAITING with no date, never guessed or worked out from a panchang.
  *
  * Trust labels (shown next to every date, same words as the quota calendar):
+ *   confirmed: published by the temple itself on its own site.
  *   expected: printed in a government holiday list or a state tourism calendar. The temple
  *             fixes the exact day by its own almanac and can differ by a day.
  *   reported: reported by the press, not yet on an official page.
  *   awaiting: no dated announcement yet (FESTIVALS_AWAITING).
  *
- * Checked 26 Dec 2026. Re-check when the temples publish their own notices.
+ * Checked 27 Dec 2026. Re-check when the temples publish their own notices.
  */
 
-export const FESTIVALS_REVIEWED_ON = '2026-12-26'
+export const FESTIVALS_REVIEWED_ON = '2026-12-27'
 
-export type FestivalSourceId = 'dopt2027' | 'keralaTourismEvents' | 'keralaTourismCalendar' | 'pressEtv'
+export type FestivalSourceId =
+  | 'dopt2027'
+  | 'keralaTourismEvents'
+  | 'keralaTourismCalendar'
+  | 'bihariji'
+  | 'pressEtv'
+  | 'pressHans'
 
 export interface FestivalSource {
   id: FestivalSourceId
@@ -42,14 +49,24 @@ export const FESTIVAL_SOURCES: Record<FestivalSourceId, FestivalSource> = {
     label: 'Kerala Tourism festival calendar (Government of Kerala)',
     url: 'https://www.keralatourism.org/festivalcalendar/',
   },
+  bihariji: {
+    id: 'bihariji',
+    label: 'Shri Banke Bihari Ji Temple, festival calendar',
+    url: 'https://bihariji.org/public/festivals.aspx',
+  },
   pressEtv: {
     id: 'pressEtv',
     label: 'ETV Bharat, 22 Dec 2026 (press report)',
     url: 'https://www.etvbharat.com/en/bharat/sabarimala-rush-tdb-chief-makes-urgent-appeal-to-pilgrims-says-do-not-come-without-virtual-queue-booking-enn26122206029',
   },
+  pressHans: {
+    id: 'pressHans',
+    label: 'The Hans India, 26 Dec 2026 (press report)',
+    url: 'https://www.thehansindia.com/news/cities/kurnool/srisailam-tickets-open-for-jan-2027-1155878',
+  },
 }
 
-export type FestivalTrust = 'expected' | 'reported'
+export type FestivalTrust = 'confirmed' | 'expected' | 'reported'
 
 export interface Festival {
   /** Also the i18n key suffix: festival names live in the dictionaries as fest_<id>. */
@@ -68,6 +85,7 @@ export interface Festival {
 export type FestivalId =
   | 'sabarimalaReopen'
   | 'makaravilakku'
+  | 'srisailamSankranti'
   | 'guruvayurUtsavam'
   | 'mahaShivaratri'
   | 'holi'
@@ -87,11 +105,15 @@ export const FESTIVALS: Festival[] = [
   // "Makaravilakku 14 January 2027 Sabarimala Dharma Sastha Temple, Pathanamthitta" (ETV Bharat gives the same day)
   { id: 'makaravilakku', name: 'Makaravilakku (Makara Jyothi)', templeIds: ['sabarimala'], start: '2027-01-14', trust: 'expected', sourceId: 'keralaTourismEvents' },
   // "Guruvayur Aanayottam, Guruvayur Sree Krishna Temple, Thrissur, 18 Feb 2027" (opens the ten-day festival)
+  // Hans India 26 Dec 2026: "Several sevas remain suspended during Makara Sankranti Brahmotsavams (January 12-18)"
+  { id: 'srisailamSankranti', name: 'Makara Sankranti Brahmotsavam', templeIds: ['srisailam'], start: '2027-01-12', end: '2027-01-18', trust: 'reported', sourceId: 'pressHans' },
+
   { id: 'guruvayurUtsavam', name: 'Guruvayur Utsavam begins (Aanayottam)', templeIds: ['guruvayur'], start: '2027-02-18', trust: 'expected', sourceId: 'keralaTourismCalendar' },
   // DoPT RH: "Maha Shivratri March 06"
-  { id: 'mahaShivaratri', name: 'Maha Shivaratri', templeIds: ['kashi', 'mahakal', 'somnath', 'rameswaram'], start: '2027-03-06', trust: 'expected', sourceId: 'dopt2027' },
-  // DoPT RH: "Holika Dahan, Dolyatra March 22"; Annexure I: "Holi March 23"
-  { id: 'holi', name: 'Holika Dahan and Holi', templeIds: ['banke-bihari'], start: '2027-03-22', end: '2027-03-23', trust: 'expected', sourceId: 'dopt2027' },
+  { id: 'mahaShivaratri', name: 'Maha Shivaratri', templeIds: ['kashi', 'mahakal', 'somnath', 'rameswaram', 'srisailam', 'omkareshwar'], start: '2027-03-06', trust: 'expected', sourceId: 'dopt2027' },
+  // The temple's own calendar: Aamla Ekadashi Thu 18 Mar 2027 ("Colourful Holi celebrations start"),
+  // Holika Dahan Sun 21 Mar, Dhulendi Mon 22 Mar. (The national holiday list has Holi on 23 Mar.)
+  { id: 'holi', name: 'Holi at Banke Bihari (Aamla Ekadashi to Dhulendi)', templeIds: ['banke-bihari'], start: '2027-03-18', end: '2027-03-22', trust: 'confirmed', sourceId: 'bihariji' },
   // DoPT RH: "Vaisakhi ... April 14"
   { id: 'vaisakhi', name: 'Vaisakhi', templeIds: ['golden-temple'], start: '2027-04-14', trust: 'expected', sourceId: 'dopt2027' },
   // DoPT Annexure I: "Ram Navami April 15"
@@ -119,6 +141,7 @@ export type AwaitingFestivalId =
   | 'kedarnathOpening'
   | 'ambubachi'
   | 'chithirai'
+  | 'amarnathYatra'
   | 'guruvayurEkadasi'
   | 'khatuPhalgunMela'
   | 'ayodhyaPratishtha'
@@ -138,6 +161,7 @@ export const FESTIVALS_AWAITING: AwaitingFestival[] = [
   { id: 'kedarnathOpening', name: 'Kedarnath and Badrinath opening days 2027', templeId: 'kedarnath-badrinath' },
   { id: 'ambubachi', name: 'Ambubachi Mela 2027', templeId: 'kamakhya' },
   { id: 'chithirai', name: 'Chithirai Thiruvizha 2027', templeId: 'meenakshi' },
+  { id: 'amarnathYatra', name: 'Amarnath Yatra 2027 dates and registration', templeId: 'amarnath' },
   { id: 'guruvayurEkadasi', name: 'Guruvayur Ekadasi 2027', templeId: 'guruvayur' },
   { id: 'khatuPhalgunMela', name: 'Phalgun Lakkhi Mela 2027', templeId: 'khatu-shyam' },
   { id: 'ayodhyaPratishtha', name: 'Pran Pratishtha anniversary 2027', templeId: 'ayodhya' },

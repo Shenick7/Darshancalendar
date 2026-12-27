@@ -28,6 +28,7 @@ import {
 import { SITE_URL } from '../lib/site'
 import type { UpcomingQuota } from '../types'
 import { TrustBadge } from './TrustBadge'
+import { CircuitCards } from './CircuitCards'
 
 const STORAGE_KEY = 'darshanslot:pilgrimage:v1'
 const HASH_KEY = 'trip='
@@ -144,6 +145,8 @@ export function PilgrimagePlanner({ now, locale, t }: { now: Date } & I18nProps)
       <p className="muted">{t('pilIntro')}</p>
       {locale !== 'en' ? <p className="muted">{t('detailsEnglishNote')}</p> : null}
 
+      <CircuitCards input={input} minDate={minDate} now={new Date(`${dayKey}T00:00:00+05:30`)} onUse={(stops) => update({ stops })} locale={locale} t={t} />
+
       <fieldset className="planner-form">
         <legend className="sr-only">{t('pilAddLegend')}</legend>
         <label className="field">
@@ -257,7 +260,9 @@ export function PilgrimagePlanner({ now, locale, t }: { now: Date } & I18nProps)
               </ul>
               <p>
                 <a href={stop.temple.officialUrl} target="_blank" rel="noopener noreferrer">
-                  {t('pilBookOnly', { domain: stop.temple.officialDomain })}
+                  {stop.temple.domainUnconfirmed
+                    ? `${t('listedSite')}: ${stop.temple.officialDomain} ↗`
+                    : t('pilBookOnly', { domain: stop.temple.officialDomain })}
                 </a>
               </p>
               <h4>{t('pilCarry')}</h4>

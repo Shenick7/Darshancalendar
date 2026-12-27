@@ -9,8 +9,11 @@ export interface SourceRef {
   /** Who publishes the page, in plain words. */
   label: string
   url: string
-  /** temple: the temple or its trust. government: a state government page. */
-  kind: 'temple' | 'government'
+  /**
+   * temple: the temple or its trust. government: a state or central government page.
+   * press: a news report (shown as Reported). listed: a site we list but could not confirm.
+   */
+  kind: 'temple' | 'government' | 'press' | 'listed'
   /** ISO date (YYYY-MM-DD) we last read the page. */
   checkedOn: string
 }
@@ -87,16 +90,8 @@ export interface PublishedHours {
 }
 
 export const PUBLISHED_HOURS: PublishedHours[] = [
-  {
-    templeId: 'banke-bihari',
-    sessions: [
-      { open: '08:45', close: '13:00' },
-      { open: '16:30', close: '20:30' },
-    ],
-    season: { from: '11-11', to: '03-24' },
-    note: 'Winter timetable. Summer hours differ.',
-    source: { label: 'Shri Banke Bihari Temple, bihariji.org', url: 'https://bihariji.org', kind: 'temple', checkedOn: '2026-12-26' },
-  },
+  // Banke Bihari is left out: bihariji.org still shows last year's winter times while the
+  // temple manager reported new ones from 11 Nov 2026, so no "open now" line until they agree.
   {
     templeId: 'dwarka',
     // Morning 6:30–1:00 and evening 5:00–9:30, with the published closures cut out.
@@ -129,6 +124,23 @@ export const PUBLISHED_HOURS: PublishedHours[] = [
     ],
     note: 'Regular schedule. Special days open at 9:00 AM and close at sunset.',
     source: { label: 'Maa Kamakhya Devalaya, maakamakhya.org', url: 'https://maakamakhya.org', kind: 'temple', checkedOn: '2026-12-26' },
+  },
+  {
+    templeId: 'omkareshwar',
+    // Mangal 5:00 AM–12:20 PM, Madhyanha 1:15–4:00 PM, Shringar 4:30–9:30 PM, Shayan 10:00–10:30 PM.
+    sessions: [
+      { open: '05:00', close: '12:20' },
+      { open: '13:15', close: '16:00' },
+      { open: '16:30', close: '21:30' },
+      { open: '22:00', close: '22:30' },
+    ],
+    note: 'Darshan stops during aarti and shringar. Times may change on special occasions.',
+    source: {
+      label: 'Shri Omkareshwar Temple Trust, shriomkareshwar.org',
+      url: 'https://shriomkareshwar.org/FAQ.aspx',
+      kind: 'temple',
+      checkedOn: '2026-12-26',
+    },
   },
 ]
 

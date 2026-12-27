@@ -6,6 +6,7 @@ import { formatHhmm, todayAtGlance } from '../lib/hours'
 import { downloadQuotaIcs } from '../lib/ics'
 import { formatCountdown, formatIstDateTime } from '../lib/ist'
 import { templeReviewedOn, trustFromSourceKind } from '../lib/trust'
+import { STALE_AFTER_DAYS, daysSince, sourcesFor } from '../data/sources'
 import {
   countdownLabelsFor,
   displayTempleName,
@@ -16,7 +17,9 @@ import {
   type Locale,
 } from '../i18n'
 import type { Temple, UpcomingQuota } from '../types'
+import { TempleSketch } from './TempleSketch'
 import { TrustBadge } from './TrustBadge'
+import { SourceLink } from './SourceLink'
 
 function formatChecked(iso: string, locale: Locale): string {
   return new Intl.DateTimeFormat(intlTag(locale), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
@@ -202,6 +205,14 @@ export function WhatToWear({ locale, t, onOpenTemple }: { onOpenTemple: (id: str
 
 export function TodayAtGlance({ temple, now, locale, t }: { temple: Temple; now: Date } & I18nProps) {
   const hours = hoursFor(temple.id)
+  if (!hours && temple.seasonal) {
+    return (
+      <p className="glance glance-unknown">
+        <span aria-hidden="true">🗓 </span>
+        {t('todaySeasonal', { domain: temple.officialDomain })}
+      </p>
+    )
+  }
   if (!hours) {
     return (
       <p className="glance glance-unknown">
@@ -248,7 +259,7 @@ export function TodayAtGlance({ temple, now, locale, t }: { temple: Temple; now:
 
 /* ---------- Before you go ---------- */
 
-export function BeforeYouGo({ temple, locale, t }: { temple: Temple } & I18nProps) {
+export function BeforeYouGo({ temple, now, locale, t }: { temple: Temple; now: Date } & I18nProps) {
   const visit = visitRulesFor(temple.id)
   const hasDressCard = Boolean(dressRuleFor(temple.id))
   return (
@@ -296,8 +307,45 @@ export function BeforeYouGo({ temple, locale, t }: { temple: Temple } & I18nProp
           </li>
         )}
       </ul>
-      <p className="muted small">{t('ourNotesReviewed', { date: formatChecked(templeReviewedOn(temple), locale) })}</p>
+      <CheckedSources temple={temple} now={now} locale={locale} t={t} />
     </section>
+  )
+}
+
+const SOURCE_KIND_KEY = {
+  temple: 'sourceKindTemple',
+  government: 'sourceKindGovernment',
+  press: 'sourceKindPress',
+  listed: 'sourceKindListed',
+} as const
+
+/** "Last checked" date for a temple, with every page its facts rest on. */
+export function CheckedSources({ temple, now, locale, t }: { temple: Temple; now: Date } & I18nProps) {
+  const checked = templeReviewedOn(temple)
+  const days = daysSince(checked, now)
+  const sources = sourcesFor(temple.id)
+  return (
+    <div className="checked-sources">
+      <p className="checked-line">
+        <strong>{t('lastCheckedLine', { date: formatChecked(checked, locale) })}</strong>
+        {days > STALE_AFTER_DAYS ? <span className="checked-old"> {t('checkedOld', { days: String(days) })}</span> : null}
+      </p>
+      {sources.length ? (
+        <>
+          <p className="muted small">{t('sourcesTitle')}</p>
+          <ul className="source-list">
+            {sources.map((source) => (
+              <li key={source.url}>
+                <a href={source.url} target="_blank" rel="noopener noreferrer">
+                  {source.label} ↗
+                </a>{' '}
+                <span className="muted small">({t(SOURCE_KIND_KEY[source.kind])})</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+    </div>
   )
 }
 
@@ -339,6 +387,7 @@ export function HomeFinder({ locale, t, onOpenTemple }: { onOpenTemple: (id: str
           return (
             <li key={temple.id}>
               <button type="button" className="finder-btn" onClick={() => onOpenTemple(temple.id)}>
+                <TempleSketch templeId={temple.id} className="finder-sketch" />
                 <strong>{names.short}</strong>
                 <span>{names.place}</span>
               </button>
@@ -385,6 +434,11 @@ export function NextOpenings({
                 <strong>{formatIstDateTime(quota.opensAt, intlTag(locale))} IST</strong>
                 <span className="countdown"> · {formatCountdown(quota.opensAt.getTime() - now.getTime(), countdownLabelsFor(t))}</span>
               </p>
+              {quota.sourceUrl ? (
+                <p className="source next-source">
+                  <SourceLink url={quota.sourceUrl} t={t} bare />
+                </p>
+              ) : null}
               <div className="row">
                 <button className="btn secondary" type="button" onClick={() => downloadQuotaIcs(quota, locale)}>
                   {t('downloadIcs')}

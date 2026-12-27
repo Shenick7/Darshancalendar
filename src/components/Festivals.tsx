@@ -25,7 +25,9 @@ function whenLabel(festival: Festival, now: Date, t: Translator): string {
 }
 
 function festivalTrust(festival: Festival) {
-  return trustFromSourceKind(festival.trust === 'reported' ? 'news-report' : 'past-official-notices')
+  return trustFromSourceKind(
+    festival.trust === 'reported' ? 'news-report' : festival.trust === 'confirmed' ? 'official-notice' : 'past-official-notices',
+  )
 }
 
 /** One short row: date, name, temples, status. Explanations are said once, above or below the list. */

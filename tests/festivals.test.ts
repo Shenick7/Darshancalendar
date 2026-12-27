@@ -23,15 +23,25 @@ describe('festival data', () => {
       if (festival.end) expect(festival.end >= festival.start, festival.id).toBe(true)
       const source = FESTIVAL_SOURCES[festival.sourceId]
       expect(source.url).toMatch(/^https:\/\//)
-      expect(['expected', 'reported']).toContain(festival.trust)
+      expect(['confirmed', 'expected', 'reported']).toContain(festival.trust)
     }
   })
 
-  it('press sources are labelled Reported, never Expected or Confirmed', () => {
+  it('press sources read Reported, the temple\'s own calendar Confirmed, government lists Expected', () => {
+    const templeOwn = new Set(['bihariji'])
     for (const festival of FESTIVALS) {
       if (festival.sourceId.startsWith('press')) expect(festival.trust, festival.id).toBe('reported')
+      else if (templeOwn.has(festival.sourceId)) expect(festival.trust, festival.id).toBe('confirmed')
       else expect(festival.trust, festival.id).toBe('expected')
     }
+  })
+
+  it('Holi sits inside Banke Bihari\'s own crowd window; Makaravilakku stays 14 Jan', () => {
+    const holi = FESTIVALS.find((f) => f.id === 'holi')!
+    const window = TEMPLES.find((t) => t.id === 'banke-bihari')!.peakFestivals.find((p) => p.name.startsWith('Holi'))!
+    expect(holi.start >= window.start && (holi.end ?? holi.start) <= window.end).toBe(true)
+    const makara = FESTIVALS.find((f) => f.id === 'makaravilakku')!
+    expect(makara.start).toBe('2027-01-14')
   })
 
   it('awaiting festivals carry no date and point at a real temple', () => {
@@ -53,7 +63,8 @@ describe('festival data', () => {
   it('agrees with the crowd calendar on shared 2027 dates (same government list)', () => {
     const holi = NATIONAL_FESTIVALS.find((item) => item.name === 'Holi' && item.date.startsWith('2027'))
     const janmashtami = NATIONAL_FESTIVALS.find((item) => item.name === 'Krishna Janmashtami' && item.date.startsWith('2027'))
-    expect(holi?.date).toBe(FESTIVALS.find((f) => f.id === 'holi')?.end)
+    // National list (DoPT) has Holi on 23 Mar; Banke Bihari's own calendar ends its Holi on Dhulendi, 22 Mar.
+    expect(holi?.date).toBe('2027-03-23')
     expect(janmashtami?.date).toBe(FESTIVALS.find((f) => f.id === 'janmashtami')?.start)
   })
 })
@@ -68,9 +79,9 @@ describe('upcoming festivals', () => {
   })
 
   it('a multi-day festival stays listed until its last day', () => {
-    const onDay2 = upcomingFestivals(new Date('2027-03-23T05:00:00Z'))
-    expect(onDay2.some((f) => f.id === 'holi')).toBe(true)
-    expect(daysUntilFestival(FESTIVALS.find((f) => f.id === 'holi')!, new Date('2027-03-23T05:00:00Z'))).toBe(0)
+    const onDay2 = upcomingFestivals(new Date('2027-10-07T05:00:00Z'))
+    expect(onDay2.some((f) => f.id === 'navratri')).toBe(true)
+    expect(daysUntilFestival(FESTIVALS.find((f) => f.id === 'navratri')!, new Date('2027-10-07T05:00:00Z'))).toBe(0)
   })
 
   it('filters by temple', () => {
@@ -96,21 +107,21 @@ describe('upcoming festivals', () => {
 
 describe('festival calendar file', () => {
   const holi = FESTIVALS.find((f) => f.id === 'holi')!
-  const text = { summary: 'Expected: Holika Dahan and Holi (Banke Bihari)', lines: ['Queues rise.', 'Confirm the date.'] }
+  const text = { summary: 'Confirmed: Holi at Banke Bihari', lines: ['Queues rise.', 'Confirm the date.'] }
 
   it('is an all-day event whose end is the day after the last day', () => {
-    const ics = buildFestivalIcs(holi, FESTIVAL_SOURCES.dopt2027, text, 'https://darshanslot.vercel.app', NOW)
-    expect(ics).toContain('DTSTART;VALUE=DATE:20270322')
-    expect(ics).toContain('DTEND;VALUE=DATE:20270324')
-    expect(ics).toContain('SUMMARY:Expected: Holika Dahan and Holi (Banke Bihari)')
+    const ics = buildFestivalIcs(holi, FESTIVAL_SOURCES.bihariji, text, 'https://darshanslot.vercel.app', NOW)
+    expect(ics).toContain('DTSTART;VALUE=DATE:20270318')
+    expect(ics).toContain('DTEND;VALUE=DATE:20270323')
+    expect(ics).toContain('SUMMARY:Confirmed: Holi at Banke Bihari')
     expect(ics).toMatch(/\r\n$/)
     expect(ics.split('\r\n').every((line) => new TextEncoder().encode(line).length <= 75)).toBe(true)
   })
 
   it('Google Calendar link uses all-day dates', () => {
-    const url = new URL(festivalGoogleUrl(holi, FESTIVAL_SOURCES.dopt2027, text))
-    expect(url.searchParams.get('dates')).toBe('20270322/20270324')
-    expect(url.searchParams.get('details')).toContain(FESTIVAL_SOURCES.dopt2027.url)
+    const url = new URL(festivalGoogleUrl(holi, FESTIVAL_SOURCES.bihariji, text))
+    expect(url.searchParams.get('dates')).toBe('20270318/20270323')
+    expect(url.searchParams.get('details')).toContain(FESTIVAL_SOURCES.bihariji.url)
   })
 })
 
