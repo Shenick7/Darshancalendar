@@ -1465,6 +1465,17 @@ p.glance { color: var(--muted); font-size: 15px; }
 }
 .btn-icon { margin-right: 6px; }
 
+/* ---------- Printable family checklist (only exists while printing) ---------- */
+.family-sheet { display: none; }
+@media print {
+  body.printing-family { background: #fff; overflow: visible !important; }
+  body.printing-family > *:not(.family-sheet) { display: none !important; }
+  body.printing-family .family-sheet { display: block; color: #1d1612; font-size: 12pt; line-height: 1.4; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .family-sheet h1 { margin: 0 0 4pt; font-family: "Cormorant Garamond", Georgia, serif; font-size: 22pt; line-height: 1.1; color: #7a1f2b; }
+  .family-sheet h2 { margin: 10pt 0 3pt; font-size: 11pt; text-transform: uppercase; letter-spacing: 0.06em; color: #7a1f2b; }
+  .fs-person { break-inside: avoid; }
+}
+
 /* Yatra card maker (inside the temple panel) */
 .yatra-maker {
   margin: 0.75rem 0 1rem;
@@ -1538,4 +1549,36 @@ p.glance { color: var(--muted); font-size: 15px; }
   .yatra-maker {
     display: none !important;
   }
+}
+
+/* Family checklist */
+.fc-members { list-style: none; padding: 0; margin: 0.5rem 0; display: grid; gap: 0.5rem; }
+.fc-member { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.fc-member input[type='text'],
+.fc-member select { min-height: 44px; font: inherit; padding: 0.3rem 0.5rem; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
+.fc-member input[type='text'] { flex: 1 1 9rem; min-width: 0; }
+.fc-senior { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 44px; font-weight: 600; }
+.fc-senior input,
+.fc-tick input { width: 22px; height: 22px; accent-color: var(--maroon); }
+.fc-remove { min-width: 44px; min-height: 44px; padding: 0; }
+.fc-head { margin: 1rem 0 0.25rem; font-size: 1rem; color: var(--maroon); }
+.fc-list { list-style: none; padding: 0; margin: 0; }
+.fc-tick { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.35rem 0; min-height: 44px; }
+.fc-tick input:checked + span { text-decoration: line-through; color: var(--muted); }
+
+/* Darshan journal */
+.journal-count { margin: 0.25rem 0 0.75rem; }
+.journal-grid { list-style: none; padding: 0; margin: 0.75rem 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.6rem; }
+.stamp { width: 100%; min-height: 128px; display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.6rem 0.4rem; border: 2px dashed var(--line); border-radius: 16px; background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; text-align: center; }
+.stamp-sketch { width: 72px; height: 39px; opacity: 0.45; filter: grayscale(1); }
+.stamp .small { color: var(--muted); }
+.stamp-on { border: 2px solid var(--brass); background: #fff6e6; }
+.stamp-on .stamp-sketch { opacity: 1; filter: none; }
+.stamp-on strong { color: var(--maroon); }
+@media (prefers-color-scheme: dark) {
+  .stamp-on { background: rgb(176 137 62 / 14%); }
+}
+@media print {
+  .family-checklist,
+  .journal { display: none !important; }
 }
