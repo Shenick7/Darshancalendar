@@ -2,6 +2,7 @@ import { Suspense, createContext, lazy, useCallback, useContext, useEffect, useM
 import { createPortal } from 'react-dom'
 import { PilgrimagePlanner } from './components/PilgrimagePlanner'
 import { ReleaseCalendar } from './components/ReleaseCalendar'
+import { FestivalCalendar, TempleFestivals } from './components/Festivals'
 import { BookingRehearsal } from './components/BookingRehearsal'
 import { TrustBadge } from './components/TrustBadge'
 import { TempleSketch } from './components/TempleSketch'
@@ -743,6 +744,8 @@ function TempleSheet({
         <FirstVisit temple={temple} locale={locale} t={t} />
         <BeforeYouGo temple={temple} now={now} locale={locale} t={t} />
 
+        <TempleFestivals templeId={temple.id} now={now} locale={locale} t={t} />
+
         <h3 className="section-title">{t('checklistTitle')}</h3>
         <div className="check-grid">
           <div className="check">
@@ -1261,6 +1264,8 @@ export default function App() {
 
       <ReleaseCalendar now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
 
+      <FestivalCalendar now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
+
       {flagship ? <TripMonthPlanner tirumala={flagship} now={now} locale={locale} t={t} /> : null}
 
       <PilgrimagePlanner now={now} locale={locale} t={t} />
@@ -1427,7 +1432,8 @@ export default function App() {
         <p>{t('footerReviewed', { date: DATA_LAST_REVIEWED_LABEL })}</p>
         <p>
           <a href="#plan">{t('navPlan')}</a> · <a href="#quotas">{t('navQuotas')}</a> ·{' '}
-          <a href="#calendar">{t('navCalendar')}</a> · <a href="#trip-planner">{t('navTrip')}</a> ·{' '}
+          <a href="#calendar">{t('navCalendar')}</a> · <a href="#festivals">{t('navFestivals')}</a> ·{' '}
+          <a href="#trip-planner">{t('navTrip')}</a> ·{' '}
           <a href="#pilgrimage">{t('navPilgrimage')}</a> · <a href="#verify-site">{t('navVerify')}</a> ·{' '}
           <a href="#journal">{t('jnTitle')}</a> ·{' '}
           <a href="#temples">{t('footerTemples')}</a> ·{' '}

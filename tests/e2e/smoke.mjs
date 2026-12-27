@@ -112,6 +112,28 @@ await check('calendar: month view, day selection, filters and awaiting state', a
   await context.close()
 })
 
+await check('festival calendar: home shows the next 3 with a status word, full page filters and lists undated festivals', async () => {
+  const { page, context, errors } = await openPage('/')
+  const fest = page.locator('#festivals')
+  await fest.scrollIntoViewIfNeeded()
+  const rows = fest.locator('.fest-row')
+  const count = await rows.count()
+  assert(count > 0 && count <= 3, `expected 1 to 3 festivals on home, got ${count}`)
+  const badges = await rows.locator('.trust').allInnerTexts()
+  assert(badges.every((b) => /Expected|Reported/.test(b)), `festival status without words: ${badges.join(', ')}`)
+  await fest.getByRole('link', { name: /See all festivals/ }).click()
+  await page.waitForURL(/\/festivals\/$/)
+  const select = page.getByLabel('Show festivals at')
+  await select.waitFor()
+  await select.selectOption('ayodhya')
+  assert(await page.getByRole('heading', { name: 'Ram Navami', exact: true }).isVisible(), 'Ram Navami missing for Ayodhya')
+  assert(!(await page.getByRole('heading', { name: 'Rath Yatra', exact: true }).isVisible()), 'filter did not hide other temples')
+  await select.selectOption('tirumala')
+  assert(await page.getByText(/Ratha Saptami 2027/).isVisible(), 'Tirumala undated list missing')
+  assert(errors.length === 0, errors.join(' | '))
+  await context.close()
+})
+
 await check('time zones: a viewer in New York still sees 10:00 am IST openings', async () => {
   const { page, context } = await openPage('/', { timezoneId: 'America/New_York' })
   const cal = page.locator('#calendar')
