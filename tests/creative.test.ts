@@ -15,6 +15,12 @@ describe('temple-style sketches', () => {
     expect(Object.keys(TEMPLE_SKETCH).sort()).toEqual(ids)
   })
 
+  it('the three newest temples get the style a pilgrim would picture', () => {
+    expect(sketchFor('srisailam')).toEqual({ style: 'gopuram' })
+    expect(sketchFor('omkareshwar')).toEqual({ style: 'nagara', seaside: true })
+    expect(sketchFor('amarnath')).toEqual({ style: 'hill' })
+  })
+
   it('every style has fill and line layers made only of SVG path commands', () => {
     for (const [style, layers] of Object.entries(SKETCH_PATHS)) {
       expect(layers.some((layer) => layer.kind === 'fill'), style).toBe(true)

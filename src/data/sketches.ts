@@ -7,7 +7,7 @@ export type SketchStyle = 'gopuram' | 'kerala' | 'nagara' | 'hill' | 'dome' | 'h
 
 export interface SketchChoice {
   style: SketchStyle
-  /** Temples on the coast get a line of waves in front. */
+  /** Temples on the coast or a river island get a line of waves in front. */
   seaside?: boolean
 }
 
@@ -32,6 +32,9 @@ export const TEMPLE_SKETCH: Record<string, SketchChoice> = {
   'khatu-shyam': { style: 'nagara' },
   dwarka: { style: 'nagara', seaside: true },
   'banke-bihari': { style: 'hall' },
+  srisailam: { style: 'gopuram' },
+  omkareshwar: { style: 'nagara', seaside: true },
+  amarnath: { style: 'hill' },
 }
 
 export function sketchFor(templeId: string): SketchChoice {
