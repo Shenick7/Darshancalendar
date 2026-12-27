@@ -5,6 +5,7 @@ import { ReleaseCalendar } from './components/ReleaseCalendar'
 import { TrustBadge } from './components/TrustBadge'
 import { TempleSketch } from './components/TempleSketch'
 import { YatraCardMaker } from './components/YatraCardMaker'
+import { BookingRehearsal } from './components/BookingRehearsal'
 import { SourceLink } from './components/SourceLink'
 import { BeforeYouGo, DressCodeCard, HomeFinder, NextOpenings, TodayAtGlance, WhatToWear } from './components/Devotee'
 import { dressRuleFor } from './data/devotee'
@@ -726,6 +727,7 @@ function TempleSheet({
             </ul>
           </div>
         ) : null}
+        <BookingRehearsal key={`rh-${temple.id}`} temple={temple} quotas={quotas} now={now} locale={locale} t={t} />
 
         {dressRule ? (
           <>
