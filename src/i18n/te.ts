@@ -474,6 +474,8 @@ export const te: Dictionary = {
   festFilterLabel: 'ఈ దేవాలయ పండుగలు చూపు',
   festFilterAll: 'అన్ని దేవాలయాలు',
   festRushNote: 'ఈ రోజు చుట్టూ క్యూలు, కోటా డిమాండ్ పెరుగుతాయి. ముందుగానే, అధికారిక పోర్టల్‌లో మాత్రమే బుక్ చేయండి.',
+  festRushAlertTitle: 'చాలా రద్దీ ఉండే అవకాశం',
+  festRushAlert: '{name}, {dates}. పొడవైన క్యూలు ఉంటాయి: అదనపు సమయం పెట్టుకుని, అధికారిక పోర్టల్‌లో మాత్రమే ముందుగా బుక్ చేయండి.',
   festDaysAway: 'ఇంకా {n} రోజుల్లో',
   festTomorrow: 'రేపు',
   festPlanVisit: 'యాత్ర ప్లాన్ చేయండి: {temple}',

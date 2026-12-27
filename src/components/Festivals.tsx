@@ -6,6 +6,8 @@ import { parseIsoDate } from '../lib/ist'
 import { festivalIcsPath, festivalsPagePath } from '../lib/site'
 import { trustFromSourceKind } from '../lib/trust'
 import { TrustBadge } from './TrustBadge'
+import { FestivalArt } from './FestivalArt'
+import { rushAlert } from '../lib/festivalRush'
 
 /** How many festivals the home page and a temple sheet show. The rest live on /festivals/. */
 const PREVIEW = 3
@@ -79,6 +81,11 @@ export function FestivalCalendar({ now, onOpenTemple, locale, t }: { now: Date; 
   const festivals = upcomingFestivals(now).slice(0, PREVIEW)
   return (
     <section className="panel tool-panel" id="festivals" aria-labelledby="festivals-title">
+      {festivals[0] ? (
+        <div className="festival-banner">
+          <FestivalArt festivalId={festivals[0].id} />
+        </div>
+      ) : null}
       <h2 className="section-title compact" id="festivals-title">
         {t('festTitle')}
       </h2>
@@ -102,8 +109,25 @@ export function FestivalCalendar({ now, onOpenTemple, locale, t }: { now: Date; 
 export function TempleFestivals({ templeId, now, locale, t }: { templeId: string; now: Date } & I18nProps) {
   const festivals = upcomingFestivals(now, { templeId }).slice(0, PREVIEW)
   if (festivals.length === 0) return null
+  const rush = rushAlert(templeId, now)
   return (
     <>
+      {rush ? (
+        <div className="rush-alert" role="note">
+          <FestivalArt festivalId={rush.id} className="rush-art" />
+          <div>
+            <p className="rush-title">
+              <strong>{t('festRushAlertTitle')}</strong> <TrustBadge trust={festivalTrust(rush)} t={t} quiet />
+            </p>
+            <p className="small">
+              {t('festRushAlert', {
+                name: t(`festName_${rush.id}` as DictKey),
+                dates: rush.end && rush.end !== rush.start ? `${formatDay(rush.start, locale)} – ${formatDay(rush.end, locale)}` : formatDay(rush.start, locale),
+              })}
+            </p>
+          </div>
+        </div>
+      ) : null}
       <h3 className="section-title">{t('festSheetTitle')}</h3>
       <p className="muted small">{t('festExpectedNote')}</p>
       <ul className="fest-list">
