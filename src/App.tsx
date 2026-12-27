@@ -4,6 +4,7 @@ import { PilgrimagePlanner } from './components/PilgrimagePlanner'
 import { ReleaseCalendar } from './components/ReleaseCalendar'
 import { TrustBadge } from './components/TrustBadge'
 import { TempleSketch } from './components/TempleSketch'
+import { YatraCardMaker } from './components/YatraCardMaker'
 import { SourceLink } from './components/SourceLink'
 import { BeforeYouGo, DressCodeCard, HomeFinder, NextOpenings, TodayAtGlance, WhatToWear } from './components/Devotee'
 import { dressRuleFor } from './data/devotee'
@@ -682,6 +683,7 @@ function TempleSheet({
         <p className="muted small" id="print-hint">
           {t('visitSheetHint')}
         </p>
+        <YatraCardMaker key={temple.id} temple={temple} now={now} locale={locale} t={t} />
         {printing ? (
           <Suspense fallback={null}>
             <VisitSheet temple={temple} quotas={quotas} now={now} locale={locale} t={t} onDone={stopPrinting} />

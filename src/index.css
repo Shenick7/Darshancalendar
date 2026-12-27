@@ -1464,3 +1464,78 @@ p.glance { color: var(--muted); font-size: 15px; }
   .vs-foot { margin-top: 10pt; padding-top: 4pt; border-top: 0.8pt solid #b0893e; font-size: 9.5pt; color: #5b4a40; }
 }
 .btn-icon { margin-right: 6px; }
+
+/* Yatra card maker (inside the temple panel) */
+.yatra-maker {
+  margin: 0.75rem 0 1rem;
+  border: 1px solid var(--line, #e4d5c3);
+  border-radius: 14px;
+  padding: 0.6rem 0.9rem;
+  background: var(--paper);
+}
+.yatra-maker > summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--maroon, #7a1f2b);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.yc-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 0.5rem 0 0.75rem;
+}
+.yc-date,
+.yc-count {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+.yc-date input,
+.yc-date select {
+  min-height: 44px;
+  font: inherit;
+  padding: 0.3rem 0.5rem;
+  border-radius: 10px;
+  border: 1px solid var(--line, #d9c6ad);
+}
+.yc-stepper {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.yc-stepper .btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+.yc-stepper input {
+  width: 3.2rem;
+  min-height: 44px;
+  text-align: center;
+  font: inherit;
+  border-radius: 10px;
+  border: 1px solid var(--line, #d9c6ad);
+}
+.yc-error {
+  color: #9b1c1c;
+  font-weight: 600;
+}
+.yc-preview {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  margin-top: 0.75rem;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgb(0 0 0 / 12%);
+}
+@media print {
+  .yatra-maker {
+    display: none !important;
+  }
+}
