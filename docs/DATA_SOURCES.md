@@ -7,7 +7,16 @@ Every temple links only to its official trust or government portal. Dates carry 
 - **Reported**: reported by the press, not yet confirmed by the authority (Sabarimala Makaravilakku Virtual-Q, Kerala Kaumudi, 22 Dec 2026).
 - **Awaiting official announcement**: no dated release; the site never shows a countdown or reminder for these.
 
-Rules last reviewed: 25 Dec 2026 (`DATA_LAST_REVIEWED` in `src/data/temples.ts`; a temple can override it with `reviewedOn`).
+Every temple was last checked on 27 Dec 2026 (`reviewedOn` in `src/data/temples.ts`). The pages each temple's facts rest on, with the day each was read, are in `src/data/sources.ts` and are shown on every temple sheet and guide page as "Last checked … · Where this comes from". Official pages (the temple, its trust or a government site) come first; press reports are used only where no official page covers a fact and are labelled "press report".
+
+## Daily freshness check
+
+`.github/workflows/data-freshness.yml` runs `scripts/check-sources.mjs` once a day (06:00 IST) on GitHub Actions, free, with no secrets. It reads every official page in `src/data/sources.ts` and each temple's portal (with the runner's Chrome for portals that need JavaScript, such as TTD's "Latest Updates"), keeps a fingerprint of each page's text, and keeps one GitHub issue labelled `data-freshness` up to date:
+
+- the issue body lists what is due for a look: check dates older than 45 days, dated openings that have passed, festival windows that have ended, pages that could not be read;
+- a comment is added only when a watched page's text changed, quoting the lines that changed.
+
+It never edits the site. A person reads the page, updates the data, sources and `reviewedOn`, and opens a pull request. Run it locally with `node scripts/check-sources.mjs --offline` for the date checks only.
 
 ## Official portals and link check (25 Dec 2026)
 

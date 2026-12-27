@@ -77,7 +77,8 @@ export function planTirumalaTripMonth(
   const bookingWindowLabel = `19–24 ${monthName(booking.month)} ${booking.year}`
 
   const quotas: ReverseQuotaItem[] = tirumala.quotas
-    .filter((rule) => rule.status === 'expected' && rule.cadence.kind === 'monthly')
+    // Only the batch released about three months ahead; the monthly homam is booked a month before.
+    .filter((rule) => rule.status === 'expected' && rule.cadence.kind === 'monthly' && rule.cadence.monthsAhead >= 3)
     .map((rule) => {
       if (rule.cadence.kind !== 'monthly') throw new Error('Expected monthly cadence')
       const ruleBooking = addIstMonths(visitYear, visitMonth, -rule.cadence.monthsAhead)

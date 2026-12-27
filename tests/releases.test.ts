@@ -11,11 +11,12 @@ describe('release calendar', () => {
     const { from, to } = monthRange(2027, 1)
     const events = releasesBetween(TEMPLES, from, to, now)
     const ttd = events.filter((event) => event.templeId === 'tirumala')
-    expect(ttd).toHaveLength(8)
+    expect(ttd).toHaveLength(9)
     expect(ttd.map((event) => event.istDate)).toEqual([
-      '2027-01-19', '2027-01-22', '2027-01-22', '2027-01-23', '2027-01-23', '2027-01-23', '2027-01-24', '2027-01-24',
+      '2027-01-19', '2027-01-22', '2027-01-22', '2027-01-23', '2027-01-23', '2027-01-23', '2027-01-24', '2027-01-24', '2027-01-25',
     ])
-    expect(ttd.every((event) => event.forLabel === 'April 2027')).toBe(true)
+    expect(ttd.filter((event) => event.ruleId !== 'ttd-homam').every((event) => event.forLabel === 'April 2027')).toBe(true)
+    expect(ttd.find((event) => event.ruleId === 'ttd-homam')?.forLabel).toBe('February 2027')
     expect(ttd.every((event) => event.trust.kind === 'expected')).toBe(true)
   })
 
