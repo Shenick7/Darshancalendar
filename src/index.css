@@ -1549,6 +1549,26 @@ p.glance { color: var(--muted); font-size: 15px; }
   .yatra-maker {
     display: none !important;
   }
+
+/* Last checked + sources, on each temple sheet */
+.checked-sources {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.checked-line {
+  margin: 0 0 0.35rem;
+}
+.checked-old {
+  color: var(--extreme);
+}
+.source-list {
+  margin: 0.25rem 0 0;
+  padding-left: 1.1rem;
+  line-height: 1.6;
+}
+.source-list a {
+  overflow-wrap: anywhere;
 }
 
 /* Family checklist */

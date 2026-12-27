@@ -737,7 +737,7 @@ function TempleSheet({
           </>
         ) : null}
 
-        <BeforeYouGo temple={temple} locale={locale} t={t} />
+        <BeforeYouGo temple={temple} now={now} locale={locale} t={t} />
 
         <h3 className="section-title">{t('checklistTitle')}</h3>
         <div className="check-grid">

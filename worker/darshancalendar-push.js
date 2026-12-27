@@ -28,6 +28,8 @@ export const QUOTA_RULES = [
   { id: 'ttd-senior', templeId: 'tirumala', templeName: 'Tirumala TTD', title: 'Senior Citizens / Differently Abled darshan', trust: 'expected', officialUrl: 'https://ttdevasthanams.ap.gov.in', cadence: { kind: 'monthly', day: 23, hour: 15, minute: 0, monthsAhead: 3 } },
   { id: 'ttd-sed', templeId: 'tirumala', templeName: 'Tirumala TTD', title: '₹300 Special Entry Darshan', trust: 'expected', officialUrl: 'https://ttdevasthanams.ap.gov.in', cadence: { kind: 'monthly', day: 24, hour: 10, minute: 0, monthsAhead: 3 } },
   { id: 'ttd-rooms', templeId: 'tirumala', templeName: 'Tirumala TTD', title: 'Tirumala & Tirupati Accommodation', trust: 'expected', officialUrl: 'https://ttdevasthanams.ap.gov.in', cadence: { kind: 'monthly', day: 24, hour: 15, minute: 0, monthsAhead: 3 } },
+  { id: 'ttd-general-seva', templeId: 'tirumala', templeName: 'Tirumala TTD', title: 'General Srivari Seva quota', trust: 'confirmed', officialUrl: 'https://ttdevasthanams.ap.gov.in', cadence: { kind: 'fixed', year: 2026, month: 12, day: 28, hour: 11, minute: 0, forLabel: 'February 2027 seva' } },
+  { id: 'ttd-homam', templeId: 'tirumala', templeName: 'Tirumala TTD', title: 'Sri Srinivasa Divyanugraha Homam (Alipiri)', trust: 'expected', officialUrl: 'https://ttdevasthanams.ap.gov.in', cadence: { kind: 'monthly', day: 25, hour: 10, minute: 0, monthsAhead: 1 } },
   // Sabarimala Makaravilakku Virtual-Q
   { id: 'sabarimala-makara-1', templeId: 'sabarimala', templeName: 'Sabarimala', title: 'Makaravilakku Virtual-Q (first half)', trust: 'reported', officialUrl: 'https://sabarimalaonline.org', cadence: { kind: 'fixed', year: 2026, month: 12, day: 26, hour: 10, minute: 0, forLabel: '30 Dec – 14 Jan darshan' } },
 ];

@@ -1,8 +1,8 @@
 import type { Temple } from '../types'
 
 /** Date the booking rules below were last reviewed against official portals. */
-export const DATA_LAST_REVIEWED = '2026-12-25'
-export const DATA_LAST_REVIEWED_LABEL = '25 Dec 2026'
+export const DATA_LAST_REVIEWED = '2026-12-27'
+export const DATA_LAST_REVIEWED_LABEL = '27 Dec 2026'
 
 export const TEMPLES: Temple[] = [
   {
@@ -122,9 +122,22 @@ export const TEMPLES: Temple[] = [
       {
         id: 'ttd-general-seva',
         title: 'General Srivari Seva quota',
-        detail: 'General Srivari Seva and Navaneetha Seva volunteer quota, about two months ahead. The day and time change from notice to notice, so watch the TTD portal.',
-        status: 'check',
-        cadence: { kind: 'monthly', day: 28, hour: 11, minute: 0, monthsAhead: 2 },
+        detail: 'General Srivari Seva, Navaneetha Seva and Parakamani Seva volunteer quota for February 2027. General sevaks report on their seva day; Parakamani sevaks report the day before, 2 to 4 PM, in Tirumala. The day and time change from notice to notice.',
+        status: 'expected',
+        source: 'TTD booking portal notice, read on 27 Dec 2026',
+        sourceKind: 'official-notice',
+        sourceUrl: 'https://ttdevasthanams.ap.gov.in',
+        cadence: { kind: 'fixed', year: 2026, month: 12, day: 28, hour: 11, minute: 0, forLabel: 'February 2027 seva' },
+      },
+      {
+        id: 'ttd-homam',
+        title: 'Sri Srinivasa Divyanugraha Homam (Alipiri)',
+        detail: 'Homam tickets at Saptha Gau Pradakshina Shala, Alipiri, Tirupati, sold one month at a time on the TTD portal. TTD released the January 2027 tickets on 25 Dec 2026 at 10 AM. The price is shown on the portal when you book.',
+        status: 'expected',
+        source: 'based on TTD’s portal notice for January 2027 homam tickets (25 Dec 2026, 10 AM); TTD posts each month’s notice on its portal',
+        sourceKind: 'past-official-notices',
+        sourceUrl: 'https://ttdevasthanams.ap.gov.in',
+        cadence: { kind: 'monthly', day: 25, hour: 10, minute: 0, monthsAhead: 1 },
       },
     ],
     peakFestivals: [
@@ -138,6 +151,7 @@ export const TEMPLES: Temple[] = [
       'Open the release page a few minutes before that quota’s time (10:00 AM, 11:00 AM or 3:00 PM IST).',
       'Ignore WhatsApp agents offering “confirmed” ₹300 tickets.',
     ],
+    reviewedOn: '2026-12-27',
   },
   {
     id: 'ayodhya',
@@ -159,7 +173,7 @@ export const TEMPLES: Temple[] = [
     lockerRules:
       'Mobiles, cameras, bags and metallic items are tightly controlled. Use the free cloak rooms. Expect security screening before the temple precinct.',
     darshanTimings:
-      'General darshan runs in published slots, typically morning to night. Mangala Aarti around 4:30 AM, Shringar around 6:30 AM and Shayan around 9:30 PM need separate Aarti passes.',
+      'Winter timetable from 1 Nov 2026 (DD News): the temple opens at 4:00 AM, Mangala Aarti 4:30 AM, Shringar Aarti 6:30 AM, darshan from 7:00 AM, Raj Bhog Aarti at 12 noon, closed 12:30–1:30 PM, Sandhya Aarti 7:00 PM, Shayan Aarti 9:30 PM, closes 10:00 PM. Aartis need separate passes.',
     nearestRail: 'Ayodhya Dham Junction (AY) and Ayodhya Cantt (AYC)',
     nearestAirport: 'Maharishi Valmiki International Airport, Ayodhya (AYJ)',
     freeDarshan: 'Temple entry and Sugam Darshan passes are free. Do not pay anyone for a pass.',
@@ -192,6 +206,7 @@ export const TEMPLES: Temple[] = [
       'Carry the same ID used on the pass.',
       'Report any demand for payment: the Trust marks passes as free.',
     ],
+    reviewedOn: '2026-12-27',
   },
   {
     id: 'kashi',
@@ -207,15 +222,17 @@ export const TEMPLES: Temple[] = [
     officialDomain: 'shrikashivishwanath.org',
     officialNote: 'Sugam Darshan, Aarti and Rudrabhishek bookings belong on shrikashivishwanath.org.',
     summary: 'Mangala, Bhog and Shringar Aarti plus Sugam Darshan are offered on the official temple trust portal.',
-    dressCode: 'Traditional or modest clothing. Men often wear dhoti or pyjama-kurta for inner-sanctum sevas. Avoid shorts.',
+    dressCode:
+      'The Trust’s FAQ says there is no dress code. Decent clothes are advised.',
     idProof: 'Photo ID for booked sevas and Sugam Darshan.',
     lockerRules: 'Mobiles and bags go in lockers. Follow corridor security. Photography inside the sanctum is not allowed.',
     darshanTimings:
-      'Mangala Aarti is pre-dawn, Bhog Aarti around late morning, and Shringar / evening aartis follow the published timetable. General darshan continues between rituals.',
+      'From the Trust’s own pages: darshan 4:00–11:00 AM, 12:20–7:00 PM and 8:30–9:00 PM. Mangala Aarti 3:00–4:00 AM, Bhog Aarti 11:15 AM–12:20 PM, Sandhya Aarti 7:00–8:15 PM, Shringar Aarti 9:00–10:15 PM and Shayan Aarti 10:30–11:00 PM.',
     nearestRail: 'Varanasi Junction (BSB) and Banaras (BSBS)',
     nearestAirport: 'Lal Bahadur Shastri Airport, Varanasi (VNS)',
     freeDarshan: 'General darshan is free. Sugam Darshan and Aarti attendance are paid official services.',
-    bookingNotes: 'Aarti and Sugam Darshan slots open on the official portal. Festival mornings sell out first. Confirm the current release window online.',
+    bookingNotes:
+      'Aarti and Sugam Darshan are booked on the official portal. The Trust’s FAQ gives Sugam Darshan as ₹300 per person. Festival mornings sell out first.',
     crowdNotes: 'Shravan Mondays, Maha Shivaratri, Dev Deepawali and weekends are extreme.',
     quotas: [
       {
@@ -235,6 +252,7 @@ export const TEMPLES: Temple[] = [
       'Keep phones in the locker before entering.',
       'Reach Mangala Aarti well before the reporting time.',
     ],
+    reviewedOn: '2026-12-27',
   },
   {
     id: 'mahakal',
@@ -251,7 +269,7 @@ export const TEMPLES: Temple[] = [
     officialNote:
       'The Temple Management Committee books on shrimahakaleshwar.mp.gov.in. The older shrimahakaleshwar.com address is associated with the temple, but booking should finish on the .mp.gov.in portal.',
     summary:
-      'Bhasma Aarti and Tatkal permits are booked on the official committee portal; check it for the current release window. Last New Year (25 Dec 2025 to 5 Jan 2026) online Bhasma Aarti booking was paused and passes were issued offline, so check the portal before planning a New Year visit. Sheeghra Darshan is a separate paid pass.',
+      'Bhasma Aarti and Tatkal permits are booked on the official committee portal. VIP and protocol darshan are suspended from 25 Dec 2026 to 5 Jan 2027 (press report). Last New Year online Bhasma Aarti booking was paused, so check the portal before a New Year visit. Sheeghra Darshan is a separate paid pass.',
     dressCode:
       'Bhasma Aarti has a strict dress code: men in dhoti or traditional lower garment, women in saree or salwar-suit. Western casual wear is refused for Bhasma Aarti.',
     idProof: 'Aadhaar, passport or voter ID matching the permit.',
@@ -261,7 +279,7 @@ export const TEMPLES: Temple[] = [
     nearestAirport: 'Devi Ahilyabai Holkar Airport, Indore (IDR)',
     freeDarshan: 'General darshan is free. Bhasma Aarti and Sheeghra Darshan are official paid services.',
     bookingNotes:
-      'Check the official portal for the current Bhasma Aarti, Tatkal, Sandhya Aarti and Shayan Aarti booking windows before you plan.',
+      'Press reports say regular Bhasma Aarti slots for the next month open on the 1st at 8:00 AM, and Tatkal opens at 8:00 AM the day before (₹200, about 300 a day). Sandhya Aarti booking opens at 12 noon and Shayan Aarti at 4:00 PM. Check the official portal before you plan.',
     crowdNotes: 'Shravan, Maha Shivaratri, Mondays and Nag Panchami are extreme.',
     quotas: [
       {
@@ -288,6 +306,7 @@ export const TEMPLES: Temple[] = [
       'Follow the printed dress code or entry can be refused.',
       'Print the permit; phones stay outside.',
     ],
+    reviewedOn: '2026-12-27',
   },
   {
     id: 'shirdi',
@@ -299,7 +318,7 @@ export const TEMPLES: Temple[] = [
     region: 'West',
     tradition: 'sai',
     aliases: ['Sai Baba', 'Sai Sansthan', 'Saibaba'],
-    reviewedOn: '2026-12-26',
+    reviewedOn: '2026-12-27',
     officialUrl: 'https://online.sai.org.in',
     officialDomain: 'online.sai.org.in',
     // The Sansthan's main information site.
@@ -310,7 +329,8 @@ export const TEMPLES: Temple[] = [
     idProof:
       'Enter one photo ID (Aadhaar, voter ID, PAN, passport, ration card or driving licence) when booking; it is checked at Shirdi. Carry the same mobile number used for OTP.',
     lockerRules: 'Follow Sansthan security. Large bags and some electronics are restricted in the queue.',
-    darshanTimings: 'Kakad Aarti is early morning, Madhyan and Dhoop Aarti follow, and Shej Aarti is at night. Confirm today’s timetable on the official site.',
+    darshanTimings:
+      'The Sansthan’s FAQ gives Kakad Aarti at 5:15 AM, Madhyan Aarti at 12 noon, Dhoop Aarti at sunset and Shej Aarti at 10:00 PM, with the darshan queue open about 6:00 AM–9:30 PM. Confirm today’s timetable on the official site.',
     nearestRail: 'Sainagar Shirdi (SNSI) and Kopargaon (KPG)',
     nearestAirport: 'Shirdi Airport (SAG); also Nashik (ISK) and Aurangabad (IXU)',
     freeDarshan: 'General darshan is free. Some Aarti and darshan passes are official paid or quota services.',
@@ -351,7 +371,7 @@ export const TEMPLES: Temple[] = [
     officialDomain: 'maavaishnodevi.org',
     officialNote: 'RFID Yatra Parchi, helicopter, battery car and Atka Aarti bookings are on the Shrine Board portal.',
     summary:
-      'RFID Yatra Access Card is required. Helicopter, battery car and Atka Aarti are booked on the Shrine Board portal; check it for the current booking windows.',
+      'The yatra and fresh RFID registration at Katra were suspended on 26 Dec 2026 because of bad weather, until further notice (press report). Check the Shrine Board before you travel. An RFID Yatra Access Card is required, and helicopter, battery car and Atka Aarti are booked on the Shrine Board portal.',
     dressCode: 'Comfortable modest clothing for the trek. Carry a warm layer. Avoid very short clothes on the track and at Bhawan.',
     idProof: 'Original photo ID for every yatri. RFID registration is mandatory.',
     lockerRules: 'Follow track and Bhawan security. Cloak rooms are available at Katra and Bhawan.',
@@ -360,15 +380,15 @@ export const TEMPLES: Temple[] = [
     nearestAirport: 'Jammu Airport (IXJ)',
     freeDarshan: 'Yatra registration is free. Helicopter, battery car and some rooms are paid official services.',
     bookingNotes:
-      'Collect the RFID Yatra Parchi before starting. Confirm helicopter, Atka Aarti and room booking windows on maavaishnodevi.org.',
+      'Collect the RFID Yatra card before starting. Press reports say you must start the trek within 12 hours of getting it and be back at Katra within 24 hours. Confirm helicopter, Atka Aarti and room booking windows on maavaishnodevi.org.',
     crowdNotes: 'Navratri, New Year, weekends and summer holidays are extreme on the track.',
     quotas: [
       {
         id: 'vaishno-heli',
         title: 'Helicopter Yatra ticket window',
-        detail: 'Check maavaishnodevi.org for the current helicopter booking window.',
+        detail: 'The Shrine Board’s notice for December 2026 said the online services quota opened on 1 October at 10 AM, two months ahead. Confirm the next release on maavaishnodevi.org.',
         status: 'check',
-        cadence: { kind: 'daysAhead', days: 60, hour: 10, minute: 0 },
+        cadence: { kind: 'monthStart', hour: 10, minute: 0, monthsAhead: 2 },
       },
     ],
     peakFestivals: [
@@ -380,6 +400,7 @@ export const TEMPLES: Temple[] = [
       'Do not buy helicopter tickets from touts in Katra.',
       'Start the trek with water, ID and the yatra card.',
     ],
+    reviewedOn: '2026-12-27',
   },
   {
     id: 'sabarimala',
@@ -391,12 +412,12 @@ export const TEMPLES: Temple[] = [
     region: 'South',
     tradition: 'ayyappa',
     aliases: ['Ayyappa', 'Ayyappan', 'Sabarimalai', 'Virtual Q', 'Virtual-Q'],
-    reviewedOn: '2026-12-26',
+    reviewedOn: '2026-12-27',
     officialUrl: 'https://sabarimalaonline.org',
     officialDomain: 'sabarimalaonline.org',
     officialNote: 'Virtual-Q coupons are issued free on sabarimalaonline.org by the Travancore Devaswom Board.',
     summary:
-      'Virtual-Q booking is mandatory. Spot booking stopped on 25 Dec 2026 after a Kerala High Court order. Press reports say the temple closes after Mandala Pooja on 27 Dec and reopens on 30 Dec at 5 PM for Makaravilakku; confirm on the official portal.',
+      'Virtual-Q booking is mandatory. Spot booking stopped on 25 Dec 2026 after a Kerala High Court order. Press reports say the temple closes after Mandala Pooja on 27 Dec and reopens on 30 Dec at 5 PM. Makaravilakku is on 14 Jan 2027 (Kerala Tourism calendar). Confirm on the official portal.',
     dressCode:
       'Pilgrims traditionally wear black, blue or saffron and observe vratham. The irumudi is carried for the holy climb. Follow Devaswom notices for the season.',
     idProof: 'Aadhaar or voter ID for registration. Carry the original ID with the Virtual-Q coupon.',
@@ -407,7 +428,7 @@ export const TEMPLES: Temple[] = [
     nearestAirport: 'Cochin International Airport (COK) and Thiruvananthapuram (TRV)',
     freeDarshan: 'Virtual-Q is free. Do not pay anyone for a coupon.',
     bookingNotes:
-      'Register on sabarimalaonline.org, then book Virtual-Q. Guidelines have allowed booking up to one day ahead, subject to quota. Festival seasons can change the release clock.',
+      'Register on sabarimalaonline.org, then book Virtual-Q. Spot booking has been stopped since 25 Dec 2026 by a Kerala High Court order, so book Virtual-Q before you travel. Festival seasons can change the release clock.',
     crowdNotes: 'Mandala Pooja, Makaravilakku and weekends of the season are extreme. Monthly opening days are also heavy.',
     quotas: [
       {
@@ -465,7 +486,8 @@ export const TEMPLES: Temple[] = [
     dressCode: 'Modest clothing. Traditional attire is preferred for aarti. Avoid beachwear inside the temple.',
     idProof: 'Photo ID for official room or pooja booking.',
     lockerRules: 'Follow temple security. Cloak facilities are available. Photography rules are posted on site.',
-    darshanTimings: 'Darshan runs morning to night with aarti breaks. Confirm today’s hours on somnath.org.',
+    darshanTimings:
+      'The Trust’s FAQ gives darshan from 6:00 AM to 10:00 PM, with aarti at 7:00 AM, 12 noon and 7:00 PM.',
     nearestRail: 'Veraval Junction (VRL) and Somnath (SMNH)',
     nearestAirport: 'Diu (DIU) and Rajkot (HSR); Keshod is closer for some flights',
     freeDarshan: 'General darshan is free. Guest-house rooms and some poojas are official paid services.',
@@ -489,6 +511,7 @@ export const TEMPLES: Temple[] = [
       'Do not pay any private UPI ID for Trust rooms.',
       'Shravan Mondays need extra time.',
     ],
+    reviewedOn: '2026-12-27',
   },
   {
     id: 'jagannath',
@@ -503,8 +526,10 @@ export const TEMPLES: Temple[] = [
     officialUrl: 'https://www.shreejagannatha.in/',
     officialDomain: 'shreejagannatha.in',
     officialNote: 'Temple information is on shreejagannatha.in. Official pilgrim rooms are listed with stayatpurijagannatha.in.',
-    summary: 'Traditional dress is expected. Non-Hindu visitors are not allowed inside the temple. Rath Yatra is the extreme peak.',
-    dressCode: 'Traditional Indian clothing. Avoid shorts, sleeveless tops and western party wear.',
+    summary:
+      'Traditional dress is expected. Non-Hindu visitors are not allowed inside the temple. From 31 Dec 2026 to 3 Jan 2027 darshan is only from the outer barricade (Bahara Katha), with entry only through Singhadwara (press report). Rath Yatra is the extreme peak.',
+    dressCode:
+      'A dress code has applied since 1 Jan 2024: no shorts, half-pants, ripped jeans, skirts or sleeveless clothes (press report). Traditional Indian clothing is expected.',
     idProof: 'Photo ID is useful for rooms and security checks.',
     lockerRules: 'Mobiles and cameras are restricted. Use cloak rooms. Leather items are traditionally discouraged.',
     darshanTimings: 'Darshan follows the temple niti, with morning to night windows and ritual closures. Confirm on the official site.',
@@ -530,6 +555,7 @@ export const TEMPLES: Temple[] = [
       'Use only shreejagannatha.in and the official stay portal.',
       'Rath Yatra needs lodging booked far ahead.',
     ],
+    reviewedOn: '2026-12-27',
   },
   {
     id: 'rameswaram',
@@ -549,7 +575,7 @@ export const TEMPLES: Temple[] = [
     idProof: 'Photo ID for special darshan or seva tickets.',
     lockerRules: 'Follow HR&CE security. Keep valuables safe during the theertham bath.',
     darshanTimings:
-      'Theertham bath usually starts early morning. Temple darshan follows morning and evening sessions. Confirm current hours on the HR&CE site.',
+      'The HR&CE temple site gives 4:00 AM–1:00 PM and 3:00–8:00 PM. Spatika Linga (Mani) darshan is 5:00–6:00 AM, and the theertham bath runs 5:30 AM–12:30 PM and 3:00–7:00 PM.',
     nearestRail: 'Rameswaram (RMM)',
     nearestAirport: 'Madurai Airport (IXM)',
     freeDarshan: 'General darshan is free. Some special darshan tickets are sold by the temple administration.',
@@ -572,6 +598,7 @@ export const TEMPLES: Temple[] = [
       'Carry a change of traditional clothes.',
       'Use the official HR&CE counters.',
     ],
+    reviewedOn: '2026-12-27',
   },
   {
     id: 'meenakshi',
@@ -590,7 +617,8 @@ export const TEMPLES: Temple[] = [
     dressCode: 'Traditional clothing. Men in dhoti or trousers with a shirt; women in saree, half-saree or salwar. Shorts are not appropriate.',
     idProof: 'Photo ID for special darshan tickets.',
     lockerRules: 'Mobiles and cameras are restricted in inner areas. Use official counters.',
-    darshanTimings: 'Morning and evening sessions with afternoon closure are typical. Confirm today’s hours on the official portal.',
+    darshanTimings:
+      'The HR&CE temple site gives 5:00 AM–12:30 PM and 4:00–10:00 PM, closed 12:30–4:00 PM. Festival days differ.',
     nearestRail: 'Madurai Junction (MDU)',
     nearestAirport: 'Madurai Airport (IXM)',
     freeDarshan: 'General darshan is free. Special darshan tickets are available at official counters.',
@@ -606,7 +634,7 @@ export const TEMPLES: Temple[] = [
       },
     ],
     peakFestivals: [
-      { name: 'Chithirai Festival window', start: '2027-04-14', end: '2027-04-28', level: 'extreme' },
+      { name: 'Chithirai Festival window', start: '2027-04-08', end: '2027-04-22', level: 'extreme' },
       { name: 'Navratri Madurai', start: '2027-09-30', end: '2027-10-09', level: 'high' },
     ],
     checklist: [
@@ -614,6 +642,7 @@ export const TEMPLES: Temple[] = [
       'Buy special darshan only at official counters.',
       'Friday evenings are crowded.',
     ],
+    reviewedOn: '2026-12-27',
   },
   {
     id: 'padmanabhaswamy',
@@ -630,10 +659,11 @@ export const TEMPLES: Temple[] = [
     officialNote: 'Sree Padmanabhaswamy Temple official site is spst.in.',
     summary: 'One of India’s strictest dress-code temples. Men wear dhoti or mundu; women wear saree or mundu-style traditional dress.',
     dressCode:
-      'Inside the temple, men wear a mundu or dhoti and no shirt of any kind. Women wear a saree, set-mundu (mundum neriyathum), skirt and blouse, or half-saree.',
+      'Inside the temple, men wear a mundu or dhoti reaching the heels and no shirt of any kind. Women wear a saree, set-mundu (mundum neriyathum), skirt and blouse, or half-saree. Dhotis can be hired at the entrance and may be worn over trousers or a churidar.',
     idProof: 'Photo ID may be checked. Follow temple office instructions for vazhipadu.',
     lockerRules: 'Mobiles, cameras and leather items are not allowed. Use the official cloak room. Dress checks happen at entry.',
-    darshanTimings: 'Morning, noon and evening darshan sessions with closures in between. Confirm on spst.in.',
+    darshanTimings:
+      'Kerala Tourism lists 3:30–4:45 AM, 6:30–7:00 AM, 8:30–10:00 AM, 10:30–11:10 AM and 11:45 AM–12:00 noon, then 4:30–6:15 PM and 6:45–7:20 PM. Hours change on festival days.',
     nearestRail: 'Thiruvananthapuram Central (TVC)',
     nearestAirport: 'Thiruvananthapuram International Airport (TRV)',
     freeDarshan: 'Darshan is free for those who meet the dress code. Vazhipadu is booked as notified by the temple.',
@@ -657,6 +687,7 @@ export const TEMPLES: Temple[] = [
       'Leave phones and leather items in the cloak room.',
       'Read the dress-code board at the entrance.',
     ],
+    reviewedOn: '2026-12-27',
   },
   {
     id: 'guruvayur',
@@ -676,11 +707,13 @@ export const TEMPLES: Temple[] = [
       'Men wear a plain white or cream dhoti, with no shirt. Women wear a saree, skirt with blouse, or churidar. Shirts, trousers, jeans, lungis and footwear are not allowed inside.',
     idProof: 'Photo ID for Devaswom bookings.',
     lockerRules: 'Mobiles and cameras stay outside. Use Devaswom cloak rooms. Children have separate practical allowances as posted.',
-    darshanTimings: 'Nirmalya Darshan is early morning. Later sessions follow the published timetable, with afternoon closure.',
+    darshanTimings:
+      'Opens at 3:00 AM for Nirmalya Darshan, usually closes about 12:30–4:30 PM and closes for the night about 9:15 PM (press report, Jul 2026). Hours change on festival and crowd days.',
     nearestRail: 'Guruvayur (GUV) and Thrissur (TCR)',
     nearestAirport: 'Cochin International Airport (COK) and Calicut (CCJ)',
     freeDarshan: 'Darshan is free if dress code is followed. Vazhipadu is a paid Devaswom service.',
-    bookingNotes: 'Book vazhipadu on guruvayurdevaswom.in. Nirmalya Darshan needs an early start.',
+    bookingNotes:
+      'Book vazhipadu on guruvayurdevaswom.in. In August 2026 the Devaswom began a trial of online darshan booking on Tuesdays and Thursdays (press report); check its site to see whether it is still running.',
     crowdNotes: 'Ekadashi, Guruvayur Ekadashi, weekends and wedding seasons are heavy.',
     quotas: [
       {
@@ -692,7 +725,6 @@ export const TEMPLES: Temple[] = [
       },
     ],
     peakFestivals: [
-      { name: 'Guruvayur Ekadashi window', start: '2026-12-19', end: '2026-12-21', level: 'extreme' },
       { name: 'Guruvayur Ekadashi 2027', start: '2027-12-08', end: '2027-12-10', level: 'extreme' },
     ],
     checklist: [
@@ -700,6 +732,7 @@ export const TEMPLES: Temple[] = [
       'Nirmalya Darshan is the quietest sacred slot if you can wake early.',
       'Book vazhipadu only on the Devaswom site.',
     ],
+    reviewedOn: '2026-12-27',
   },
   {
     id: 'siddhivinayak',
@@ -715,10 +748,12 @@ export const TEMPLES: Temple[] = [
     officialDomain: 'siddhivinayak.org',
     officialNote: 'Shree Siddhivinayak Ganapati Temple Trust official site is siddhivinayak.org.',
     summary: 'Tuesdays and Angarki Chaturthi are the weekly and lunar peaks. Online donation and some services are on the Trust site.',
-    dressCode: 'Modest clothing. Traditional attire is preferred on Tuesdays and festival days.',
+    dressCode:
+      'The Trust asks for decent clothes. Revealing outfits are not allowed.',
     idProof: 'Photo ID for any booked Trust service.',
     lockerRules: 'Follow Trust security. Bags are checked. Keep the queue moving on Tuesdays.',
-    darshanTimings: 'The temple opens early and stays open late. Tuesday queues can last many hours. Confirm hours on the official site.',
+    darshanTimings:
+      'The Trust’s schedule: Wednesday to Monday, Kakad Aarti 5:30 AM and darshan 6:00 AM–9:50 PM. On Tuesday darshan starts at 3:15 AM and the doors close at 11:30 PM, with very long queues.',
     nearestRail: 'Prabhadevi, Dadar and Mahim; Mumbai local network',
     nearestAirport: 'Chhatrapati Shivaji Maharaj International Airport (BOM)',
     freeDarshan: 'General darshan is free. Avoid agents selling “VIP Tuesday entry”.',
@@ -741,6 +776,7 @@ export const TEMPLES: Temple[] = [
       'Use only siddhivinayak.org.',
       'Angarki Chaturthi is a Tuesday Sankashti — plan extra time.',
     ],
+    reviewedOn: '2026-12-27',
   },
   {
     id: 'kedarnath-badrinath',
@@ -762,7 +798,8 @@ export const TEMPLES: Temple[] = [
     dressCode: 'Warm modest clothing. Carry layers, rain protection and sturdy shoes. Temple entry still expects respectful attire.',
     idProof: 'Photo ID for every pilgrim on the yatra registration letter.',
     lockerRules: 'Follow shrine and trek security. Helicopter for Kedarnath is booked only on the official IRCTC heliyatra portal.',
-    darshanTimings: 'Seasonal. Kedarnath and Badrinath publish opening dates each spring. Winter worship shifts to the winter seats.',
+    darshanTimings:
+      'Seasonal. Kedarnath closed for winter on 11 Nov 2026 and Badrinath on 16 Nov 2026. Winter worship is at Omkareshwar Temple, Ukhimath (Kedarnath) and at Pandukeshwar and Jyotirmath (Badrinath). 2027 opening dates are usually announced on Basant Panchami (Badrinath) and Maha Shivaratri (Kedarnath).',
     nearestRail: 'Rishikesh (RKSH) and Haridwar (HW); road onward',
     nearestAirport: 'Dehradun Jolly Grant (DED)',
     freeDarshan: 'Registration is free. Helicopter and some pujas are official paid services.',
@@ -787,6 +824,7 @@ export const TEMPLES: Temple[] = [
       'Check weather and road status the same morning.',
       'Book Kedarnath helicopter only on the official IRCTC heli portal.',
     ],
+    reviewedOn: '2026-12-27',
   },
   {
     id: 'golden-temple',
@@ -801,11 +839,13 @@ export const TEMPLES: Temple[] = [
     officialUrl: 'https://sgpc.net',
     officialDomain: 'sgpc.net',
     officialNote: 'SGPC official site is sgpc.net. Sarai rooms are booked only on sgpcsarai.com.',
-    summary: 'Free darshan, open to all, day and night. Head covering is required. Langar is served continuously.',
+    summary:
+      'Free darshan, open to all. The complex stays open day and night; the sanctum closes for a few hours after the night ceremony. Head covering is required. Langar is served continuously.',
     dressCode: 'Cover the head with a scarf or rumal. Remove shoes and wash feet at the entrance. Modest clothing; shoulders and knees covered.',
     idProof: 'Photo ID for sarai booking. Darshan itself does not need a ticket.',
     lockerRules: 'Shoes are deposited at the jora ghar. Follow maryada. Photography rules are posted; keep silence in the sanctum.',
-    darshanTimings: 'Open 24×7, with a short closure for Palki Sahib ceremonies. Confirm today’s maryada on sgpc.net.',
+    darshanTimings:
+      'The complex is open day and night. In winter (18 Dec–17 Feb) SGPC’s timetable has the sanctum doors open at about 3:00 AM and the Palki Sahib leave at about 9:45 PM for the night. Summer times differ.',
     nearestRail: 'Amritsar Junction (ASR)',
     nearestAirport: 'Sri Guru Ram Dass Jee International Airport (ATQ)',
     freeDarshan: 'Darshan and langar are free. Sarai rooms are a modest official charge.',
@@ -829,6 +869,7 @@ export const TEMPLES: Temple[] = [
       'Book sarai only on sgpcsarai.com.',
       'Darshan needs no ticket and no agent.',
     ],
+    reviewedOn: '2026-12-27',
   },
   {
     id: 'kamakhya',
@@ -849,12 +890,13 @@ export const TEMPLES: Temple[] = [
     dressCode: 'Modest traditional clothing. Footwear is left at designated points. Avoid revealing clothes on Nilachal Hill.',
     idProof: 'Photo ID for Special Darshan booking.',
     lockerRules: 'Follow Devalaya security. Footwear stays outside the main approach. The hill is a tobacco-free zone.',
-    darshanTimings: 'Doors usually open around 8:00 AM, close for bhog around 1:00 PM, reopen around 2:30 PM and close in the evening. Confirm on the official site.',
+    darshanTimings:
+      'Doors open at 8:00 AM, close for bhog at 1:00 PM, reopen at 2:30 PM and close at 5:15 PM, per the Devalaya’s site. Special days follow a different schedule.',
     nearestRail: 'Guwahati (GHY) and Kamakhya (KYQ)',
     nearestAirport: 'Lokpriya Gopinath Bordoloi International Airport (GAU)',
     freeDarshan: 'General darshan is free. Special Darshan is an official paid ticket when offered.',
     bookingNotes:
-      'Read maakamakhya.org notices. Special Darshan booking details are in the Devalaya’s notices on maakamakhya.org. Do not pay apps for “online puja”.',
+      'Special Darshan (₹501) has been booked online only since 15 June 2026, through the link on maakamakhya.org; the general queue is free. The Devalaya says its only websites are maakamakhya.org and maakamakhyadevalaya.org. Do not pay apps for “online puja”.',
     crowdNotes: 'Ambubachi, Navratri, weekends and Mondays are heavy. The temple stays closed during Ambubachi.',
     quotas: [
       {
@@ -874,6 +916,7 @@ export const TEMPLES: Temple[] = [
       'Ambubachi closes the temple for the ritual days.',
       'Ignore apps selling Kamakhya pujas.',
     ],
+    reviewedOn: '2026-12-27',
   },
   {
     id: 'khatu-shyam',
@@ -917,6 +960,7 @@ export const TEMPLES: Temple[] = [
       'Ignore VIP darshan offers.',
       'Ringas is the usual railhead.',
     ],
+    reviewedOn: '2026-12-27',
   },
   {
     id: 'dwarka',
@@ -958,6 +1002,7 @@ export const TEMPLES: Temple[] = [
       'Janmashtami needs lodging booked early.',
       'Use only dwarkadhish.org.',
     ],
+    reviewedOn: '2026-12-27',
   },
   {
     id: 'banke-bihari',
@@ -973,11 +1018,12 @@ export const TEMPLES: Temple[] = [
     officialDomain: 'bihariji.org',
     officialNote: 'The temple’s own cyberhome is bihariji.org.',
     summary: 'Summer and winter darshan hours differ. Holi and Janmashtami are extreme. The curtain darshan is brief and crowded.',
-    dressCode: 'Modest traditional clothing. Avoid shorts. Keep offerings simple and follow sevadar instructions.',
+    dressCode:
+      'The temple asks for clean clothes, no footwear and no leather items. Modest clothing is best.',
     idProof: 'Photo ID is useful in dense festival crowds.',
     lockerRules: 'Phones and cameras are restricted. Beware of pickpockets in the narrow lanes. Do not hand valuables to unofficial guides.',
     darshanTimings:
-      'Winter (about 11 Nov–24 Mar): morning around 8:45 AM–1:00 PM and evening around 4:30 PM–8:30 PM. Summer hours start earlier. Confirm on bihariji.org.',
+      'Winter timings from 11 Nov 2026, as reported by the temple manager: 8:00 AM–1:30 PM and 4:00–9:00 PM. bihariji.org still shows older times (8:45 AM–1:00 PM and 4:30–8:30 PM), so confirm before you go. Summer hours differ.',
     nearestRail: 'Mathura Junction (MTJ) and Vrindavan Road; also Delhi connections',
     nearestAirport: 'Indira Gandhi International Airport, Delhi (DEL); Agra (AGR) is farther',
     freeDarshan: 'Darshan is free. There is no official paid skip-the-line product.',
@@ -993,7 +1039,7 @@ export const TEMPLES: Temple[] = [
       },
     ],
     peakFestivals: [
-      { name: 'Holi Vrindavan', start: '2027-03-20', end: '2027-03-24', level: 'extreme' },
+      { name: 'Holi Vrindavan', start: '2027-03-18', end: '2027-03-23', level: 'extreme' },
       { name: 'Janmashtami Vrindavan', start: '2027-08-23', end: '2027-08-26', level: 'extreme' },
     ],
     checklist: [
@@ -1001,6 +1047,7 @@ export const TEMPLES: Temple[] = [
       'Keep the visit short and alert in the lanes.',
       'Use only bihariji.org for temple timings.',
     ],
+    reviewedOn: '2026-12-27',
   },
   {
     id: 'srisailam',
@@ -1020,19 +1067,19 @@ export const TEMPLES: Temple[] = [
     officialNote:
       'Book darshan, Arjitha sevas and rooms on srisailadevasthanam.org or the Andhra Pradesh Endowments portal tms.ap.gov.in. The state government’s Mana Mitra WhatsApp service also sells tickets. Entry is allowed only after your online ticket is scanned.',
     summary:
-      'A Jyotirlinga and Shakti Peetha shrine. Sparsha Darshan, quick darshan and 14 Arjitha sevas are sold online one month at a time: December 2026 tickets went on sale on 25 November 2026. No fixed release day or time is published, so check the portal near the end of each month.',
+      'A Jyotirlinga and Shakti Peetha shrine. Sparsha Darshan, quick darshan and 14 Arjitha sevas are sold online one month at a time: January 2027 tickets went on sale around 26 December 2026 (press report). No fixed release day or time is published, so check the portal near the end of each month.',
     dressCode:
       'We could not find an official written dress rule. Wear modest traditional clothing, and read the Devasthanam’s notice board before Sparsha Darshan.',
     idProof: 'Carry a printed copy of the online ticket and your original Aadhaar card. Entry is allowed only after the ticket is scanned.',
     lockerRules: 'Follow the Devasthanam’s security and cloak room instructions at entry. Keep the printed ticket with you.',
     darshanTimings:
-      'Sparsha Darshan runs in fixed slots. In August 2026 the temple stopped the morning and afternoon slots on Saturdays, Sundays and Mondays and kept the night slot. Confirm current slot times on the official portal.',
+      'Free Sarva Darshan starts at 4:30 AM. Sparsha Darshan runs in fixed slots; on heavy-rush days press reports say only the 7:30 AM and 8:30 PM slots run. Confirm current slot times on the official portal.',
     nearestRail: 'Markapur Road (MRK)',
     nearestAirport: 'Rajiv Gandhi International Airport, Hyderabad (HYD)',
     freeDarshan:
       'General darshan is free. Sparsha Darshan, quick darshan and Arjitha sevas are paid tickets sold only on the official channels.',
     bookingNotes:
-      'Most tickets are sold through the state government’s Mana Mitra WhatsApp service and the rest on tms.ap.gov.in. Festival days can block slots: there was no Sparsha Darshan on 5, 6 and 7 December 2026. Read each month’s notice before you pay.',
+      'Most tickets are sold through the state government’s Mana Mitra WhatsApp service and the rest on tms.ap.gov.in. Bring the printed ticket and Aadhaar. Several sevas are suspended during Makara Sankranti Brahmotsavam, 12–18 January 2027 (press report). Read each month’s notice before you pay.',
     crowdNotes: 'Maha Shivaratri, Karthika month, weekends and public holidays bring the biggest crowds.',
     quotas: [
       {
@@ -1044,13 +1091,16 @@ export const TEMPLES: Temple[] = [
         cadence: { kind: 'daily', hour: 10, minute: 0, forLabel: 'rolling official slots' },
       },
     ],
-    peakFestivals: [{ name: 'Maha Shivaratri Srisailam', start: '2027-03-05', end: '2027-03-07', level: 'extreme' }],
+    peakFestivals: [
+      { name: 'Makara Sankranti Brahmotsavam Srisailam', start: '2027-01-12', end: '2027-01-18', level: 'high' },
+      { name: 'Maha Shivaratri Srisailam', start: '2027-03-05', end: '2027-03-07', level: 'extreme' },
+    ],
     checklist: [
       'Book only on srisailadevasthanam.org, tms.ap.gov.in or the government’s Mana Mitra WhatsApp service.',
       'Print the ticket and carry the original Aadhaar for every devotee.',
       'Read the month’s notice for days when Sparsha Darshan is blocked.',
     ],
-    reviewedOn: '2026-12-26',
+    reviewedOn: '2026-12-27',
   },
   {
     id: 'omkareshwar',
@@ -1076,7 +1126,7 @@ export const TEMPLES: Temple[] = [
     nearestAirport: 'Devi Ahilyabai Holkar Airport, Indore (IDR)',
     freeDarshan: 'Normal darshan is free and needs no booking. Shighra Darshan is optional and paid.',
     bookingNotes:
-      'A Shighra Darshan ticket is valid only for the slot you pick, and not during temple service breaks. Tickets and puja bookings are non-refundable; the trust allows one reschedule before the booked date through its helpline.',
+      'Shighra Darshan slots are 7–9 AM, 10 AM–12 PM, 2–4 PM and 6–8 PM, and a ticket is valid only for its slot. The trust says not to book for children under 12. Tickets and puja bookings are non-refundable; the trust allows one reschedule before the booked date through its helpline.',
     crowdNotes: 'Maha Shivaratri, Shravan Mondays and weekends are the heaviest days.',
     quotas: [
       {
@@ -1096,7 +1146,7 @@ export const TEMPLES: Temple[] = [
       'Print the ticket and carry photo ID.',
       'Reach before your slot: tickets are not valid during service breaks.',
     ],
-    reviewedOn: '2026-12-26',
+    reviewedOn: '2026-12-27',
   },
   {
     id: 'amarnath',
@@ -1126,7 +1176,7 @@ export const TEMPLES: Temple[] = [
     nearestAirport: 'Srinagar International Airport (SXR)',
     freeDarshan: 'There is no darshan ticket. In 2026 registration cost ₹150, paid when you registered.',
     bookingNotes:
-      'Registration is first come, first served, with a daily quota for each route, and bookings for a date close seven days ahead. Groups of 5 to 30 can register together. Only pilgrims aged 13 to 70 may go, and women more than six weeks pregnant may not.',
+      'Registration is first come, first served, with a daily quota for each route, and bookings for a date close seven days ahead. Only pilgrims aged 13 to 70 may go, and women more than six weeks pregnant may not. A health certificate from an authorised doctor and an RFID card are compulsory.',
     crowdNotes: 'Each route has a fixed daily quota, so popular dates sell out. Register as soon as your dates are firm.',
     quotas: [
       {
@@ -1144,7 +1194,7 @@ export const TEMPLES: Temple[] = [
       'Get the Compulsory Health Certificate from an authorised doctor before you register.',
       'Carry your Yatra Permit and photo ID, and cross only on the date and route printed on it.',
     ],
-    reviewedOn: '2026-12-26',
+    reviewedOn: '2026-12-27',
   },
 ]
 
