@@ -39,6 +39,10 @@ describe('temple circuits', () => {
     expect(first).not.toBeNull()
     expect(first!.opensAt.getTime()).toBeGreaterThan(now.getTime())
     expect(first!.templeId).toBe('tirumala')
+    // A one-off release for another month (such as February's General Srivari Seva) must not lead a May trip.
+    expect(first!.ruleId).not.toBe('ttd-general-seva')
+    const may = new Date('2027-05-10T00:00:00+05:30')
+    expect(first!.opensAt.getTime()).toBeLessThan(may.getTime())
     const none = bookFirst({ ...defaultInput(), stops: [] }, TEMPLES, now)
     expect(none).toBeNull()
   })
