@@ -1629,3 +1629,15 @@ p.glance { color: var(--muted); font-size: 15px; }
 .circuit-sketches { display: flex; gap: 0.5rem; align-items: flex-end; }
 .circuit-sketches svg { width: 3.5rem; height: auto; }
 .circuit-first { color: var(--ink, #3b2414); }
+
+/* First visit, step by step (inside the temple panel) */
+.first-visit { margin: 1rem 0; }
+.fv-steps { list-style: none; margin: 0.5rem 0; padding: 0; position: relative; }
+.fv-steps::before { content: ""; position: absolute; left: 21px; top: 22px; bottom: 22px; border-left: 2px dotted var(--line, #e4d5c3); }
+.fv-step { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.35rem 0; position: relative; }
+.fv-icon { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--paper); border: 1.5px solid var(--gold, #b08a3e); color: var(--maroon); }
+.fv-body p { margin: 0.1rem 0 0; }
+.fv-num { font-size: 0.8rem; font-weight: 700; color: var(--maroon); text-transform: uppercase; letter-spacing: 0.04em; }
+.fv-sources { list-style: none; margin: 0.4rem 0 0; padding: 0; font-size: 0.85rem; }
+.fv-sources a { color: var(--maroon); }
+@media print { .first-visit .fv-sources a::after { content: ""; } }

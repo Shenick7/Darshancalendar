@@ -9,6 +9,7 @@ import { YatraCardMaker } from './components/YatraCardMaker'
 import { FamilyChecklist } from './components/FamilyChecklist'
 import { DarshanJournal } from './components/DarshanJournal'
 import { SourceLink } from './components/SourceLink'
+import { FirstVisit } from './components/FirstVisit'
 import { BeforeYouGo, DressCodeCard, HomeFinder, NextOpenings, TodayAtGlance, WhatToWear } from './components/Devotee'
 import { dressRuleFor } from './data/devotee'
 import { trustFromSourceKind } from './lib/trust'
@@ -739,6 +740,7 @@ function TempleSheet({
           </>
         ) : null}
 
+        <FirstVisit temple={temple} locale={locale} t={t} />
         <BeforeYouGo temple={temple} now={now} locale={locale} t={t} />
 
         <h3 className="section-title">{t('checklistTitle')}</h3>
