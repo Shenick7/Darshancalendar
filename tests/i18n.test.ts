@@ -112,7 +112,7 @@ describe('transliterated proper nouns', () => {
   const ruleIds = TEMPLES.flatMap((temple) => temple.quotas.map((rule) => rule.id))
 
   for (const { code, names, script } of LOCALES) {
-    it(`${code}: all 20 temples and ${ruleIds.length} quota titles transliterated`, () => {
+    it(`${code}: all ${TEMPLES.length} temples and ${ruleIds.length} quota titles transliterated`, () => {
       for (const temple of TEMPLES) {
         const native = names.temples[temple.id]
         expect(native, `${code} missing temple ${temple.id}`).toBeDefined()
@@ -125,8 +125,8 @@ describe('transliterated proper nouns', () => {
         expect(title, `${code} missing quota title ${ruleId}`).toBeDefined()
         expect(script.test(title), `${code}.${ruleId}: ${title}`).toBe(true)
       }
-      // Home-visible quota details (TTD + Sabarimala) are translated.
-      for (const ruleId of ruleIds.filter((id) => id.startsWith('ttd-') || id.startsWith('sabarimala-'))) {
+      // Home-visible quota details (TTD + Sabarimala) and the temples added for online booking are translated.
+      for (const ruleId of ruleIds.filter((id) => /^(ttd|sabarimala|srisailam|omkareshwar|amarnath)-/.test(id))) {
         expect(names.quotaDetails[ruleId], `${code} missing detail ${ruleId}`).toBeDefined()
         expect(script.test(names.quotaDetails[ruleId])).toBe(true)
       }
