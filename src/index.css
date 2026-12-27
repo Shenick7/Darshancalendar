@@ -1618,6 +1618,18 @@ p.glance { color: var(--muted); font-size: 15px; }
   .journal { display: none !important; }
 }
 
+/* Temple circuits, at the top of the pilgrimage planner */
+.circuits { margin: 1rem 0 1.25rem; padding: 1rem; border: 1px solid var(--line, #e8dccb); border-radius: 16px; background: var(--card, #fffdf8); }
+.circuits-title { margin: 0 0 0.25rem; font-size: 1.05rem; }
+.circuits-start { max-width: 16rem; margin: 0.5rem 0 0.75rem; }
+.circuit-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.circuit-card { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.85rem; border: 1px solid var(--line, #e8dccb); border-radius: 14px; background: var(--paper, #fbf6ee); }
+.circuit-card p { margin: 0; }
+.circuit-card .btn { margin-top: auto; align-self: flex-start; }
+.circuit-sketches { display: flex; gap: 0.5rem; align-items: flex-end; }
+.circuit-sketches svg { width: 3.5rem; height: auto; }
+.circuit-first { color: var(--ink, #3b2414); }
+
 /* First visit, step by step (inside the temple panel) */
 .first-visit { margin: 1rem 0; }
 .fv-steps { list-style: none; margin: 0.5rem 0; padding: 0; position: relative; }
