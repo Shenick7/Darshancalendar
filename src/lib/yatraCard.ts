@@ -327,7 +327,7 @@ export function drawYatraCard(ctx: CanvasRenderingContext2D, model: YatraCardMod
     }
   }
   block(model.wearTitle, model.wear, 3)
-  block(model.carryTitle, model.carry, 3)
+  block(model.carryTitle, model.carry, 2)
   block(model.timingsTitle, model.timings, 3)
 
   ctx.font = `600 26px ${SANS}`
