@@ -47,7 +47,8 @@ describe('next quota IST countdown', () => {
     expect(items.filter((i) => i.kind === 'daily-check').length).toBe(0)
     expect(TEMPLES.some((t) => portalChecks(t).length > 0)).toBe(true)
     expect(items.find((i) => i.ruleId === 'ttd-sed')?.kind).toBe('expected-quota')
-    expect(items.some((i) => i.ruleId === 'ttd-general-seva')).toBe(false)
+    // TTD's portal named 28 Dec 2026, 11 AM for the February 2027 Srivari Seva quota.
+    expect(items.find((i) => i.ruleId === 'ttd-general-seva')?.sourceKind).toBe('official-notice')
     expect(upcomingForTemple(getTemple('tirumala')!, now).some((i) => i.ruleId === 'ttd-virtual')).toBe(true)
   })
 })

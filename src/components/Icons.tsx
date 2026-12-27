@@ -80,7 +80,10 @@ const TTD_STOPS = [
 ] as const
 
 export function TtdTimelineBar({ quotas, now, locale, t }: { quotas: UpcomingQuota[]; now: Date; locale: Locale; t: Translator }) {
-  const nextQuota = quotas[0]
+  // The four stops are the batch released about three months ahead; other TTD releases
+  // (monthly homam, one-off Srivari Seva notices) have their own cards and do not move this bar.
+  const stopDays = new Set<number>(TTD_STOPS.map((stop) => stop.day))
+  const nextQuota = quotas.find((quota) => stopDays.has(getIstParts(quota.opensAt).day)) ?? quotas[0]
   if (!nextQuota) return null
   const nextParts = getIstParts(nextQuota.opensAt)
   const nextDay = nextParts.day

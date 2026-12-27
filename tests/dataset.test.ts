@@ -71,7 +71,7 @@ describe('temples added for fully online booking', () => {
     for (const id of ['srisailam', 'omkareshwar', 'amarnath']) {
       const temple = TEMPLES.find((t) => t.id === id)!
       expect(temple, id).toBeDefined()
-      expect(temple.reviewedOn).toBe('2026-12-26')
+      expect(temple.reviewedOn).toBe('2026-12-27')
       for (const rule of temple.quotas) expect(rule.status, rule.id).toBe('check')
     }
     expect(TEMPLES.find((t) => t.id === 'amarnath')!.seasonal).toBe(true)

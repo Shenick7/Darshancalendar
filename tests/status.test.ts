@@ -41,10 +41,13 @@ describe('quota status: no countdown without a date we can stand behind', () => 
     expect(rules.some((rule) => rule.cadence.kind === 'daily' && rule.cadence.hour === 22)).toBe(false)
   })
 
-  it('lists the TTD virtual seva quota and leaves Srivari Seva volunteers undated', () => {
+  it('lists the TTD virtual seva quota and dates Srivari Seva only from TTD’s own notice', () => {
     const ttd = getTemple('tirumala')!
     expect(ttd.quotas.find((rule) => rule.id === 'ttd-virtual')?.status).toBe('expected')
-    expect(ttd.quotas.find((rule) => rule.id === 'ttd-general-seva')?.status).toBe('check')
+    const seva = ttd.quotas.find((rule) => rule.id === 'ttd-general-seva')!
+    expect(seva.status).toBe('expected')
+    expect(seva.sourceKind).toBe('official-notice')
+    expect(seva.cadence.kind).toBe('fixed')
   })
 
   it('leaves unconfirmed Ayodhya, Mahakal and Vaishno Devi times undated', () => {

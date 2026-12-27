@@ -51,7 +51,16 @@ describe('devotee data is sourced', () => {
 
 describe('today at a glance (IST, from the published timetable)', () => {
   const dwarka = hoursFor('dwarka')!
-  const bihari = hoursFor('banke-bihari')!
+  // A winter-only timetable that wraps past 31 December (shape of Banke Bihari's published one).
+  const bihari = {
+    templeId: 'wrap-test',
+    sessions: [
+      { open: '08:45', close: '13:00' },
+      { open: '16:30', close: '20:30' },
+    ],
+    season: { from: '11-11', to: '03-24' },
+    source: { label: 'test', url: 'https://example.org', kind: 'temple' as const, checkedOn: '2026-12-27' },
+  }
 
   it('is open inside a window and says when it closes', () => {
     expect(todayAtGlance(dwarka, ist(2026, 12, 26, 7, 0))).toEqual({ kind: 'open', closes: '08:00' })

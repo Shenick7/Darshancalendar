@@ -1,0 +1,66 @@
+# Daily temple data check. Reads the official pages each temple's facts rest on
+# (src/data/sources.ts), notices when one changes, and keeps one GitHub issue up to date:
+#   - the issue body lists what is due for a look (old check dates, passed openings,
+#     ended festival windows, pages that could not be read), refreshed silently each day;
+#   - a comment is added only when a watched page's text changed, so you get a notification.
+# It never edits the site or opens a pull request. Free: one short GitHub Actions run a day,
+# using the runner's own Chrome for pages that need JavaScript. Needs no secrets.
+name: Temple data check
+
+on:
+  schedule:
+    - cron: '30 0 * * *' # 06:00 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: data-freshness
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Restore last fingerprints
+        uses: actions/cache/restore@v4
+        with:
+          path: .freshness/state.json
+          key: freshness-${{ github.run_id }}
+          restore-keys: freshness-
+      - name: Read the sources
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: node scripts/check-sources.mjs --state .freshness/state.json --out .freshness
+      - name: Save fingerprints
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .freshness/state.json
+          key: freshness-${{ github.run_id }}
+      - name: Update the data-check issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/labels" -f name=data-freshness -f color=b45309 -f description='Daily temple data check' >/dev/null 2>&1 || true
+          number=$(gh api "repos/$REPO/issues?state=open&labels=data-freshness&per_page=1" --jq '.[0].number // empty')
+          if [ -z "$number" ]; then
+            number=$(gh api "repos/$REPO/issues" -f title='Temple data check' -F body=@.freshness/standing.md -f 'labels[]=data-freshness' --jq '.number')
+          else
+            gh api -X PATCH "repos/$REPO/issues/$number" -F body=@.freshness/standing.md >/dev/null
+          fi
+          if [ -s .freshness/changes.md ]; then
+            gh api "repos/$REPO/issues/$number/comments" -F body=@.freshness/changes.md >/dev/null
+          fi
+          echo "Issue #$number updated."

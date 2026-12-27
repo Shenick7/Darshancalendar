@@ -95,16 +95,16 @@ describe('ICS reminder generator', () => {
     expect(url.searchParams.get('details')).toContain('Expected opening (trust confirms monthly)')
   })
 
-  it('builds a valid multi-VEVENT .ics bundle for all 8 TTD quotas', () => {
+  it('builds a valid multi-VEVENT .ics bundle for all 10 TTD quotas', () => {
     const now = istWallTimeToUtc(2026, 12, 25, 20, 0)
     const quotas = upcomingForTemple(getTemple('tirumala')!, now)
-    expect(quotas.length).toBe(8)
+    expect(quotas.length).toBe(10)
     const bundle = buildQuotaBundleIcs(quotas, now)
-    expect(bundle.match(/BEGIN:VEVENT/g)?.length).toBe(8)
-    expect(bundle.match(/END:VEVENT/g)?.length).toBe(8)
+    expect(bundle.match(/BEGIN:VEVENT/g)?.length).toBe(10)
+    expect(bundle.match(/END:VEVENT/g)?.length).toBe(10)
     expect(bundle.match(/BEGIN:VCALENDAR/g)?.length).toBe(1)
     expect(bundle.match(/END:VCALENDAR/g)?.length).toBe(1)
-    expect(bundleIcsFileName(quotas, 'ttd-2027-04')).toBe('darshanslot-ttd-2027-04-20270119.ics')
+    expect(bundleIcsFileName(quotas, 'ttd-2027-04')).toBe('darshanslot-ttd-2027-04-20261228.ics')
   })
 
   it('formats countdowns under 1 minute in seconds instead of "in 0 min"', () => {

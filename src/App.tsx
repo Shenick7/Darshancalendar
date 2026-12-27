@@ -6,6 +6,8 @@ import { BookingRehearsal } from './components/BookingRehearsal'
 import { TrustBadge } from './components/TrustBadge'
 import { TempleSketch } from './components/TempleSketch'
 import { YatraCardMaker } from './components/YatraCardMaker'
+import { FamilyChecklist } from './components/FamilyChecklist'
+import { DarshanJournal } from './components/DarshanJournal'
 import { SourceLink } from './components/SourceLink'
 import { BeforeYouGo, DressCodeCard, HomeFinder, NextOpenings, TodayAtGlance, WhatToWear } from './components/Devotee'
 import { dressRuleFor } from './data/devotee'
@@ -685,6 +687,7 @@ function TempleSheet({
           {t('visitSheetHint')}
         </p>
         <YatraCardMaker key={temple.id} temple={temple} now={now} locale={locale} t={t} />
+        <FamilyChecklist key={`fc-${temple.id}`} temple={temple} locale={locale} t={t} />
         {printing ? (
           <Suspense fallback={null}>
             <VisitSheet temple={temple} quotas={quotas} now={now} locale={locale} t={t} onDone={stopPrinting} />
@@ -736,7 +739,7 @@ function TempleSheet({
           </>
         ) : null}
 
-        <BeforeYouGo temple={temple} locale={locale} t={t} />
+        <BeforeYouGo temple={temple} now={now} locale={locale} t={t} />
 
         <h3 className="section-title">{t('checklistTitle')}</h3>
         <div className="check-grid">
@@ -1260,6 +1263,8 @@ export default function App() {
 
       <PilgrimagePlanner now={now} locale={locale} t={t} />
 
+      <DarshanJournal locale={locale} t={t} />
+
       <FakeSiteChecker onOpenTemple={setActiveId} locale={locale} t={t} />
 
       <section>
@@ -1422,6 +1427,7 @@ export default function App() {
           <a href="#plan">{t('navPlan')}</a> · <a href="#quotas">{t('navQuotas')}</a> ·{' '}
           <a href="#calendar">{t('navCalendar')}</a> · <a href="#trip-planner">{t('navTrip')}</a> ·{' '}
           <a href="#pilgrimage">{t('navPilgrimage')}</a> · <a href="#verify-site">{t('navVerify')}</a> ·{' '}
+          <a href="#journal">{t('jnTitle')}</a> ·{' '}
           <a href="#temples">{t('footerTemples')}</a> ·{' '}
           <a href="https://darshanslot.vercel.app/">darshanslot.vercel.app</a>
         </p>
