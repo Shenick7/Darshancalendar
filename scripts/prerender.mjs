@@ -260,7 +260,7 @@ export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new
 <h3>${escapeHtml(names?.quotaTitles?.[rule.id] ?? rule.title)}</h3>
 ${statusBlock(rule, now, { label: tpl('guideStatus', {}, 'Status:'), templates: prose?.templates, d })}
 <p>${escapeHtml(names?.quotaDetails?.[rule.id] ?? rule.detail)}</p>
-<p>${escapeHtml(cadenceLabel(rule, prose?.templates, (label) => names?.forLabels?.[label] ?? label))}</p>
+<p>${escapeHtml(rule.sourceKind === 'official-notice' && rule.cadence.kind === 'fixed' ? `${d('trustConfirmed', 'Confirmed')}: ${rule.cadence.day} ${MONTHS[rule.cadence.month - 1]} ${rule.cadence.year}, ${timeLabel(rule.cadence.hour, rule.cadence.minute)} · ${names?.forLabels?.[rule.cadence.forLabel] ?? rule.cadence.forLabel}` : cadenceLabel(rule, prose?.templates, (label) => names?.forLabels?.[label] ?? label))}</p>
 ${rule.source ? `<p class="source"><strong>${escapeHtml(tpl('guideSource', {}, 'Source:'))}</strong> ${escapeHtml(prose?.quotaSources?.[rule.source] ?? rule.source)}${rule.sourceUrl && /^https:\/\//.test(rule.sourceUrl) ? ` · <a href="${escapeHtml(rule.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(tpl('guideSourceLink', {}, 'Read the source'))} ↗</a>` : ''}</p>` : ''}
 </article>`,
     )
