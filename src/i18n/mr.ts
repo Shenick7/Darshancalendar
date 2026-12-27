@@ -422,4 +422,13 @@ export const mr: Dictionary = {
   todaySeasonal: "दैनिक वेळापत्रक नसलेली हंगामी यात्रा. तुम्ही कोणत्या दिवशी जायचे ते तुमची नोंदणी ठरवते; या वर्षाच्या तारखांसाठी {domain} तपासा.",
   todayUnknown: 'तपासलेले वेळापत्रक अजून नाही. आजच्या वेळा {domain} वर पाहा.',
   todayFromTimetable: 'प्रकाशित वेळापत्रकावरून ({source}, तपासले {date}). ही थेट माहिती नाही; सणांना बदलू शकते.',
+  printVisitSheet: 'यात्रा पत्रक छापा',
+  visitSheetHint: 'छपाईची स्क्रीन उघडेल. तिथूनच तुम्ही ते फोनमध्येही जतन करू शकता.',
+  visitSheetTitle: 'माझे दर्शन यात्रा पत्रक',
+  visitSheetUnofficial: 'Darshan Slot ची अनधिकृत नियोजन मदत. हा मंदिर किंवा सरकारी दस्तऐवज नाही. बुकिंग फक्त {domain} वर करा.',
+  visitSheetOpenings: 'बुकिंग उघडण्याच्या वेळा (IST)',
+  visitSheetWhoGoing: 'कोण कोण जात आहे',
+  visitSheetBookingNo: 'बुकिंग किंवा टोकन क्रमांक',
+  visitSheetTickTitle: 'घरातून निघण्यापूर्वी खूण करा',
+  visitSheetPrinted: '{date} रोजी छापले. तारखा आणि नियम बदलू शकतात, म्हणून प्रवासापूर्वी {domain} पाहा.',
 }
