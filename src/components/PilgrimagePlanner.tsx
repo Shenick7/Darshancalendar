@@ -28,6 +28,7 @@ import {
 import { SITE_URL } from '../lib/site'
 import type { UpcomingQuota } from '../types'
 import { TrustBadge } from './TrustBadge'
+import { CircuitCards } from './CircuitCards'
 
 const STORAGE_KEY = 'darshanslot:pilgrimage:v1'
 const HASH_KEY = 'trip='
@@ -143,6 +144,8 @@ export function PilgrimagePlanner({ now, locale, t }: { now: Date } & I18nProps)
       </h2>
       <p className="muted">{t('pilIntro')}</p>
       {locale !== 'en' ? <p className="muted">{t('detailsEnglishNote')}</p> : null}
+
+      <CircuitCards input={input} minDate={minDate} now={new Date(`${dayKey}T00:00:00+05:30`)} onUse={(stops) => update({ stops })} locale={locale} t={t} />
 
       <fieldset className="planner-form">
         <legend className="sr-only">{t('pilAddLegend')}</legend>
