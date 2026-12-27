@@ -86,7 +86,12 @@ export function statusBlock(rule, now, { label, templates, d }) {
   const strong = `<strong>${escapeHtml(label)}</strong>`
   if (!opensAt) return `<p class="status">${strong} ${escapeHtml(statusLabel(rule, now, templates))}</p>`
   const passed = opensAt.getTime() <= now.getTime()
-  const before = statusLabel(rule, new Date(opensAt.getTime() - 1), templates)
+  const dd = d ?? ((_, en) => en)
+  // A date the temple itself published is Confirmed, not "reported/pattern".
+  const before =
+    rule.sourceKind === 'official-notice'
+      ? `${dd('trustConfirmed', 'Confirmed')}: ${dd('trustConfirmedExplain', 'The temple authority has published this date and time.')}`
+      : statusLabel(rule, new Date(opensAt.getTime() - 1), templates)
   const after = (d ?? ((_, en) => en))('stateOpened', 'Opened · check portal for slots left')
   const asOf = (d ?? ((_, en) => en))('guideStatusAsOf', 'Status as of {time}.').split('{time}').join(istStamp(now))
   return `<p class="status" data-opens="${opensAt.toISOString()}">${strong} <span data-when="before"${passed ? ' hidden' : ''}>${escapeHtml(before)}</span><span data-when="after"${passed ? '' : ' hidden'}>${escapeHtml(after)}</span></p>
@@ -190,7 +195,26 @@ function officialDress(rule, locale) {
   return `<br><span class="official-dress"${lang}>${escapeHtml(text)} <a href="${escapeHtml(rule.source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(`Source: ${rule.source.label}, checked ${rule.source.checkedOn}`)} ↗</a></span>`
 }
 
-export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new Date(), locale = 'en', dict, names, prose, dressRule } = {}) {
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+/** "2026-12-27" -> "27 Dec 2026" */
+export function checkedLabel(iso) {
+  const [y, m, d] = String(iso).split('-').map(Number)
+  return y && m && d ? `${d} ${MONTHS_SHORT[m - 1]} ${y}` : String(iso)
+}
+
+const SOURCE_KIND_EN = { temple: 'temple site', government: 'government site', press: 'press report', listed: 'listed site, not confirmed' }
+const SOURCE_KIND_KEY = { temple: 'sourceKindTemple', government: 'sourceKindGovernment', press: 'sourceKindPress', listed: 'sourceKindListed' }
+
+function sourceList(sources, d) {
+  const safe = (sources ?? []).filter((source) => /^https:\/\//.test(source.url))
+  if (!safe.length) return ''
+  const items = safe
+    .map((source) => `<li><a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.label)} ↗</a> (${escapeHtml(d(SOURCE_KIND_KEY[source.kind], SOURCE_KIND_EN[source.kind]))})</li>`)
+    .join('')
+  return `<p class="reviewed">${escapeHtml(d('sourcesTitle', 'Where this comes from (official pages first):'))}</p>\n<ul class="sources">${items}</ul>`
+}
+
+export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new Date(), locale = 'en', dict, names, prose, dressRule, sources } = {}) {
   const tpl = (key, vars, english) => fill(prose?.templates?.[key] ?? english, vars)
   const d = (key, english) => dict?.[key] ?? english
   const native = names?.temples?.[temple.id]
@@ -236,7 +260,7 @@ export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new
 <h3>${escapeHtml(names?.quotaTitles?.[rule.id] ?? rule.title)}</h3>
 ${statusBlock(rule, now, { label: tpl('guideStatus', {}, 'Status:'), templates: prose?.templates, d })}
 <p>${escapeHtml(names?.quotaDetails?.[rule.id] ?? rule.detail)}</p>
-<p>${escapeHtml(cadenceLabel(rule, prose?.templates, (label) => names?.forLabels?.[label] ?? label))}</p>
+<p>${escapeHtml(rule.sourceKind === 'official-notice' && rule.cadence.kind === 'fixed' ? `${d('trustConfirmed', 'Confirmed')}: ${rule.cadence.day} ${MONTHS[rule.cadence.month - 1]} ${rule.cadence.year}, ${timeLabel(rule.cadence.hour, rule.cadence.minute)} · ${names?.forLabels?.[rule.cadence.forLabel] ?? rule.cadence.forLabel}` : cadenceLabel(rule, prose?.templates, (label) => names?.forLabels?.[label] ?? label))}</p>
 ${rule.source ? `<p class="source"><strong>${escapeHtml(tpl('guideSource', {}, 'Source:'))}</strong> ${escapeHtml(prose?.quotaSources?.[rule.source] ?? rule.source)}${rule.sourceUrl && /^https:\/\//.test(rule.sourceUrl) ? ` · <a href="${escapeHtml(rule.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(tpl('guideSourceLink', {}, 'Read the source'))} ↗</a>` : ''}</p>` : ''}
 </article>`,
     )
@@ -258,7 +282,8 @@ ${locale !== 'en' ? `<p class="orig-name" lang="en">${escapeHtml(temple.name)}</
 <p>${escapeHtml(field('summary'))}</p>
 <p class="official"><a class="btn" href="${escapeHtml(temple.officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(tpl(temple.domainUnconfirmed ? 'guideListedSite' : 'guideBookOnly', { domain: temple.officialDomain }, `${temple.domainUnconfirmed ? 'Listed site, not confirmed as official' : 'Book only on the official portal'}: ${temple.officialDomain} ↗`))}</a></p>
 <p>${escapeHtml(field('officialNote'))}</p>
-<p class="reviewed">${escapeHtml(tpl('guideReviewed', { date: lastReviewedLabel }, `Rules last reviewed ${lastReviewedLabel}. Source for booking rules: the official portal above.`))}</p>
+<p class="reviewed">${escapeHtml(tpl('guideReviewed', { date: temple.reviewedOn ? checkedLabel(temple.reviewedOn) : lastReviewedLabel }, `Last checked ${temple.reviewedOn ? checkedLabel(temple.reviewedOn) : lastReviewedLabel}. Book only on the official portal above.`))}</p>
+${sourceList(sources, d)}
 
 <h2>${escapeHtml(tpl('guideQuotaStatus', {}, 'Darshan quota status'))}</h2>
 ${quotas}
@@ -407,6 +432,7 @@ async function main() {
   )
   if (!Array.isArray(TEMPLES) || TEMPLES.length === 0) throw new Error('No temples loaded for prerender')
   const { DRESS_RULES } = await import(pathToFileURL(join(root, 'src/data/devotee.ts')).href)
+  const { TEMPLE_SOURCES } = await import(pathToFileURL(join(root, 'src/data/sources.ts')).href)
 
   // Localized static guides: /<lang>/temple/<id>/ + /<lang>/temples/ for
   // ta/te/hi/kn/mr/bn, fully translated prose + chrome, hreflang alternates.
@@ -438,6 +464,7 @@ async function main() {
           locale,
           ...data,
           dressRule: DRESS_RULES.find((rule) => rule.templeId === temple.id),
+          sources: TEMPLE_SOURCES[temple.id],
         }),
       )
     }
