@@ -1,5 +1,6 @@
 import type { QuotaRule, SourceKind, Temple } from '../types'
-import { GROUND_PATH, SEASIDE_PATH, SKETCH_PATHS, sketchFor } from '../data/sketches'
+import { sketchFor } from '../data/sketches'
+import { INK_ON_MAROON, drawSketch } from './sketchCanvas'
 import { dressRuleFor } from '../data/devotee'
 import { displayTempleName, intlTag, quotaTitle, templeProse, trustLabel, type Locale, type Translator } from '../i18n'
 import { addIstMonths, formatIstDateTime, formatIstTime, getIstParts, istWallTimeToUtc } from './ist'
@@ -204,41 +205,6 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath()
 }
 
-/** Draws our own temple-style sketch (the same paths as on the site) in light lines on the maroon band. */
-function drawSketch(ctx: CanvasRenderingContext2D, sketch: YatraCardModel['sketch'], x: number, y: number, scale: number) {
-  if (typeof Path2D === 'undefined') return
-  ctx.save()
-  ctx.translate(x, y)
-  ctx.scale(scale, scale)
-  ctx.lineWidth = 1.1
-  ctx.lineJoin = 'round'
-  ctx.lineCap = 'round'
-  for (const layer of SKETCH_PATHS[sketch.style]) {
-    const path = new Path2D(layer.d)
-    if (layer.kind === 'fill') {
-      ctx.fillStyle = 'rgba(250, 236, 214, 0.16)'
-      ctx.fill(path)
-      ctx.strokeStyle = '#e8c47a'
-      ctx.stroke(path)
-    } else if (layer.kind === 'line') {
-      ctx.strokeStyle = '#e8c47a'
-      ctx.stroke(path)
-    } else {
-      ctx.fillStyle = '#f5a54a'
-      ctx.strokeStyle = '#f5a54a'
-      ctx.fill(path)
-      ctx.stroke(path)
-    }
-  }
-  ctx.strokeStyle = '#e8c47a'
-  ctx.stroke(new Path2D(GROUND_PATH))
-  if (sketch.seaside) {
-    ctx.strokeStyle = '#9fd0e0'
-    ctx.stroke(new Path2D(SEASIDE_PATH))
-  }
-  ctx.restore()
-}
-
 export function drawYatraCard(ctx: CanvasRenderingContext2D, model: YatraCardModel): void {
   const W = YATRA_W
   const H = YATRA_H
@@ -257,7 +223,7 @@ export function drawYatraCard(ctx: CanvasRenderingContext2D, model: YatraCardMod
   grad.addColorStop(1, '#54141d')
   ctx.fillStyle = grad
   ctx.fillRect(0, 0, W, bandH)
-  drawSketch(ctx, model.sketch, W - pad - 330, 70, 2.75)
+  drawSketch(ctx, model.sketch, W - pad - 330, 70, 2.75, INK_ON_MAROON)
 
   ctx.fillStyle = '#f5c26b'
   ctx.font = `700 30px ${SANS}`
