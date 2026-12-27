@@ -86,7 +86,12 @@ export function statusBlock(rule, now, { label, templates, d }) {
   const strong = `<strong>${escapeHtml(label)}</strong>`
   if (!opensAt) return `<p class="status">${strong} ${escapeHtml(statusLabel(rule, now, templates))}</p>`
   const passed = opensAt.getTime() <= now.getTime()
-  const before = statusLabel(rule, new Date(opensAt.getTime() - 1), templates)
+  const dd = d ?? ((_, en) => en)
+  // A date the temple itself published is Confirmed, not "reported/pattern".
+  const before =
+    rule.sourceKind === 'official-notice'
+      ? `${dd('trustConfirmed', 'Confirmed')}: ${dd('trustConfirmedExplain', 'The temple authority has published this date and time.')}`
+      : statusLabel(rule, new Date(opensAt.getTime() - 1), templates)
   const after = (d ?? ((_, en) => en))('stateOpened', 'Opened · check portal for slots left')
   const asOf = (d ?? ((_, en) => en))('guideStatusAsOf', 'Status as of {time}.').split('{time}').join(istStamp(now))
   return `<p class="status" data-opens="${opensAt.toISOString()}">${strong} <span data-when="before"${passed ? ' hidden' : ''}>${escapeHtml(before)}</span><span data-when="after"${passed ? '' : ' hidden'}>${escapeHtml(after)}</span></p>

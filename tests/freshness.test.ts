@@ -94,3 +94,14 @@ describe('daily freshness check', () => {
     expect(comment).toContain('not instructions')
   })
 })
+
+describe('guide page status for a date the temple published', () => {
+  it('says Confirmed, not reported', async () => {
+    // @ts-expect-error plain ESM script without type declarations
+    const { statusBlock } = await import('../scripts/prerender.mjs')
+    const seva = TEMPLES.find((t) => t.id === 'tirumala')!.quotas.find((q) => q.id === 'ttd-general-seva')!
+    const html = statusBlock(seva, new Date('2026-12-27T06:00:00Z'), { label: 'Status:' })
+    expect(html).toContain('Confirmed: The temple authority has published this date and time.')
+    expect(html).not.toContain('reported/pattern')
+  })
+})
