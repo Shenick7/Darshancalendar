@@ -1,5 +1,5 @@
 /* My temples (MyTemples): saved temples with what is next at each. */
-.my-temples { margin: 14px 0; }
+.my-temples { margin: 14px 0; padding: 16px 16px 12px; }
 .my-temples .mt-head p { margin: 2px 0 10px; }
 .mt-list {
   list-style: none;
