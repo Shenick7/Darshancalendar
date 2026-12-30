@@ -32,7 +32,7 @@ function CollectionCard({
   locale,
   t,
 }: { collection: SacredCollection; journal: Journal; onOpenTemple: (id: string) => void } & I18nProps) {
-  const { visited, onSite, total } = collectionProgress(collection, journal)
+  const { visited, counted, onSite, total, hasShared } = collectionProgress(collection, journal)
   const sources = [...new Map(collection.members.map((member) => [member.source.url, member.source])).values()]
   const text = TEXT[collection.id]
   return (
@@ -41,11 +41,11 @@ function CollectionCard({
         <h3>{t(text.title)}</h3>
         <p className="muted small">{t(text.sub, { n: onSite, total })}</p>
       </div>
-      <div className="col-progress" role="img" aria-label={t('colProgress', { n: visited, m: onSite })}>
+      <div className="col-progress" role="img" aria-label={t('colProgress', { n: visited, m: counted })}>
         <div className="col-bar">
-          <span style={{ width: `${onSite ? Math.round((visited / onSite) * 100) : 0}%` }} />
+          <span style={{ width: `${counted ? Math.round((visited / counted) * 100) : 0}%` }} />
         </div>
-        <span className="small">{t('colProgress', { n: visited, m: onSite })}</span>
+        <span className="small">{t('colProgress', { n: visited, m: counted })}</span>
       </div>
       <ul className="col-members">
         {collection.members.map((member) => {
@@ -67,6 +67,7 @@ function CollectionCard({
         })}
       </ul>
       {total > onSite ? <p className="muted small">{t('colNotHere', { n: total - onSite })}</p> : null}
+      {hasShared ? <p className="muted small">{t('colShared')}</p> : null}
       <details className="col-sources">
         <summary>{t('colSources')}</summary>
         <ul>

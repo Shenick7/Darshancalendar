@@ -614,6 +614,7 @@ export const en = {
   colChecked: 'Government pages, checked 31 Dec 2026.',
   colKedarnath: 'Kedarnath',
   colBadrinath: 'Badrinath',
+  colShared: 'Kedarnath and Badrinath share one page and one journal stamp, so they are not in this count.',
   colJournalLink: 'Tick temples in my darshan journal',
   jnCardFoot: 'Keep yours free: {site}',
 } as const

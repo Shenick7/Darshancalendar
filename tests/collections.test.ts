@@ -33,8 +33,18 @@ describe('sacred collections', () => {
     expect(collectionsFor('tirumala')).toEqual([])
   })
 
-  it('counts journal ticks against the shrines that are on the site', () => {
+  it('counts journal ticks like the journal does', () => {
     const jyoti = COLLECTIONS.find((c) => c.id === 'jyotirlinga')!
-    expect(collectionProgress(jyoti, { kashi: '2026-12-01', tirumala: '2026-11-01' })).toEqual({ visited: 1, onSite: 7, total: 12 })
+    expect(collectionProgress(jyoti, { kashi: '2026-12-01', tirumala: '2026-11-01' })).toMatchObject({ visited: 1, counted: 6, onSite: 7, total: 12, hasShared: true })
+    // A stamp on the shared Kedarnath & Badrinath entry cannot say which shrine, so it is not counted.
+    expect(collectionProgress(jyoti, { 'kedarnath-badrinath': '2026-10-01' }).visited).toBe(0)
+  })
+})
+
+import { JYOTIRLINGA_IDS } from '../src/lib/journal'
+describe('collections agree with the journal', () => {
+  it('counts the same Jyotirlingas as the journal summary', () => {
+    const jyoti = COLLECTIONS.find((c) => c.id === 'jyotirlinga')!
+    expect(jyoti.members.filter((m) => !m.shrine).map((m) => m.templeId).sort()).toEqual([...JYOTIRLINGA_IDS].sort())
   })
 })
