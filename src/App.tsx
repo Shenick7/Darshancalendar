@@ -60,6 +60,7 @@ import { verifyPortalInput } from './lib/verifyDomain'
 import type { CrowdLevel, DayCrowd, Region, Temple, UpcomingQuota } from './types'
 import { MyTemples } from './components/MyTemples'
 import { RECENT_KEY, pushRecent, readIdList } from './lib/myTemples'
+import { SheetTabs, type SheetTab } from './components/SheetTabs'
 
 /** Only needed when someone prints. Fetched when a temple panel opens, so it is cached for offline use. */
 const loadVisitSheet = () => import('./components/VisitSheet')
@@ -580,6 +581,12 @@ function TempleSheet({
   const [copied, setCopied] = useState(false)
   const [printing, setPrinting] = useState(false)
   const stopPrinting = useCallback(() => setPrinting(false), [])
+  const [tab, setTab] = useState<SheetTab>('overview')
+  const changeTab = useCallback((next: SheetTab) => {
+    setTab(next)
+    // Start the new panel at its top.
+    sheetRef.current?.scrollTo?.({ top: 0 })
+  }, [])
 
   useEffect(() => {
     void loadVisitSheet().catch(() => undefined)
@@ -655,134 +662,164 @@ function TempleSheet({
             {isSaved ? t('mtInList') : t('mtSaveSheet')}
           </button>
         </div>
-        <TempleSketch templeId={temple.id} className="sheet-sketch" />
-        <p className="brand-kicker">{native.place}</p>
-        <div className="title-with-motif">
-          <TraditionMotif tradition={temple.tradition} label={motifLabel(t, temple.tradition)} />
-          <h2 id="temple-title">{native.name}</h2>
-        </div>
-        {locale !== 'en' ? <p className="orig-name">{temple.name}</p> : null}
-        <div className="row">
-          <span className={`badge${temple.domainUnconfirmed ? ' badge-warn' : ''}`}>
-            {temple.domainUnconfirmed
-              ? t('siteUnconfirmedBadge', { domain: temple.officialDomain })
-              : t('officialDomainOnly', { domain: temple.officialDomain })}
-          </span>
-          {temple.flagship ? <span className="badge flagship">{t('flagshipShowcase')}</span> : null}
-        </div>
-        <p>{templeProse(locale, temple, 'summary')}</p>
-        <TodayAtGlance temple={temple} now={now} locale={locale} t={t} />
-        <p className="muted">{templeProse(locale, temple, 'officialNote')}</p>
-        <div className="row">
-          <a className="btn" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
-            {temple.domainUnconfirmed ? t('openListedSite') : t('openOfficialPortal')}
-          </a>
-          <a className="btn secondary" href={whatsappShareUrl(temple, quotas[0], now, locale)} target="_blank" rel="noopener noreferrer">
-            {t('whatsappShare')}
-          </a>
-          <a className="btn secondary" href={xShareUrl(temple, quotas[0], locale)} target="_blank" rel="noopener noreferrer">
-            {t('shareOnX')}
-          </a>
-          <button className="btn secondary" type="button" onClick={handleCopyOrShare}>
-            {copied ? t('copied') : t('shareCopyLink')}
-          </button>
-          <a className="btn secondary" href={locale === 'en' ? `/temple/${temple.id}/` : `/${locale}/temple/${temple.id}/`}>
-            {t('templeGuidePage')}
-          </a>
-          <button className="btn secondary" type="button" onClick={() => setPrinting(true)} aria-describedby="print-hint">
-            <span className="btn-icon" aria-hidden="true">🖨</span>
-            {t('printVisitSheet')}
-          </button>
-        </div>
-        <p className="muted small" id="print-hint">
-          {t('visitSheetHint')}
-        </p>
-        <YatraCardMaker key={temple.id} temple={temple} now={now} locale={locale} t={t} />
-        <FamilyChecklist key={`fc-${temple.id}`} temple={temple} locale={locale} t={t} />
+        <SheetTabs current={tab} onChange={changeTab} t={t} />
+
+        {tab === 'overview' ? (
+          <div role="tabpanel" id="sheet-panel-overview" aria-labelledby="sheet-tab-overview" className="sheet-panel">
+            <TempleSketch templeId={temple.id} className="sheet-sketch" />
+            <p className="brand-kicker">{native.place}</p>
+            <div className="title-with-motif">
+              <TraditionMotif tradition={temple.tradition} label={motifLabel(t, temple.tradition)} />
+              <h2 id="temple-title">{native.name}</h2>
+            </div>
+            {locale !== 'en' ? <p className="orig-name">{temple.name}</p> : null}
+            <div className="row">
+              <span className={`badge${temple.domainUnconfirmed ? ' badge-warn' : ''}`}>
+                {temple.domainUnconfirmed
+                  ? t('siteUnconfirmedBadge', { domain: temple.officialDomain })
+                  : t('officialDomainOnly', { domain: temple.officialDomain })}
+              </span>
+              {temple.flagship ? <span className="badge flagship">{t('flagshipShowcase')}</span> : null}
+            </div>
+            <p>{templeProse(locale, temple, 'summary')}</p>
+            <TodayAtGlance temple={temple} now={now} locale={locale} t={t} />
+            <div className="quick-facts">
+              <div className="check">
+                <h4>{t('darshanTimings')}</h4>
+                <p>{templeProse(locale, temple, 'darshanTimings')}</p>
+              </div>
+              <div className="check">
+                <h4>{t('nearestTrain')}</h4>
+                <p>{templeProse(locale, temple, 'nearestRail')}</p>
+              </div>
+              <div className="check">
+                <h4>{t('nearestAirport')}</h4>
+                <p>{templeProse(locale, temple, 'nearestAirport')}</p>
+              </div>
+            </div>
+            {quotas[0] ? (
+              <div className="sheet-next">
+                <h3 className="section-title compact">{t('stNextOpening')}</h3>
+                <QuotaCard quota={quotas[0]} now={now} locale={locale} t={t} />
+                <button className="btn secondary" type="button" onClick={() => changeTab('book')}>
+                  {t('stAllBookings')} ›
+                </button>
+              </div>
+            ) : null}
+            <p className="muted">{templeProse(locale, temple, 'officialNote')}</p>
+            <div className="row">
+              <a className="btn" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
+                {temple.domainUnconfirmed ? t('openListedSite') : t('openOfficialPortal')}
+              </a>
+              <a className="btn secondary" href={whatsappShareUrl(temple, quotas[0], now, locale)} target="_blank" rel="noopener noreferrer">
+                {t('whatsappShare')}
+              </a>
+              <a className="btn secondary" href={xShareUrl(temple, quotas[0], locale)} target="_blank" rel="noopener noreferrer">
+                {t('shareOnX')}
+              </a>
+              <button className="btn secondary" type="button" onClick={handleCopyOrShare}>
+                {copied ? t('copied') : t('shareCopyLink')}
+              </button>
+              <a className="btn secondary" href={locale === 'en' ? `/temple/${temple.id}/` : `/${locale}/temple/${temple.id}/`}>
+                {t('templeGuidePage')}
+              </a>
+              <button className="btn secondary" type="button" onClick={() => setPrinting(true)} aria-describedby="print-hint">
+                <span className="btn-icon" aria-hidden="true">🖨</span>
+                {t('printVisitSheet')}
+              </button>
+            </div>
+            <p className="muted small" id="print-hint">
+              {t('visitSheetHint')}
+            </p>
+            <YatraCardMaker key={temple.id} temple={temple} now={now} locale={locale} t={t} />
+          </div>
+        ) : (
+          <h2 className="sheet-mini-title" id="temple-title">
+            {native.name}
+          </h2>
+        )}
+
         {printing ? (
           <Suspense fallback={null}>
             <VisitSheet temple={temple} quotas={quotas} now={now} locale={locale} t={t} onDone={stopPrinting} />
           </Suspense>
         ) : null}
 
-        {isPushCoveredTemple(temple.id) ? (
-          <PushReminderControl
-            templeId={temple.id}
-            templeName={native.short}
-            subscribedIds={subscribedPushIds}
-            t={t}
-            onSubscribedChange={onSubscribedPushChange}
-            variant="sheet"
-          />
-        ) : (
-          <p className="note push-note">{t('pushTempleNotCovered')}</p>
-        )}
+        {tab === 'book' ? (
+          <div role="tabpanel" id="sheet-panel-book" aria-labelledby="sheet-tab-book" className="sheet-panel">
+            {isPushCoveredTemple(temple.id) ? (
+              <PushReminderControl
+                templeId={temple.id}
+                templeName={native.short}
+                subscribedIds={subscribedPushIds}
+                t={t}
+                onSubscribedChange={onSubscribedPushChange}
+                variant="sheet"
+              />
+            ) : (
+              <p className="note push-note">{t('pushTempleNotCovered')}</p>
+            )}
 
-        <h3 className="section-title">{t('upcomingQuotas')}</h3>
-        {quotas.length > 0 ? (
-          <div className="quota-list">
-            {quotas.map((quota) => (
-              <QuotaCard key={quota.ruleId} quota={quota} now={now} locale={locale} t={t} />
-            ))}
+            <h3 className="section-title">{t('upcomingQuotas')}</h3>
+            {quotas.length > 0 ? (
+              <div className="quota-list">
+                {quotas.map((quota) => (
+                  <QuotaCard key={quota.ruleId} quota={quota} now={now} locale={locale} t={t} />
+                ))}
+              </div>
+            ) : (
+              <p className="note">{t('awaitingNote', { domain: temple.officialDomain })}</p>
+            )}
+            {checks.length > 0 ? (
+              <div className="check-list">
+                <h4>{t('checkOfficialSite')}</h4>
+                <ul>
+                  {checks.map((rule) => (
+                    <li key={rule.id}>
+                      <strong>{displayQuotaTitle(locale, rule.id, rule.title)}.</strong>{' '}
+                      {quotaDetail(locale, rule.id) ?? rule.detail}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            <div className="check">
+              <h4>{t('freeNotes')}</h4>
+              <p>{templeProse(locale, temple, 'freeDarshan')}</p>
+              <p>{templeProse(locale, temple, 'bookingNotes')}</p>
+            </div>
+            <BookingRehearsal key={`rh-${temple.id}`} temple={temple} quotas={quotas} now={now} locale={locale} t={t} />
           </div>
-        ) : (
-          <p className="note">{t('awaitingNote', { domain: temple.officialDomain })}</p>
-        )}
-        {checks.length > 0 ? (
-          <div className="check-list">
-            <h4>{t('checkOfficialSite')}</h4>
+        ) : null}
+
+        {tab === 'visit' ? (
+          <div role="tabpanel" id="sheet-panel-visit" aria-labelledby="sheet-tab-visit" className="sheet-panel">
+            {dressRule ? (
+              <>
+                <h3 className="section-title">{t('whatToWearTitle')}</h3>
+                <DressCodeCard rule={dressRule} temple={temple} locale={locale} t={t} />
+              </>
+            ) : null}
+            <FirstVisit temple={temple} locale={locale} t={t} />
+            <BeforeYouGo temple={temple} now={now} locale={locale} t={t} />
+            <FamilyChecklist key={`fc-${temple.id}`} temple={temple} locale={locale} t={t} />
+            <h3 className="section-title">{t('checklistTitle')}</h3>
             <ul>
-              {checks.map((rule) => (
-                <li key={rule.id}>
-                  <strong>{displayQuotaTitle(locale, rule.id, rule.title)}.</strong>{' '}
-                  {quotaDetail(locale, rule.id) ?? rule.detail}
-                </li>
+              {templeChecklist(locale, temple).map((item) => (
+                <li key={item}>{item}</li>
               ))}
             </ul>
           </div>
         ) : null}
-        <BookingRehearsal key={`rh-${temple.id}`} temple={temple} quotas={quotas} now={now} locale={locale} t={t} />
 
-        {dressRule ? (
-          <>
-            <h3 className="section-title">{t('whatToWearTitle')}</h3>
-            <DressCodeCard rule={dressRule} temple={temple} locale={locale} t={t} />
-          </>
+        {tab === 'festivals' ? (
+          <div role="tabpanel" id="sheet-panel-festivals" aria-labelledby="sheet-tab-festivals" className="sheet-panel">
+            <TempleFestivals templeId={temple.id} now={now} locale={locale} t={t} />
+            <h3 className="section-title">{t('crowdTitle')}</h3>
+            <p className="muted">{t('crowdNote')}</p>
+            <CrowdCalendar temple={temple} locale={locale} t={t} />
+          </div>
         ) : null}
-
-        <FirstVisit temple={temple} locale={locale} t={t} />
-        <BeforeYouGo temple={temple} now={now} locale={locale} t={t} />
-
-        <TempleFestivals templeId={temple.id} now={now} locale={locale} t={t} />
-
-        <h3 className="section-title">{t('checklistTitle')}</h3>
-        <div className="check-grid">
-          <div className="check">
-            <h4>{t('darshanTimings')}</h4>
-            <p>{templeProse(locale, temple, 'darshanTimings')}</p>
-          </div>
-          <div className="check">
-            <h4>{t('nearestTrain')}</h4>
-            <p>{templeProse(locale, temple, 'nearestRail')}</p>
-          </div>
-          <div className="check">
-            <h4>{t('nearestAirport')}</h4>
-            <p>{templeProse(locale, temple, 'nearestAirport')}</p>
-          </div>
-        </div>
-        <div className="check">
-          <h4>{t('freeNotes')}</h4>
-          <p>{templeProse(locale, temple, 'freeDarshan')}</p>
-          <p>{templeProse(locale, temple, 'bookingNotes')}</p>
-        </div>
-        <ul>
-          {templeChecklist(locale, temple).map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-        <h3 className="section-title">{t('crowdTitle')}</h3>
-        <p className="muted">{t('crowdNote')}</p>
-        <CrowdCalendar temple={temple} locale={locale} t={t} />
 
         {locale !== 'en' ? <p className="muted">{t('detailsEnglishNote')}</p> : null}
         <p className="note">{t('verifyFinalNote', { domain: temple.officialDomain })}</p>

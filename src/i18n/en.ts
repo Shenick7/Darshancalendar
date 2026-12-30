@@ -173,6 +173,13 @@ export const en = {
   invalidBody: 'Paste a full link like https://online.sai.org.in or a domain name.',
 
   close: 'Close',
+  stTabsLabel: 'Temple sections',
+  stTabOverview: 'Overview',
+  stTabBook: 'Booking',
+  stTabVisit: 'Visit',
+  stTabFestivals: 'Festivals',
+  stNextOpening: 'Next opening here',
+  stAllBookings: 'All booking dates',
   officialDomainOnly: 'Official domain only · {domain}',
   whatsappShare: 'WhatsApp share',
   shareOnX: 'Share on X',

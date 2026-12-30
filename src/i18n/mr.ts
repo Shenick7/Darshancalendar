@@ -167,6 +167,13 @@ export const mr: Dictionary = {
   invalidBody: 'https://online.sai.org.in सारखा संपूर्ण दुवा किंवा डोमेन नाव चिकटवा.',
 
   close: 'बंद करा',
+  stTabsLabel: 'मंदिराचे विभाग',
+  stTabOverview: 'सारांश',
+  stTabBook: 'बुकिंग',
+  stTabVisit: 'भेट',
+  stTabFestivals: 'सण',
+  stNextOpening: 'इथे पुढील उघडणे',
+  stAllBookings: 'सर्व बुकिंग तारखा',
   officialDomainOnly: 'फक्त अधिकृत डोमेन · {domain}',
   whatsappShare: 'WhatsApp वर शेअर करा',
   shareOnX: 'X वर शेअर करा',

@@ -167,6 +167,13 @@ export const kn: Dictionary = {
   invalidBody: 'https://online.sai.org.in ನಂತಹ ಪೂರ್ಣ ಲಿಂಕ್ ಅಥವಾ ಡೊಮೇನ್ ಹೆಸರನ್ನು ಅಂಟಿಸಿ.',
 
   close: 'ಮುಚ್ಚಿ',
+  stTabsLabel: 'ದೇವಾಲಯ ವಿಭಾಗಗಳು',
+  stTabOverview: 'ಸಾರಾಂಶ',
+  stTabBook: 'ಬುಕಿಂಗ್',
+  stTabVisit: 'ಭೇಟಿ',
+  stTabFestivals: 'ಹಬ್ಬಗಳು',
+  stNextOpening: 'ಇಲ್ಲಿ ಮುಂದಿನ ತೆರೆಯುವಿಕೆ',
+  stAllBookings: 'ಎಲ್ಲಾ ಬುಕಿಂಗ್ ದಿನಾಂಕಗಳು',
   officialDomainOnly: 'ಅಧಿಕೃತ ಡೊಮೇನ್ ಮಾತ್ರ · {domain}',
   whatsappShare: 'WhatsApp ನಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ',
   shareOnX: 'X ನಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ',

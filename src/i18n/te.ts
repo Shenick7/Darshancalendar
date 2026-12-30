@@ -168,6 +168,13 @@ export const te: Dictionary = {
   invalidBody: 'https://online.sai.org.in వంటి పూర్తి లింకు లేదా డొమైన్ పేరును అతికించండి.',
 
   close: 'మూసివేయండి',
+  stTabsLabel: 'ఆలయ విభాగాలు',
+  stTabOverview: 'సారాంశం',
+  stTabBook: 'బుకింగ్',
+  stTabVisit: 'దర్శనం',
+  stTabFestivals: 'పండుగలు',
+  stNextOpening: 'ఇక్కడ తదుపరి ప్రారంభం',
+  stAllBookings: 'అన్ని బుకింగ్ తేదీలు',
   officialDomainOnly: 'అధికారిక డొమైన్ మాత్రమే · {domain}',
   whatsappShare: 'WhatsApp పంచుకోవడం',
   shareOnX: 'Xలో పంచుకోండి',

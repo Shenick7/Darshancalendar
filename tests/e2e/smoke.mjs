@@ -177,6 +177,8 @@ await check('devotee home: one search box finds a temple, next openings show IST
   await finder.fill('guruv')
   await page.locator('.finder-results').getByRole('button', { name: /Guruvayur/ }).click()
   const sheet = page.getByRole('dialog')
+  // Dress, first visit and before-you-go live on the sheet's Visit tab.
+  await sheet.getByRole('tab', { name: 'Visit' }).click()
   await sheet.getByRole('heading', { name: 'What to wear' }).waitFor()
   assert((await sheet.locator('svg.dress-fig').count()) === 2, 'expected two dress drawings in the sheet')
   assert(await sheet.getByText(/Kerala Tourism, Government of Kerala, checked/).isVisible(), 'dress source missing')

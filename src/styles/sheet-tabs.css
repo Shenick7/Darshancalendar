@@ -1,0 +1,37 @@
+/* Temple sheet tabs (SheetTabs). The row sticks under the Close / Save bar. */
+.sheet-tabs {
+  position: sticky;
+  top: 60px;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--sand);
+}
+.sheet-tab {
+  min-height: 44px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.9rem;
+  line-height: 1.15;
+  cursor: pointer;
+}
+.sheet-tab.active { background: var(--paper); color: var(--maroon); box-shadow: 0 2px 8px rgba(84, 20, 29, 0.1); }
+.sheet-tab:focus-visible { outline: 3px solid var(--saffron); outline-offset: 1px; }
+.sheet-panel { animation: sheet-panel-in 0.18s ease-out; }
+@keyframes sheet-panel-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.sheet-mini-title { margin: 0 0 8px; font-weight: 700; color: var(--maroon); font-size: 1.1rem; }
+.quick-facts { display: grid; gap: 10px; margin: 12px 0; }
+@media (min-width: 640px) { .quick-facts { grid-template-columns: repeat(3, 1fr); } }
+.sheet-next { display: grid; gap: 8px; margin: 14px 0; }
+.sheet-next > .btn { justify-self: start; }
+@media (prefers-reduced-motion: reduce) { .sheet-panel { animation: none; } }
+/* Print the whole sheet's useful parts regardless of the tab: printing uses the visit sheet. */
+@media print { .sheet-tabs { display: none; } }
