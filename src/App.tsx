@@ -58,6 +58,7 @@ import { defaultTripMonthKey, planTirumalaTripMonth, tripMonthOptions } from './
 import { RELEASE_WINDOW_AFTER_MS, currentRelease, inReleaseWindow } from './lib/morning'
 import { verifyPortalInput } from './lib/verifyDomain'
 import type { CrowdLevel, DayCrowd, Region, Temple, UpcomingQuota } from './types'
+import { SacredCollections } from './components/SacredCollections'
 
 /** Only needed when someone prints. Fetched when a temple panel opens, so it is cached for offline use. */
 const loadVisitSheet = () => import('./components/VisitSheet')
@@ -1269,6 +1270,8 @@ export default function App() {
       {flagship ? <TripMonthPlanner tirumala={flagship} now={now} locale={locale} t={t} /> : null}
 
       <PilgrimagePlanner now={now} locale={locale} t={t} />
+
+      <SacredCollections onOpenTemple={setActiveId} locale={locale} t={t} />
 
       <DarshanJournal locale={locale} t={t} />
 

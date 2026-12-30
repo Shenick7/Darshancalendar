@@ -1,0 +1,44 @@
+/* Sacred collections (SacredCollections): Char Dham and the Jyotirlingas. */
+.col-grid { display: grid; gap: 14px; }
+@media (min-width: 760px) { .col-grid { grid-template-columns: 1fr 1fr; } }
+.col-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.col-head h3 { margin: 0; color: var(--maroon); font-size: 1.25rem; }
+.col-head p { margin: 2px 0 0; }
+.col-progress { display: grid; gap: 4px; }
+.col-bar { height: 8px; border-radius: 999px; background: var(--sand); overflow: hidden; }
+.col-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--saffron), var(--brass)); transition: width 0.4s ease; }
+.col-members { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; }
+.col-member {
+  position: relative;
+  width: 100%;
+  min-height: 72px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 8px 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--ivory);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.92rem;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+.col-member.done { border-color: var(--calm); background: var(--badge-bg); color: var(--badge-ink); }
+.col-member:focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
+.col-sketch { width: 60px; height: 34px; color: var(--brass); }
+.col-tick { position: absolute; top: 4px; right: 8px; font-weight: 800; }
+.col-sources summary { cursor: pointer; color: var(--maroon); font-weight: 600; min-height: 32px; }
+.col-sources ul { margin: 6px 0; padding-left: 18px; font-size: 0.88rem; }
+@media (prefers-reduced-motion: reduce) { .col-bar span { transition: none; } }
+@media print { .collections { display: none; } }
