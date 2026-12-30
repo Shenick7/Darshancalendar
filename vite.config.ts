@@ -1,10 +1,11 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { TEMPLES } from './src/data/temples'
 import { feedIcs } from './src/lib/feed'
 import { FEED_PATHS, feedPath } from './src/lib/site'
+import { resolveSiteUrl } from './site.config.js'
 import { registerNames, registerProse, type Locale } from './src/i18n'
 import { proseTa } from './src/i18n/prose-ta'
 import { namesTa } from './src/i18n/names-ta'
@@ -18,6 +19,28 @@ import { proseMr } from './src/i18n/prose-mr'
 import { namesMr } from './src/i18n/names-mr'
 import { proseBn } from './src/i18n/prose-bn'
 import { namesBn } from './src/i18n/names-bn'
+
+
+/**
+ * Writes the site address from site.config.js (or the VITE_SITE_URL build variable)
+ * into index.html, where __SITE_URL__ marks canonical, og:url, og:image,
+ * twitter:image and JSON-LD. scripts/prerender.mjs does the same for the
+ * generated pages, robots.txt and sw.js.
+ */
+function siteUrlHtml(): Plugin {
+  let siteUrl = ''
+  return {
+    name: 'darshanslot-site-url',
+    config(_config, { mode }) {
+      // Real environment variables win over .env files, as in scripts/prerender.mjs.
+      siteUrl = resolveSiteUrl({ ...loadEnv(mode, '.', ''), ...process.env } as Record<string, string | undefined>)
+      return { define: { __SITE_URL__: JSON.stringify(siteUrl) } }
+    },
+    transformIndexHtml(html) {
+      return html.replaceAll('__SITE_URL__', siteUrl)
+    },
+  }
+}
 
 /**
  * The subscribe-once calendar feeds, written as plain files after the build (no server).
@@ -54,7 +77,7 @@ function calendarFeeds(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), calendarFeeds()],
+  plugins: [react(), siteUrlHtml(), calendarFeeds()],
   server: {
     host: '127.0.0.1',
     port: 5173,

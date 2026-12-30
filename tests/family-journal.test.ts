@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { SITE_HOST } from '../src/lib/site'
 import { TEMPLES } from '../src/data/temples'
 import { makeTranslator } from '../src/i18n'
 import { buildFamilyChecklist, hasSeniorQuota, memberLabel, type FamilyMember } from '../src/lib/familyChecklist'
@@ -90,6 +91,6 @@ describe('darshan journal', () => {
     ) as unknown as CanvasRenderingContext2D
     drawJournalCard(ctx, model)
     expect(texts).toContain('A Shenick Jain Product')
-    expect(texts.some((line) => line.includes('darshanslot.vercel.app'))).toBe(true)
+    expect(texts.some((line) => line.includes(SITE_HOST))).toBe(true)
   })
 })

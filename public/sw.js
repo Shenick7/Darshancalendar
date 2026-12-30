@@ -70,7 +70,7 @@ self.addEventListener('push', (event) => {
   let data = {
     title: 'Darshan Slot',
     body: 'An official temple darshan quota is opening soon.',
-    url: 'https://darshanslot.vercel.app',
+    url: '__SITE_URL__',
     tag: 'darshanslot-alert',
   };
 
@@ -93,7 +93,7 @@ self.addEventListener('push', (event) => {
     tag: data.tag || 'darshanslot-alert',
     renotify: true,
     data: {
-      url: data.url || 'https://darshanslot.vercel.app',
+      url: data.url || '__SITE_URL__',
     },
   };
 
@@ -104,7 +104,7 @@ self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const targetUrl =
     (event.notification.data && event.notification.data.url) ||
-    'https://darshanslot.vercel.app';
+    '__SITE_URL__';
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {

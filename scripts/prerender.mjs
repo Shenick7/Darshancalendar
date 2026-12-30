@@ -17,7 +17,9 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
-export const SITE_URL = 'https://darshanslot.vercel.app'
+// Single source: /site.config.js (override with the VITE_SITE_URL build variable).
+export { SITE_URL, SITE_HOST } from '../site.config.js'
+import { SITE_URL, SITE_HOST } from '../site.config.js'
 export const DISCLAIMER =
   'DarshanSlot is an independent, free planning aid. It is not a government or temple-trust platform, ' +
   'it does not sell tickets, and it is not authorised by any temple authority. Booking happens only on ' +
@@ -312,7 +314,7 @@ ${templeNav(temples, temple.id, locale, names, tpl('guideAll', {}, `All ${temple
 </main>
 <footer>
 <p>${escapeHtml(tpl('guideDisclaimer', {}, DISCLAIMER))}</p>
-<p>Darshan Slot — A Shenick Jain Product · <a href="/">darshanslot.vercel.app</a></p>
+<p>Darshan Slot — A Shenick Jain Product · <a href="/">${SITE_HOST}</a></p>
 </footer>
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 <script src="/guide-live.js" defer></script>
@@ -639,6 +641,14 @@ async function main() {
       TEMPLES.length,
     ),
   )
+
+  // robots.txt and sw.js ship from public/ with a __SITE_URL__ placeholder.
+  for (const name of ['robots.txt', 'sw.js']) {
+    const filePath = join(dist, name)
+    const text = await readFile(filePath, 'utf8')
+    if (!text.includes('__SITE_URL__')) throw new Error(`dist/${name} has no __SITE_URL__ placeholder`)
+    await writeFile(filePath, text.replaceAll('__SITE_URL__', SITE_URL))
+  }
 
   const swPath = join(dist, 'sw.js')
   const sw = await readFile(swPath, 'utf8')

@@ -39,3 +39,5 @@ Quota dates can shift around festivals. Dates marked "Expected" follow recent of
 Darshan Slot — A Shenick Jain Product
 
 Data sources and how to update a date: [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
+
+Cloudflare Pages prep (settings, rollback, custom domain): [docs/CLOUDFLARE-PAGES.md](docs/CLOUDFLARE-PAGES.md).

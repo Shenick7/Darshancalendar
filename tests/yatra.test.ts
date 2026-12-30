@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { SITE_HOST } from '../src/lib/site'
 import { TEMPLES } from '../src/data/temples'
 import type { Temple } from '../src/types'
 import { loadLocale, makeTranslator } from '../src/i18n'
@@ -142,6 +143,6 @@ describe('yatra card: what it says', () => {
     expect(texts).toContain('Saturday, 10 April 2027')
     expect(texts).toContain('A Shenick Jain Product')
     expect(texts.some((line) => line.startsWith('Unofficial planning aid'))).toBe(true)
-    expect(texts.some((line) => line.includes('darshanslot.vercel.app'))).toBe(true)
+    expect(texts.some((line) => line.includes(SITE_HOST))).toBe(true)
   })
 })

@@ -1437,7 +1437,7 @@ export default function App() {
           <a href="#pilgrimage">{t('navPilgrimage')}</a> · <a href="#verify-site">{t('navVerify')}</a> ·{' '}
           <a href="#journal">{t('jnTitle')}</a> ·{' '}
           <a href="#temples">{t('footerTemples')}</a> ·{' '}
-          <a href="https://darshanslot.vercel.app/">darshanslot.vercel.app</a>
+          <a href={`${SITE_URL}/`}>{SITE_URL.replace(/^https?:\/\//, '')}</a>
         </p>
         <p>
           {t('footerDisclaimer')} <a href="/temples/">{t('allGuides')}</a>

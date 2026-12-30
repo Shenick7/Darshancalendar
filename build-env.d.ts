@@ -7,3 +7,6 @@ declare module 'node:fs' {
 declare module 'node:path' {
   export function join(...parts: string[]): string
 }
+declare const process: { cwd(): string; env: Record<string, string | undefined> }
+/** Site address injected into the browser bundle by vite.config.ts (see site.config.js). */
+declare const __SITE_URL__: string

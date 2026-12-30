@@ -1,10 +1,17 @@
 # Rebuilds the site once a day so the static temple guides and the subscribed calendar
 # feeds (/calendar/*.ics) roll forward even when no code changes. Free: one GitHub Actions
-# run a day plus one Vercel deploy a day.
+# run a day plus one deploy a day on each host that has a hook configured.
 #
-# Does nothing until a Vercel deploy hook exists:
+# Each host is skipped cleanly when its secret is unset, so this workflow keeps working
+# before, during, and after a move from Vercel to Cloudflare Pages.
+#
+# Vercel (keep until the owner switches away):
 #   1. Vercel > darshancalendar project > Settings > Git > Deploy Hooks: create one for "main".
 #   2. GitHub > this repo > Settings > Secrets and variables > Actions: add it as VERCEL_DEPLOY_HOOK.
+#
+# Cloudflare Pages (optional until the Pages project exists):
+#   1. Cloudflare > Workers & Pages > darshanslot > Settings > Builds > Deploy hooks: create one for "main".
+#   2. GitHub > this repo > Settings > Secrets and variables > Actions: add the hook URL as CF_PAGES_DEPLOY_HOOK.
 name: Daily rebuild
 
 on:
@@ -23,8 +30,20 @@ jobs:
           HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
         run: |
           if [ -z "$HOOK" ]; then
-            echo "VERCEL_DEPLOY_HOOK is not set; nothing to do."
+            echo "VERCEL_DEPLOY_HOOK is not set; skipping Vercel."
             exit 0
           fi
           curl -fsS -X POST "$HOOK" > /dev/null
-          echo "Deploy requested."
+          echo "Vercel deploy requested."
+
+      - name: Trigger Cloudflare Pages production deploy
+        if: always()
+        env:
+          HOOK: ${{ secrets.CF_PAGES_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "CF_PAGES_DEPLOY_HOOK is not set; skipping Cloudflare Pages."
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK" > /dev/null
+          echo "Cloudflare Pages deploy requested."

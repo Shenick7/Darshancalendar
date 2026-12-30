@@ -21,9 +21,10 @@ import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { SITE_URL } from '../site.config.js'
 
 const DAY_MS = 86_400_000
-const USER_AGENT = 'DarshanSlot freshness check (+https://darshanslot.vercel.app; once a day)'
+const USER_AGENT = `DarshanSlot freshness check (+${SITE_URL}; once a day)`
 
 /* ---------- pure helpers (unit tested) ---------- */
 

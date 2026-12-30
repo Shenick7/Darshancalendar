@@ -1,4 +1,8 @@
-export const SITE_URL = 'https://darshanslot.vercel.app'
+// Single source: /site.config.js (override with the VITE_SITE_URL build variable).
+import { SITE_URL as CONFIG_SITE_URL } from '../../site.config.js'
+
+export const SITE_URL: string = CONFIG_SITE_URL
+export const SITE_HOST: string = SITE_URL.replace(/^https:\/\//, '')
 
 export function templeUrl(templeId: string): string {
   return `${SITE_URL}/?temple=${encodeURIComponent(templeId)}`

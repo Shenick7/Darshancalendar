@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { SITE_URL } from '../src/lib/site'
 import { DATA_LAST_REVIEWED, DATA_LAST_REVIEWED_LABEL, TEMPLES } from '../src/data/temples'
 // @ts-expect-error plain-JS build script, no type declarations
 import { ITEMLIST_PLACEHOLDER, cadenceLabel, renderHomeFallback, renderItemList, renderSitemap, renderTemplePage, renderTemplesIndex, statusLabel } from '../scripts/prerender.mjs'
@@ -16,7 +17,7 @@ describe('prerendered temple pages', () => {
       expect(html).toContain('independent')
       expect(html).toContain('not a government or temple-trust platform')
       expect(html).toContain(DATA_LAST_REVIEWED_LABEL)
-      expect(html).toContain(`<link rel="canonical" href="https://darshanslot.vercel.app/temple/${temple.id}/">`)
+      expect(html).toContain(`<link rel="canonical" href="${SITE_URL}/temple/${temple.id}/">`)
       expect(html).toContain(temple.dressCode.slice(0, 40))
     }
   })
@@ -55,12 +56,12 @@ describe('prerendered temple pages', () => {
     const xml = renderSitemap(TEMPLES, DATA_LAST_REVIEWED)
     expect(xml).not.toContain('?temple=')
     expect(xml.match(/<loc>/g)).toHaveLength(1 + 7 + 7 + TEMPLES.length * 7)
-    expect(xml).toContain('https://darshanslot.vercel.app/festivals/')
-    expect(xml).toContain('https://darshanslot.vercel.app/ta/festivals/')
-    for (const temple of TEMPLES) expect(xml).toContain(`https://darshanslot.vercel.app/temple/${temple.id}/`)
+    expect(xml).toContain(`${SITE_URL}/festivals/`)
+    expect(xml).toContain(`${SITE_URL}/ta/festivals/`)
+    for (const temple of TEMPLES) expect(xml).toContain(`${SITE_URL}/temple/${temple.id}/`)
     for (const lang of ['ta', 'te', 'hi', 'kn', 'mr', 'bn']) {
-      expect(xml).toContain(`https://darshanslot.vercel.app/${lang}/temples/`)
-      for (const temple of TEMPLES) expect(xml).toContain(`https://darshanslot.vercel.app/${lang}/temple/${temple.id}/`)
+      expect(xml).toContain(`${SITE_URL}/${lang}/temples/`)
+      for (const temple of TEMPLES) expect(xml).toContain(`${SITE_URL}/${lang}/temple/${temple.id}/`)
     }
   })
 
@@ -77,9 +78,9 @@ describe('prerendered temple pages', () => {
       prose: proseTa,
     })
     expect(html).toContain('<html lang="ta">')
-    expect(html).toContain('<link rel="canonical" href="https://darshanslot.vercel.app/ta/temple/tirumala/">')
-    expect(html).toContain('hreflang="bn" href="https://darshanslot.vercel.app/bn/temple/tirumala/"')
-    expect(html).toContain('hreflang="x-default" href="https://darshanslot.vercel.app/temple/tirumala/"')
+    expect(html).toContain(`<link rel="canonical" href="${SITE_URL}/ta/temple/tirumala/">`)
+    expect(html).toContain(`hreflang="bn" href="${SITE_URL}/bn/temple/tirumala/"`)
+    expect(html).toContain(`hreflang="x-default" href="${SITE_URL}/temple/tirumala/"`)
     expect(html).toContain(proseTa.temples.tirumala.summary.slice(0, 40))
     expect(html).toContain(proseTa.temples.tirumala.dressCode.slice(0, 40))
     expect(html).toContain('"inLanguage":"ta-IN"')
@@ -103,7 +104,7 @@ describe('home page ItemList', () => {
       '@type': 'ListItem',
       position: 1,
       name: TEMPLES[0].name,
-      url: `https://darshanslot.vercel.app/temple/${TEMPLES[0].id}/`,
+      url: `${SITE_URL}/temple/${TEMPLES[0].id}/`,
     })
   })
 })
