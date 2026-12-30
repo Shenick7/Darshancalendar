@@ -9,6 +9,7 @@ import { TempleSketch } from './components/TempleSketch'
 import { YatraCardMaker } from './components/YatraCardMaker'
 import { FamilyChecklist } from './components/FamilyChecklist'
 import { DarshanJournal } from './components/DarshanJournal'
+import { SacredCollections } from './components/SacredCollections'
 import { SourceLink } from './components/SourceLink'
 import { FirstVisit } from './components/FirstVisit'
 import { BeforeYouGo, DressCodeCard, HomeFinder, NextOpenings, TodayAtGlance, WhatToWear } from './components/Devotee'
@@ -58,7 +59,6 @@ import { defaultTripMonthKey, planTirumalaTripMonth, tripMonthOptions } from './
 import { RELEASE_WINDOW_AFTER_MS, currentRelease, inReleaseWindow } from './lib/morning'
 import { verifyPortalInput } from './lib/verifyDomain'
 import type { CrowdLevel, DayCrowd, Region, Temple, UpcomingQuota } from './types'
-import { SacredCollections } from './components/SacredCollections'
 
 /** Only needed when someone prints. Fetched when a temple panel opens, so it is cached for offline use. */
 const loadVisitSheet = () => import('./components/VisitSheet')
