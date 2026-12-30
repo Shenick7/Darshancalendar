@@ -4,8 +4,6 @@ import { PilgrimagePlanner } from './components/PilgrimagePlanner'
 import { ReleaseCalendar } from './components/ReleaseCalendar'
 import { FestivalCalendar, TempleFestivals } from './components/Festivals'
 import { BookingRehearsal } from './components/BookingRehearsal'
-import { MyTemples } from './components/MyTemples'
-import { RECENT_KEY, pushRecent, readIdList } from './lib/myTemples'
 import { TrustBadge } from './components/TrustBadge'
 import { TempleSketch } from './components/TempleSketch'
 import { YatraCardMaker } from './components/YatraCardMaker'
@@ -60,6 +58,8 @@ import { defaultTripMonthKey, planTirumalaTripMonth, tripMonthOptions } from './
 import { RELEASE_WINDOW_AFTER_MS, currentRelease, inReleaseWindow } from './lib/morning'
 import { verifyPortalInput } from './lib/verifyDomain'
 import type { CrowdLevel, DayCrowd, Region, Temple, UpcomingQuota } from './types'
+import { MyTemples } from './components/MyTemples'
+import { RECENT_KEY, pushRecent, readIdList } from './lib/myTemples'
 
 /** Only needed when someone prints. Fetched when a temple panel opens, so it is cached for offline use. */
 const loadVisitSheet = () => import('./components/VisitSheet')
