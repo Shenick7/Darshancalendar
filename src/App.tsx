@@ -1242,8 +1242,6 @@ export default function App() {
         </p>
       ) : null}
 
-      <HomeFinder onOpenTemple={setActiveId} locale={locale} t={t} />
-
       <MyTemples
         favourites={favourites}
         recent={recent}
@@ -1253,6 +1251,8 @@ export default function App() {
         locale={locale}
         t={t}
       />
+
+      <HomeFinder onOpenTemple={setActiveId} locale={locale} t={t} />
 
       {bannerRelease ? (
         <ReleaseBanner quota={bannerRelease} now={now} onOpen={() => openReleaseMode(bannerRelease)} locale={locale} t={t} />
