@@ -4,6 +4,8 @@ import { PilgrimagePlanner } from './components/PilgrimagePlanner'
 import { ReleaseCalendar } from './components/ReleaseCalendar'
 import { FestivalCalendar, TempleFestivals } from './components/Festivals'
 import { BookingRehearsal } from './components/BookingRehearsal'
+import { MyTemples } from './components/MyTemples'
+import { RECENT_KEY, pushRecent, readIdList } from './lib/myTemples'
 import { TrustBadge } from './components/TrustBadge'
 import { TempleSketch } from './components/TempleSketch'
 import { YatraCardMaker } from './components/YatraCardMaker'
@@ -556,6 +558,8 @@ function TempleSheet({
   onClose,
   subscribedPushIds,
   onSubscribedPushChange,
+  isSaved,
+  onToggleSave,
   locale,
   t,
 }: {
@@ -564,6 +568,8 @@ function TempleSheet({
   onClose: () => void
   subscribedPushIds: string[]
   onSubscribedPushChange: (ids: string[]) => void
+  isSaved: boolean
+  onToggleSave: (id: string) => void
 } & I18n) {
   const native = displayName(locale, temple)
   const quotas = upcomingForTemple(temple, now)
@@ -644,6 +650,9 @@ function TempleSheet({
         <div className="sheet-top">
           <button className="btn secondary" type="button" onClick={onClose}>
             {t('close')}
+          </button>
+          <button className="btn secondary sheet-save" type="button" aria-pressed={isSaved} onClick={() => onToggleSave(temple.id)}>
+            {isSaved ? t('mtInList') : t('mtSaveSheet')}
           </button>
         </div>
         <TempleSketch templeId={temple.id} className="sheet-sketch" />
@@ -1113,6 +1122,23 @@ export default function App() {
     }
   })
 
+  const [recent, setRecent] = useState<string[]>(() => {
+    try {
+      const stored = readIdList(window.localStorage.getItem(RECENT_KEY), TEMPLES.map((temple) => temple.id))
+      const fromUrl = templeFromUrl()
+      return fromUrl && getTemple(fromUrl) ? pushRecent(stored, fromUrl) : stored
+    } catch {
+      return []
+    }
+  })
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(RECENT_KEY, JSON.stringify(recent))
+    } catch {
+      /* private mode */
+    }
+  }, [recent])
+
   const savedTemples = useMemo(
     () => TEMPLES.filter((temple) => favourites.includes(temple.id)),
     [favourites],
@@ -1149,6 +1175,7 @@ export default function App() {
   const setActiveId = useCallback((id: string | null) => {
     setActiveIdState(id)
     syncTempleInUrl(id)
+    if (id && getTemple(id)) setRecent((prev) => pushRecent(prev, id))
   }, [])
 
   const closeSheet = useCallback(() => {
@@ -1216,6 +1243,16 @@ export default function App() {
       ) : null}
 
       <HomeFinder onOpenTemple={setActiveId} locale={locale} t={t} />
+
+      <MyTemples
+        favourites={favourites}
+        recent={recent}
+        now={now}
+        onOpenTemple={setActiveId}
+        onToggleSave={toggleFavourite}
+        locale={locale}
+        t={t}
+      />
 
       {bannerRelease ? (
         <ReleaseBanner quota={bannerRelease} now={now} onOpen={() => openReleaseMode(bannerRelease)} locale={locale} t={t} />
@@ -1456,6 +1493,8 @@ export default function App() {
           onClose={closeSheet}
           subscribedPushIds={subscribedPushIds}
           onSubscribedPushChange={setSubscribedPushIds}
+          isSaved={favourites.includes(active.id)}
+          onToggleSave={toggleFavourite}
           locale={locale}
           t={t}
         />
