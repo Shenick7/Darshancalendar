@@ -35,3 +35,7 @@
 @media (prefers-reduced-motion: reduce) { .sheet-panel { animation: none; } }
 /* Print the whole sheet's useful parts regardless of the tab: printing uses the visit sheet. */
 @media print { .sheet-tabs { display: none; } }
+.sheet .sheet-mini-title { font-size: 1.2rem; line-height: 1.25; }
+.quick-facts .check { padding: 10px 12px; }
+.quick-facts .check h4 { margin: 0 0 2px; font-size: 0.85rem; }
+.quick-facts .check p { margin: 0; }
