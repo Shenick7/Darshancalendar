@@ -479,6 +479,8 @@ export const en = {
   festFilterLabel: 'Show festivals at',
   festFilterAll: 'All temples',
   festRushNote: 'Queues and quota demand rise around this day. Book early, only on the official portal.',
+  festRushAlertTitle: 'Very crowded expected',
+  festRushAlert: '{name}, {dates}. Expect long queues: leave extra time and book early, only on the official portal.',
   festDaysAway: 'In {n} days',
   festTomorrow: 'Tomorrow',
   festPlanVisit: 'Plan your visit: {temple}',

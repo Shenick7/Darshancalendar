@@ -473,6 +473,8 @@ export const kn: Dictionary = {
   festFilterLabel: 'ಈ ದೇವಾಲಯದ ಹಬ್ಬಗಳನ್ನು ತೋರಿಸಿ',
   festFilterAll: 'ಎಲ್ಲ ದೇವಾಲಯಗಳು',
   festRushNote: 'ಈ ದಿನದ ಸುತ್ತ ಸರತಿ ಸಾಲು ಮತ್ತು ಕೋಟಾ ಬೇಡಿಕೆ ಹೆಚ್ಚುತ್ತದೆ. ಬೇಗನೆ, ಅಧಿಕೃತ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಮಾತ್ರ ಬುಕ್ ಮಾಡಿ.',
+  festRushAlertTitle: 'ತುಂಬಾ ಜನದಟ್ಟಣೆ ನಿರೀಕ್ಷೆ',
+  festRushAlert: '{name}, {dates}. ಉದ್ದವಾದ ಸರತಿ ಇರುತ್ತದೆ: ಹೆಚ್ಚುವರಿ ಸಮಯ ಇಟ್ಟುಕೊಳ್ಳಿ, ಅಧಿಕೃತ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಮಾತ್ರ ಮುಂಚಿತವಾಗಿ ಬುಕ್ ಮಾಡಿ.',
   festDaysAway: 'ಇನ್ನು {n} ದಿನಗಳಲ್ಲಿ',
   festTomorrow: 'ನಾಳೆ',
   festPlanVisit: 'ಯಾತ್ರೆ ಯೋಜಿಸಿ: {temple}',

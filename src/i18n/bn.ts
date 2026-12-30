@@ -473,6 +473,8 @@ export const bn: Dictionary = {
   festFilterLabel: 'এই মন্দিরের উৎসব দেখান',
   festFilterAll: 'সব মন্দির',
   festRushNote: 'এই দিনের আশেপাশে লাইন ও কোটার চাহিদা বাড়ে। আগেভাগে বুক করুন, শুধু অফিসিয়াল পোর্টালে।',
+  festRushAlertTitle: 'খুব ভিড়ের সম্ভাবনা',
+  festRushAlert: '{name}, {dates}. লম্বা লাইন থাকবে: বাড়তি সময় রাখুন এবং শুধু সরকারি পোর্টালে আগে থেকে বুক করুন।',
   festDaysAway: 'আর {n} দিন পরে',
   festTomorrow: 'আগামীকাল',
   festPlanVisit: 'যাত্রার পরিকল্পনা: {temple}',

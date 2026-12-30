@@ -473,6 +473,8 @@ export const hi: Dictionary = {
   festFilterLabel: 'इस मंदिर के त्योहार दिखाएँ',
   festFilterAll: 'सभी मंदिर',
   festRushNote: 'इस दिन के आसपास कतारें और कोटा की माँग बढ़ती है। जल्दी बुक करें, केवल आधिकारिक पोर्टल पर।',
+  festRushAlertTitle: 'बहुत भीड़ की संभावना',
+  festRushAlert: '{name}, {dates}. लंबी कतारें रहेंगी: अतिरिक्त समय रखें और केवल आधिकारिक पोर्टल पर पहले से बुक करें।',
   festDaysAway: '{n} दिन बाद',
   festTomorrow: 'कल',
   festPlanVisit: 'यात्रा की योजना: {temple}',
