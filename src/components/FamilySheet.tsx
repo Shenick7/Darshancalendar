@@ -68,7 +68,7 @@ function TopicIcon({ id }: { id: FamilyTopicId }) {
     water: <path d="M12 3c3 4.5 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-6.5 6-11Z" />,
   }
   return (
-    <span className="fs-icon" aria-hidden="true">
+    <span className="fvs-icon" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
         {paths[id]}
       </svg>
@@ -82,7 +82,7 @@ function Line({ line, sheet }: { line: FamilyLine; sheet: Sheet }) {
     <li>
       {line.text}{' '}
       {refs.length ? (
-        <span className="fs-refs">
+        <span className="fvs-refs">
           {refs.map((ref, n) => (
             <a key={n} href={ref.url} target="_blank" rel="noopener noreferrer" title={ref.label}>
               {ref.label}
@@ -125,35 +125,35 @@ export function FamilySheet({ temple, locale, t }: { temple: Temple } & I18nProp
   const headingId = `fs-h-${temple.id}`
 
   return (
-    <section className="family-sheet" aria-labelledby={headingId}>
+    <section className="fvs" aria-labelledby={headingId}>
       <h3 id={headingId} className="section-title">
         {t('familySheetTitle')}
       </h3>
-      <p className="fs-lead">{t('familySheetLead')}</p>
+      <p className="fvs-lead">{t('familySheetLead')}</p>
       {failed ? (
         <p role="alert">{t('familySheetError')}</p>
       ) : !sheet ? (
-        <div className="fs-skeleton" role="status" aria-busy="true" aria-label={t('familySheetLoading')}>
+        <div className="fvs-skeleton" role="status" aria-busy="true" aria-label={t('familySheetLoading')}>
           <span />
           <span />
           <span />
         </div>
       ) : (
         <>
-          <p className="fs-count">
-            <span className="fs-meter" aria-hidden="true">
+          <p className="fvs-count">
+            <span className="fvs-meter" aria-hidden="true">
               {FAMILY_TOPICS.map((id) => (
                 <span key={id} className={sheet.topics[id]?.length ? 'on' : ''} />
               ))}
             </span>
             {t('familySheetCount', { n: publishedTopicCount(sheet), total: FAMILY_TOPICS.length })}
           </p>
-          {locale !== 'en' ? <p className="fs-lang">{t('familySheetEnglish')}</p> : null}
-          <div className="fs-grid">
+          {locale !== 'en' ? <p className="fvs-lang">{t('familySheetEnglish')}</p> : null}
+          <div className="fvs-grid">
             {FAMILY_TOPICS.map((id) => {
               const lines = sheet.topics[id] ?? []
               return (
-                <div key={id} className={`fs-topic${lines.length ? '' : ' fs-empty'}`} data-topic={id}>
+                <div key={id} className={`fvs-topic${lines.length ? '' : ' fvs-empty'}`} data-topic={id}>
                   <h4>
                     <TopicIcon id={id} />
                     {t(FAMILY_TOPIC_KEYS[id])}
@@ -165,13 +165,13 @@ export function FamilySheet({ temple, locale, t }: { temple: Temple } & I18nProp
                       ))}
                     </ul>
                   ) : (
-                    <p className="fs-none">{t('familyNotPublished')}</p>
+                    <p className="fvs-none">{t('familyNotPublished')}</p>
                   )}
                 </div>
               )
             })}
           </div>
-          <p className="fs-checked">
+          <p className="fvs-checked">
             {t('familySheetChecked', {
               date: new Date(`${sheet.checkedOn}T00:00:00+05:30`).toLocaleDateString(locale === 'en' ? 'en-IN' : `${locale}-IN`, {
                 day: 'numeric',

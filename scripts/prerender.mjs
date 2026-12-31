@@ -366,22 +366,22 @@ export function renderFamilySheet(sheet, temple, { locale = 'en', dict } = {}) {
         ? `<ul${en}>${lines
             .map(
               (line) =>
-                `<li>${escapeHtml(line.text)} <span class="fs-refs">${line.refs
+                `<li>${escapeHtml(line.text)} <span class="fvs-refs">${line.refs
                   .map((ref) => `<a href="${escapeHtml(ref.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ref.label)} ↗</a>`)
                   .join(' · ')}</span></li>`,
             )
             .join('')}</ul>`
-        : `<p class="fs-none">${escapeHtml(d('familyNotPublished', 'Not published on the temple’s official pages. Ask at the temple.'))}</p>`
-      return `<div class="fs-topic${lines.length ? '' : ' fs-empty'}" id="family-${id}"><h3>${escapeHtml(d(key, english))}</h3>${body}</div>`
+        : `<p class="fvs-none">${escapeHtml(d('familyNotPublished', 'Not published on the temple’s official pages. Ask at the temple.'))}</p>`
+      return `<div class="fvs-topic${lines.length ? '' : ' fvs-empty'}" id="family-${id}"><h3>${escapeHtml(d(key, english))}</h3>${body}</div>`
     })
     .join('\n')
   const count = d('familySheetCount', '{n} of {total} topics published by official pages').split('{n}').join(String(published)).split('{total}').join(String(ids.length))
   return `<section class="family" id="family" aria-labelledby="family-title">
 <h2 id="family-title">${escapeHtml(d('familySheetTitle', 'Family visit sheet'))}</h2>
 <p class="guide-intro">${escapeHtml(d('familySheetLead', 'Help for seniors, wheelchair users and children, and what food is served, only as the temple or a government page publishes it. Each line links to its page.'))}</p>
-<p class="fs-count">${escapeHtml(count)}</p>
-${locale !== 'en' ? `<p class="fs-lang">${escapeHtml(d('familySheetEnglish', 'These lines are in English for now.'))}</p>` : ''}
-<div class="fs-grid">
+<p class="fvs-count">${escapeHtml(count)}</p>
+${locale !== 'en' ? `<p class="fvs-lang">${escapeHtml(d('familySheetEnglish', 'These lines are in English for now.'))}</p>` : ''}
+<div class="fvs-grid">
 ${topics}
 </div>
 <p class="reviewed">${escapeHtml(d('familySheetChecked', 'Official pages read on {date}. Rules change, so confirm with the temple before you travel.').split('{date}').join(checkedLabel(sheet.checkedOn)))}</p>
@@ -774,12 +774,12 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 .guide-sec summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .guide-src{font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:12px}
 .guide-src a{font-weight:600}.guide-kind{font-size:13px}
-.family{margin-top:32px}.fs-count{font-weight:600}.fs-lang{color:var(--muted);font-size:15px}
-.fs-grid{display:grid;gap:12px;grid-template-columns:1fr}@media (min-width:720px){.fs-grid{grid-template-columns:1fr 1fr}}
-.fs-topic{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px 16px 8px}
-.fs-topic h3{font-size:1.05rem;margin:12px 0 6px}.fs-topic ul{margin:0;padding-left:20px}.fs-topic li{margin:6px 0}
-.fs-refs{font-size:14px;color:var(--muted)}.fs-refs a{color:var(--muted);overflow-wrap:anywhere}
-.fs-empty{background:transparent;border-style:dashed}.fs-none{color:var(--muted);margin:4px 0 8px}
+.family{margin-top:32px}.fvs-count{font-weight:600}.fvs-lang{color:var(--muted);font-size:15px}
+.fvs-grid{display:grid;gap:12px;grid-template-columns:1fr}@media (min-width:720px){.fvs-grid{grid-template-columns:1fr 1fr}}
+.fvs-topic{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px 16px 8px}
+.fvs-topic h3{font-size:1.05rem;margin:12px 0 6px}.fvs-topic ul{margin:0;padding-left:20px}.fvs-topic li{margin:6px 0}
+.fvs-refs{font-size:14px;color:var(--muted)}.fvs-refs a{color:var(--muted);overflow-wrap:anywhere}
+.fvs-empty{background:transparent;border-style:dashed}.fvs-none{color:var(--muted);margin:4px 0 8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 header{border-bottom:1px solid var(--line)}header::after{content:"";display:block;width:56px;height:2px;margin-top:12px;background:var(--gold)}
 .quota,.fest,.note,.guide-toc,.guide-know,.guide-sec details{box-shadow:0 1px 2px rgba(17,28,48,.05),0 6px 18px rgba(17,28,48,.05)}

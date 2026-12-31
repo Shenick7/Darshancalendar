@@ -73,7 +73,7 @@ describe('family visit sheets', () => {
     expect(html).toContain('target="_blank" rel="noopener noreferrer"')
 
     const empty = { ...tirumala, topics: { ...tirumala.topics, water: [] } }
-    expect(renderFamilySheet(empty, temple)).toMatch(/id="family-water"><h3>Drinking water<\/h3><p class="fs-none">Not published on the temple’s official pages/)
+    expect(renderFamilySheet(empty, temple)).toMatch(/id="family-water"><h3>Drinking water<\/h3><p class="fvs-none">Not published on the temple’s official pages/)
   })
 
   it('drops any line whose only source is not official, as a second guard', () => {
@@ -106,5 +106,14 @@ describe('family visit sheets', () => {
     const at = html.indexOf('id="family"')
     expect(at).toBeGreaterThan(html.indexOf('</dl>'))
     expect(renderTemplePage(temple, TEMPLES, { lastReviewedLabel: '31 Dec 2026' })).not.toContain('id="family"')
+  })
+})
+
+describe('family visit sheet styles', () => {
+  it('use a class prefix no other stylesheet touches (an old print rule hides .family-sheet)', async () => {
+    const { readdirSync, readFileSync } = await import('node:fs')
+    const files = ['src/index.css', ...readdirSync('src/styles').map((f) => `src/styles/${f}`)].filter((f) => f.endsWith('.css') && !f.endsWith('family.css'))
+    for (const f of files) expect(readFileSync(f, 'utf8'), f).not.toMatch(/\.fvs\b/)
+    expect(readFileSync('src/components/FamilySheet.tsx', 'utf8')).not.toMatch(/className="family-sheet"/)
   })
 })
