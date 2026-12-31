@@ -5,6 +5,8 @@ import { GUIDE_TOC } from '../data/guides/toc'
 import { guideSectionTitle, type GuideItem, type GuideSection, type TempleGuide } from '../data/guides/types'
 import { ReadAloud } from './ReadAloud'
 import { guideReadParts } from '../lib/guides'
+import { correctionNotice, correctionUrl, evidence } from '../lib/guideEvidence'
+import { SITE_URL } from '../lib/site'
 import '../styles/guide.css'
 
 /** One small chunk per temple, fetched only when the Guide tab opens. */
@@ -23,24 +25,21 @@ function pickGuide(mod: Record<string, unknown>, id: string): TempleGuide | null
   return null
 }
 
-function Refs({ item, section }: { item: { src: number[] }; section: GuideSection }) {
-  const refs = item.src.map((i) => section.sources[i]).filter(Boolean)
-  if (!refs.length) return null
-  return (
-    <span className="guide-refs">
-      {refs.map((ref, n) => (
-        <a key={n} href={ref.url} target="_blank" rel="noopener noreferrer" title={ref.label}>
-          {ref.label}
-        </a>
-      ))}
-    </span>
-  )
-}
-
 function Item({ item, section }: { item: GuideItem; section: GuideSection }) {
+  const info = evidence(section, item)
+  if (!info) return <p>Under review. Confirm directly with the temple.</p>
   return (
     <>
-      {item.text} <Refs item={item} section={section} />
+      <p>{item.text}</p>
+      <details className="guide-evidence">
+        <summary>{info.summary}</summary>
+        {info.sources.map((ref, i) => (
+          <p key={i}>
+            <a href={ref.url} target="_blank" rel="noopener noreferrer">{ref.label} ↗</a>
+            <br />{ref.publisher} · {ref.host} · Reviewed <time dateTime={ref.checkedOn}>{ref.reviewed}</time>
+          </p>
+        ))}
+      </details>
     </>
   )
 }
@@ -125,9 +124,7 @@ export function GuidePanel({ temple, locale, t }: { temple: Temple } & I18nProps
             <section key={section.id} id={`gp-${section.id}`} className="guide-section" aria-labelledby={`gp-h-${section.id}`}>
               <h3 id={`gp-h-${section.id}`}>{guideSectionTitle(section.id)}</h3>
               {section.paras?.map((p, i) => (
-                <p key={`p${i}`}>
-                  <Item item={p} section={section} />
-                </p>
+                <Item key={`p${i}`} item={p} section={section} />
               ))}
               {section.points?.length ? (
                 <ul>
@@ -141,11 +138,16 @@ export function GuidePanel({ temple, locale, t }: { temple: Temple } & I18nProps
               {section.faq?.map((f, i) => (
                 <details key={`f${i}`} className="guide-faq">
                   <summary>{f.q}</summary>
-                  <p>
-                    {f.a} <Refs item={f} section={section} />
-                  </p>
+                  <Item item={{ text: f.a, src: f.src }} section={section} />
                 </details>
               ))}
+              <details className="guide-evidence">
+                <summary>Suggest a correction</summary>
+                <p>{correctionNotice}</p>
+                <a href={correctionUrl(SITE_URL, temple.id, section.id)} target="_blank" rel="noopener noreferrer">
+                  Open a draft on GitHub ↗
+                </a>
+              </details>
             </section>
           ))}
           <p className="guide-checked">
