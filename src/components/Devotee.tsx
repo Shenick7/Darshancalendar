@@ -493,7 +493,7 @@ export function NextOpenings({
           )
         })}
       </ol>
-      <a className="see-all" href="#calendar">
+      <a className="see-all" href="#/calendar">
         {t('nextOpeningsMore')} ›
       </a>
     </section>
