@@ -7,6 +7,7 @@ import { TrustBadge } from './components/TrustBadge'
 import { TempleSketch } from './components/TempleSketch'
 import { YatraCardMaker } from './components/YatraCardMaker'
 import { FamilyChecklist } from './components/FamilyChecklist'
+import { FamilySheet } from './components/FamilySheet'
 import { SourceLink } from './components/SourceLink'
 import { FirstVisit } from './components/FirstVisit'
 import { GuidePanel } from './components/GuidePanel'
@@ -885,6 +886,7 @@ function TempleSheet({
             <Suspense fallback={null}>
               <StayAndDress temple={temple} locale={locale} t={t} />
             </Suspense>
+            <FamilySheet key={`fs-${temple.id}`} temple={temple} locale={locale} t={t} />
             <FirstVisit temple={temple} locale={locale} t={t} />
             <BeforeYouGo temple={temple} now={now} locale={locale} t={t} />
             <FamilyChecklist key={`fc-${temple.id}`} temple={temple} locale={locale} t={t} />
