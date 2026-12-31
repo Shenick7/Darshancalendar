@@ -162,6 +162,7 @@ export const TEMPLES: Temple[] = [
     aliases: ['Ram Mandir', 'Ram Janmabhoomi', 'Ram Lalla', 'Ayodhya Dham'],
     officialUrl: 'https://online.srjbtkshetra.org',
     officialDomain: 'online.srjbtkshetra.org',
+    otherOfficialDomains: ['srjbtkshetra.org'],
     officialNote: 'Book passes only on the Trust\'s portal, online.srjbtkshetra.org, not through agents.',
     summary:
       'The Trust\'s pass portal is online.srjbtkshetra.org. We could not open the Trust\'s pages on passes, release windows or times, so check the portal itself.',
@@ -762,6 +763,7 @@ export const TEMPLES: Temple[] = [
     aliases: ['Kedarnath', 'Badrinath', 'Char Dham', 'Chardham', 'Kedar', 'Badri'],
     officialUrl: 'https://registrationandtouristcare.uk.gov.in',
     officialDomain: 'registrationandtouristcare.uk.gov.in',
+    otherOfficialDomains: ['badrinath-kedarnath.gov.in'],
     officialNote:
       'Mandatory Char Dham registration is on the Uttarakhand government portal. Temple committee services are also listed at badrinath-kedarnath.gov.in.',
     summary:
