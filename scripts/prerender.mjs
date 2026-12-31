@@ -166,7 +166,7 @@ function hreflangLinks(pathFor) {
   ].join('\n')
 }
 
-function head({ title, description, canonical, locale = 'en', alternates = '' }) {
+function head({ title, description, canonical, trust = false, locale = 'en', alternates = '' }) {
   return `<!doctype html>
 <html lang="${locale}">
 <head>
@@ -190,6 +190,7 @@ function head({ title, description, canonical, locale = 'en', alternates = '' })
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Mukta:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="/temple.css">
+${trust ? '<link rel="stylesheet" href="/trust.css">' : ''}
 </head>`
 }
 
@@ -550,6 +551,7 @@ ${guide && locale === 'en' ? renderGuide(guide, temple, { walkthrough }) : ''}
 ${templeNav(temples, temple.id, locale, names, tpl('guideAll', {}, `All ${temples.length} temple guides`))}
 </main>
 <footer>
+<p><a lang="en" href="/trust/#${temple.id}">Trust Centre · Sources and corrections</a></p>
 <p>${escapeHtml(dict?.heroDisclaimer ?? DISCLAIMER)}</p>
 <p>Darshan Slot — A Shenick Jain Product · <a href="/">${SITE_HOST}</a>${media ? ` · <a href="/credits/">${escapeHtml(d('mediaCreditsLink', 'Photo and sound credits'))}</a>` : ''}</p>
 </footer>
@@ -771,6 +773,7 @@ ${awaitingHtml}
 
 export function renderSitemap(temples) {
   const urls = [
+    { loc: `${SITE_URL}/trust/`, priority: '0.7' },
     { loc: `${SITE_URL}/`, priority: '1.0' },
     ...LOCALES.map((l) => ({ loc: `${SITE_URL}${templesIndexPath(l)}`, priority: '0.9' })),
     ...LOCALES.map((l) => ({ loc: `${SITE_URL}${festivalsPath(l)}`, priority: '0.8' })),
@@ -944,6 +947,17 @@ async function main() {
   const extraSources = [...DRESS_RULES, ...PUBLISHED_HOURS, ...VISIT_RULES].map((entry) => ({ templeId: entry.templeId, source: entry.source }))
   const { en: enDict } = await import(pathToFileURL(join(root, 'src/i18n/en.ts')).href)
   const builtAt = new Date()
+  const { trustCentre } = await import('./trust-centre.mjs')
+  const trustHead = head({
+    title: 'Trust Centre | Darshan Slot',
+    description: 'Explore guide coverage, source checks, overdue reviews and corrections for each temple.',
+    canonical: SITE_URL + '/trust/',
+    trust: true,
+  })
+  await mkdir(join(dist, 'trust'), { recursive: true })
+  await writeFile(join(dist, 'trust/index.html'), trustCentre({
+    temples: TEMPLES, guides: GUIDES, now: builtAt, head: trustHead, escapeHtml, checkedLabel,
+  }))
   const { TEMPLE_MEDIA, MEDIA_CHECKED_ON } = await import(pathToFileURL(join(root, 'src/data/media.ts')).href)
   const { templeChantFor } = await import(pathToFileURL(join(root, 'src/data/templeChants.ts')).href)
   const ML = await import(pathToFileURL(join(root, 'src/lib/media.ts')).href)

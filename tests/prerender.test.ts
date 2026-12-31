@@ -54,8 +54,9 @@ describe('prerendered temple pages', () => {
 
   it('sitemap lists real crawlable URLs only, no query duplicates', () => {
     const xml = renderSitemap(TEMPLES, DATA_LAST_REVIEWED)
+    expect(xml).toContain(`${SITE_URL}/trust/`)
     expect(xml).not.toContain('?temple=')
-    expect(xml.match(/<loc>/g)).toHaveLength(1 + 7 + 7 + TEMPLES.length * 7)
+    expect(xml.match(/<loc>/g)).toHaveLength(2 + 7 + 7 + TEMPLES.length * 7)
     expect(xml).toContain(`${SITE_URL}/festivals/`)
     expect(xml).toContain(`${SITE_URL}/ta/festivals/`)
     for (const temple of TEMPLES) expect(xml).toContain(`${SITE_URL}/temple/${temple.id}/`)
