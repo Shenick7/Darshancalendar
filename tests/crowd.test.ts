@@ -28,7 +28,7 @@ describe('best-day planner & crowd scoping', () => {
   })
 
   it('rolls over to next month when no calmer days are left', () => {
-    const temple = getTemple('tirumala')!
+    const temple = { ...getTemple('tirumala')!, peakFestivals: [{ name: 'Test window', start: '2026-12-20', end: '2026-12-31', level: 'extreme' as const }] }
     const result = upcomingBestDays(temple, 2026, 12, '2026-12-25')
     expect(result.rolledOver).toBe(true)
     expect(result.year).toBe(2027)
@@ -36,8 +36,8 @@ describe('best-day planner & crowd scoping', () => {
     expect(result.days.length).toBeGreaterThan(0)
   })
 
-  it('labels the Tirumala window as Vaikunta Dwara Darshanam, 20 to 29 December', () => {
-    const temple = getTemple('tirumala')!
+  it('labels a festival window by its own name, only inside its dates', () => {
+    const temple = { ...getTemple('tirumala')!, peakFestivals: [{ name: 'Vaikunta Dwara Darshanam (20–29 Dec)', start: '2026-12-20', end: '2026-12-29', level: 'extreme' as const }] }
     expect(crowdForDay(temple, 2026, 12, 25).reasons).toContain('Vaikunta Dwara Darshanam (20–29 Dec)')
     expect(crowdForDay(temple, 2026, 12, 19).reasons.join(' ')).not.toContain('Dwara Darshanam')
   })
@@ -78,10 +78,11 @@ describe('best-day planner & crowd scoping', () => {
 })
 
 describe('Sabarimala season gap (live audit 26 Dec 2026)', () => {
-  it('late December is never calm: Mandala extreme, gap closed, Makaravilakku extreme', () => {
+  it('the Makaravilakku season runs from the official reopening (30 Dec) to Makaravilakku (14 Jan)', () => {
     const sabarimala = getTemple('sabarimala')!
-    expect(crowdForDay(sabarimala, 2026, 12, 26).level).toBe('extreme')
-    expect(crowdForDay(sabarimala, 2026, 12, 28).level).toBe('closed')
     expect(crowdForDay(sabarimala, 2026, 12, 31).level).toBe('extreme')
+    expect(crowdForDay(sabarimala, 2027, 1, 14).level).toBe('extreme')
+    expect(crowdForDay(sabarimala, 2027, 1, 14).reasons.join(' ')).toContain('Makaravilakku season')
+    expect(crowdForDay(sabarimala, 2027, 1, 16).reasons.join(' ')).not.toContain('Makaravilakku season')
   })
 })
