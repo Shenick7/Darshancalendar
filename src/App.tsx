@@ -67,6 +67,8 @@ import { ReleaseCalendar } from './components/ReleaseCalendar'
 import { DarshanJournal } from './components/DarshanJournal'
 import { SacredCollections } from './components/SacredCollections'
 import { AppNav } from './components/AppNav'
+import { BookingDueBanner } from './components/BookingDueBanner'
+import { MyBookings } from './components/MyBookings'
 import { viewFromHash, type View } from './lib/views'
 
 /** Only needed when someone prints. Fetched when a temple panel opens, so it is cached for offline use. */
@@ -1308,6 +1310,7 @@ export default function App() {
 
       {view === 'home' ? (
         <>
+          <BookingDueBanner now={now} locale={locale} t={t} />
           <HomeFinder onOpenTemple={setActiveId} locale={locale} t={t} />
           <NextOpenings quotas={allUpcoming} now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
           {favourites.length > 0 || recent.length > 0 ? (
@@ -1335,6 +1338,7 @@ export default function App() {
 
       {view === 'yatra' ? (
         <>
+          <MyBookings now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
           <MyTemples
             favourites={favourites}
             recent={recent}
