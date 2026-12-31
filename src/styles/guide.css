@@ -12,9 +12,9 @@
 }
 .guide-toc a:hover { border-color: var(--gold); }
 .guide-toc a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-.guide-section { padding: 1.25rem 0 0.5rem; border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
+.guide-section { padding: 1.25rem 0 0.5rem; border-top: 1px solid var(--line); scroll-margin-top: 130px; }
 .guide-section:first-of-type { border-top: 0; }
-.guide-section h3 { font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.6rem); margin: 0 0 0.5rem; }
+.guide-section h3 { font-family: var(--display, Georgia, serif); font-weight: 600; font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.6rem); margin: 0 0 0.5rem; }
 .guide-section p, .guide-section li { line-height: 1.65; }
 .guide-section ul { padding-left: 1.2rem; }
 .guide-section li { margin: 0.35rem 0; }

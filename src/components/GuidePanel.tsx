@@ -78,7 +78,20 @@ export function GuidePanel({ temple, locale, t }: { temple: Temple } & I18nProps
         <ul>
           {toc.map((id) => (
             <li key={id}>
-              <a href={`#gp-${id}`} lang="en">
+              <a
+                href={`#gp-${id}`}
+                lang="en"
+                onClick={(event) => {
+                  // Scroll inside the sheet without touching the address, which picks the app's screen.
+                  event.preventDefault()
+                  const target = document.getElementById(`gp-${id}`)
+                  if (!target) return
+                  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+                  target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
+                  target.querySelector('h3')?.setAttribute('tabindex', '-1')
+                  target.querySelector<HTMLElement>('h3')?.focus({ preventScroll: true })
+                }}
+              >
                 {guideSectionTitle(id)}
               </a>
             </li>
