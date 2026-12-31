@@ -18,7 +18,8 @@ export const en = {
   brandKicker: 'Independent quota calendar · Free · No login',
   credit: 'A Shenick Jain Product',
   liveIst: 'Live IST',
-  heroTitle: 'Know when official darshan quotas open in IST. Zero brokers, zero login.',
+  heroTitle: 'Closer to the Divine.',
+  heroTagline: 'Less searching. More devotion.',
   heroSub:
     'Expected quota dates in IST, what to wear and what to carry, for {count} temples.',
   heroDisclaimer:
@@ -30,6 +31,10 @@ export const en = {
   navTemples: '{count} temples',
   tabBarLabel: 'Main sections',
   tabHome: 'Home',
+  tabExplore: 'Explore',
+  tabCalendar: 'Calendar',
+  tabYatra: 'My Yatra',
+  seeAllTemples: 'See all {n} temples',
   tabDates: 'Dates',
   tabFestivals: 'Festivals',
   tabPlan: 'Plan',

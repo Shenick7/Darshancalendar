@@ -13,7 +13,8 @@ export const ta: Dictionary = {
   brandKicker: 'சுயாதீன கோட்டா நாட்காட்டி · இலவசம் · உள்நுழைவு இல்லை',
   credit: 'ஷெனிக் ஜெயினின் ஒரு தயாரிப்பு',
   liveIst: 'நேரடி IST',
-  heroTitle: 'அதிகாரப்பூர்வ தரிசன கோட்டாக்கள் IST-இல் எப்போது திறக்கும் என்பதை அறியுங்கள். தரகர்கள் இல்லை, உள்நுழைவு இல்லை.',
+  heroTitle: 'இறைவனுக்கு இன்னும் அருகில்.',
+  heroTagline: 'தேடல் குறைவு. பக்தி அதிகம்.',
   heroSub:
     'IST நேரத்தில் எதிர்பார்க்கப்படும் கோட்டா தேதிகள், என்ன அணிய வேண்டும், என்ன எடுத்துச் செல்ல வேண்டும், {count} கோயில்களுக்கு.',
   heroDisclaimer:
@@ -25,6 +26,10 @@ export const ta: Dictionary = {
   navTemples: '{count} கோயில்கள்',
   tabBarLabel: 'முக்கியப் பகுதிகள்',
   tabHome: 'முகப்பு',
+  tabExplore: 'ஆராய்க',
+  tabCalendar: 'நாட்காட்டி',
+  tabYatra: 'என் யாத்திரை',
+  seeAllTemples: 'அனைத்து {n} கோயில்களையும் பார்க்க',
   tabDates: 'தேதிகள்',
   tabFestivals: 'திருவிழாக்கள்',
   tabPlan: 'திட்டம்',

@@ -13,7 +13,8 @@ export const bn: Dictionary = {
   brandKicker: 'স্বাধীন কোটা ক্যালেন্ডার · বিনামূল্যে · লগইন নেই',
   credit: 'শেনিক জৈনের পণ্য',
   liveIst: 'লাইভ IST',
-  heroTitle: 'IST-তে অফিসিয়াল দর্শন কোটা কখন খোলে জেনে নিন। শূন্য দালাল, শূন্য লগইন।',
+  heroTitle: 'ঈশ্বরের আরও কাছে।',
+  heroTagline: 'খোঁজ কম, ভক্তি বেশি।',
   heroSub:
     'IST-তে প্রত্যাশিত কোটার তারিখ, কী পরবেন আর কী সঙ্গে নেবেন, {count}টি মন্দিরের জন্য।',
   heroDisclaimer:
@@ -25,6 +26,10 @@ export const bn: Dictionary = {
   navTemples: '{count}টি মন্দির',
   tabBarLabel: 'প্রধান অংশ',
   tabHome: 'প্রথম পাতা',
+  tabExplore: 'ঘুরে দেখুন',
+  tabCalendar: 'ক্যালেন্ডার',
+  tabYatra: 'আমার যাত্রা',
+  seeAllTemples: 'সব {n}টি মন্দির দেখুন',
   tabDates: 'তারিখ',
   tabFestivals: 'উৎসব',
   tabPlan: 'পরিকল্পনা',

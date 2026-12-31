@@ -13,7 +13,8 @@ export const mr: Dictionary = {
   brandKicker: 'स्वतंत्र कोटा कॅलेंडर · मोफत · लॉगिन नाही',
   credit: 'शेनिक जैन यांचे उत्पादन',
   liveIst: 'थेट IST',
-  heroTitle: 'अधिकृत दर्शन कोटे IST मध्ये कधी उघडतात ते जाणून घ्या. दलाल नाही, लॉगिन नाही.',
+  heroTitle: 'ईश्वराच्या अधिक जवळ.',
+  heroTagline: 'शोध कमी. भक्ती अधिक.',
   heroSub:
     'IST मध्ये अपेक्षित कोटा तारखा, काय घालावे आणि काय सोबत न्यावे, {count} मंदिरांसाठी.',
   heroDisclaimer:
@@ -25,6 +26,10 @@ export const mr: Dictionary = {
   navTemples: '{count} मंदिरे',
   tabBarLabel: 'मुख्य विभाग',
   tabHome: 'मुखपृष्ठ',
+  tabExplore: 'शोधा',
+  tabCalendar: 'दिनदर्शिका',
+  tabYatra: 'माझी यात्रा',
+  seeAllTemples: 'सर्व {n} मंदिरे पहा',
   tabDates: 'तारखा',
   tabFestivals: 'सण',
   tabPlan: 'नियोजन',

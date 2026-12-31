@@ -13,7 +13,8 @@ export const kn: Dictionary = {
   brandKicker: 'ಸ್ವತಂತ್ರ ಕೋಟಾ ಕ್ಯಾಲೆಂಡರ್ · ಉಚಿತ · ಲಾಗಿನ್ ಇಲ್ಲ',
   credit: 'ಶೆನಿಕ್ ಜೈನ್ ಅವರ ಉತ್ಪನ್ನ',
   liveIst: 'ನೇರ IST',
-  heroTitle: 'ಅಧಿಕೃತ ದರ್ಶನ ಕೋಟಾಗಳು IST ಯಲ್ಲಿ ಯಾವಾಗ ತೆರೆಯುತ್ತವೆ ಎಂದು ತಿಳಿಯಿರಿ. ಶೂನ್ಯ ಮಧ್ಯವರ್ತಿಗಳು, ಶೂನ್ಯ ಲಾಗಿನ್.',
+  heroTitle: 'ದೈವಕ್ಕೆ ಇನ್ನಷ್ಟು ಹತ್ತಿರ.',
+  heroTagline: 'ಹುಡುಕಾಟ ಕಡಿಮೆ. ಭಕ್ತಿ ಹೆಚ್ಚು.',
   heroSub:
     'IST ನಲ್ಲಿ ನಿರೀಕ್ಷಿತ ಕೋಟಾ ದಿನಾಂಕಗಳು, ಏನು ಧರಿಸಬೇಕು, ಏನು ತೆಗೆದುಕೊಂಡು ಹೋಗಬೇಕು, {count} ದೇವಾಲಯಗಳಿಗೆ.',
   heroDisclaimer:
@@ -25,6 +26,10 @@ export const kn: Dictionary = {
   navTemples: '{count} ದೇವಾಲಯಗಳು',
   tabBarLabel: 'ಮುಖ್ಯ ವಿಭಾಗಗಳು',
   tabHome: 'ಮುಖಪುಟ',
+  tabExplore: 'ಅನ್ವೇಷಿಸಿ',
+  tabCalendar: 'ಕ್ಯಾಲೆಂಡರ್',
+  tabYatra: 'ನನ್ನ ಯಾತ್ರೆ',
+  seeAllTemples: 'ಎಲ್ಲಾ {n} ದೇವಾಲಯಗಳನ್ನು ನೋಡಿ',
   tabDates: 'ದಿನಾಂಕಗಳು',
   tabFestivals: 'ಹಬ್ಬಗಳು',
   tabPlan: 'ಯೋಜನೆ',

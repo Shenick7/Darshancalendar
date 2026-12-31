@@ -1,7 +1,7 @@
 import { Suspense, createContext, lazy, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { PilgrimagePlanner } from './components/PilgrimagePlanner'
-import { TempleFestivals } from './components/Festivals'
+import { FestivalCalendar, TempleFestivals } from './components/Festivals'
 import { BookingRehearsal } from './components/BookingRehearsal'
 import { TrustBadge } from './components/TrustBadge'
 import { TempleSketch } from './components/TempleSketch'
@@ -9,7 +9,7 @@ import { YatraCardMaker } from './components/YatraCardMaker'
 import { FamilyChecklist } from './components/FamilyChecklist'
 import { SourceLink } from './components/SourceLink'
 import { FirstVisit } from './components/FirstVisit'
-import { BeforeYouGo, DressCodeCard, HomeFinder, TodayAtGlance } from './components/Devotee'
+import { BeforeYouGo, DressCodeCard, HomeFinder, NextOpenings, TodayAtGlance } from './components/Devotee'
 import { dressRuleFor } from './data/devotee'
 import { trustFromSourceKind } from './lib/trust'
 import { TraditionMotif, TtdTimelineBar } from './components/Icons'
@@ -60,6 +60,11 @@ import { RECENT_KEY, pushRecent, readIdList } from './lib/myTemples'
 import { SheetTabs, type SheetTab } from './components/SheetTabs'
 import { ThemeToggle } from './components/ThemeToggle'
 import { TempleBelongs } from './components/TempleBelongs'
+import { ReleaseCalendar } from './components/ReleaseCalendar'
+import { DarshanJournal } from './components/DarshanJournal'
+import { SacredCollections } from './components/SacredCollections'
+import { AppNav } from './components/AppNav'
+import { viewFromHash, type View } from './lib/views'
 
 /** Only needed when someone prints. Fetched when a temple panel opens, so it is cached for offline use. */
 const loadVisitSheet = () => import('./components/VisitSheet')
@@ -1157,6 +1162,18 @@ export default function App() {
     }
   }, [])
   const [activeId, setActiveIdState] = useState<string | null>(templeFromUrl)
+  const [view, setView] = useState<View>(() => viewFromHash(window.location.hash))
+  useEffect(() => {
+    const onHash = () => {
+      setView(viewFromHash(window.location.hash))
+      window.scrollTo({ top: 0 })
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+  useEffect(() => {
+    document.documentElement.dataset.view = view
+  }, [view])
   const [releaseKey, setReleaseKey] = useState<string | null>(null)
   const [subscribedPushIds, setSubscribedPushIds] = useState<string[]>(() => readSubscribedTempleIds())
   const [favourites, setFavourites] = useState<string[]>(() => {
@@ -1257,21 +1274,52 @@ export default function App() {
         </p>
       ) : null}
 
-      <MyTemples
-        favourites={favourites}
-        recent={recent}
-        now={now}
-        onOpenTemple={setActiveId}
-        onToggleSave={toggleFavourite}
-        locale={locale}
-        t={t}
-      />
-
       {bannerRelease ? (
         <ReleaseBanner quota={bannerRelease} now={now} onOpen={() => openReleaseMode(bannerRelease)} locale={locale} t={t} />
       ) : null}
 
-      <HomeFinder onOpenTemple={setActiveId} locale={locale} t={t} />
+      {view === 'home' ? (
+        <>
+          <HomeFinder onOpenTemple={setActiveId} locale={locale} t={t} />
+          <NextOpenings quotas={allUpcoming} now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
+          {favourites.length > 0 || recent.length > 0 ? (
+            <MyTemples
+              favourites={favourites}
+              recent={recent}
+              now={now}
+              onOpenTemple={setActiveId}
+              onToggleSave={toggleFavourite}
+              locale={locale}
+              t={t}
+            />
+          ) : null}
+        </>
+      ) : null}
+
+      {view === 'explore' ? <HomeFinder mode="explore" onOpenTemple={setActiveId} locale={locale} t={t} /> : null}
+
+      {view === 'calendar' ? (
+        <>
+          <ReleaseCalendar now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
+          <FestivalCalendar now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
+        </>
+      ) : null}
+
+      {view === 'yatra' ? (
+        <>
+          <MyTemples
+            favourites={favourites}
+            recent={recent}
+            now={now}
+            onOpenTemple={setActiveId}
+            onToggleSave={toggleFavourite}
+            locale={locale}
+            t={t}
+          />
+          <DarshanJournal locale={locale} t={t} />
+          <SacredCollections onOpenTemple={setActiveId} locale={locale} t={t} />
+        </>
+      ) : null}
 
       {footerTarget
         ? createPortal(
@@ -1290,6 +1338,8 @@ export default function App() {
           )
         : null}
 
+
+      <AppNav view={view} t={t} />
 
       {releaseQuota ? <ReleaseDayMode quota={releaseQuota} now={now} onClose={() => setReleaseKey(null)} locale={locale} t={t} /> : null}
 

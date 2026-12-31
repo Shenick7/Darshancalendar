@@ -13,7 +13,8 @@ export const te: Dictionary = {
   brandKicker: 'స్వతంత్ర కోటా క్యాలెండర్ · ఉచితం · లాగిన్ లేదు',
   credit: 'షెనిక్ జైన్ యొక్క ఉత్పత్తి',
   liveIst: 'ప్రత్యక్ష IST',
-  heroTitle: 'అధికారిక దర్శన కోటాలు ISTలో ఎప్పుడు తెరుచుకుంటాయో తెలుసుకోండి. బ్రోకర్లు లేరు, లాగిన్ లేదు.',
+  heroTitle: 'దైవానికి మరింత చేరువగా.',
+  heroTagline: 'తక్కువ వెతుకులాట. ఎక్కువ భక్తి.',
   heroSub:
     'IST లో అంచనా కోటా తేదీలు, ఏమి ధరించాలి, ఏమి తీసుకెళ్లాలి, {count} ఆలయాల కోసం.',
   heroDisclaimer:
@@ -25,6 +26,10 @@ export const te: Dictionary = {
   navTemples: '{count} దేవాలయాలు',
   tabBarLabel: 'ప్రధాన విభాగాలు',
   tabHome: 'ముఖపుట',
+  tabExplore: 'అన్వేషించు',
+  tabCalendar: 'క్యాలెండర్',
+  tabYatra: 'నా యాత్ర',
+  seeAllTemples: 'మొత్తం {n} ఆలయాలు చూడండి',
   tabDates: 'తేదీలు',
   tabFestivals: 'పండుగలు',
   tabPlan: 'ప్రణాళిక',

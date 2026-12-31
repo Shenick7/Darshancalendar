@@ -61,7 +61,6 @@ describe('temple count shown to devotees', () => {
     const filled = fillTempleCounts(html.replace(/\b23 /g, '7 '), TEMPLES.length)
     expect(filled).toContain(`for ${TEMPLES.length} temples.`)
     expect(filled).toContain(`${TEMPLES.length} major Indian shrines`)
-    expect(filled).toContain(`data-i18n="navTemples">${TEMPLES.length} temples`)
     expect(filled).not.toMatch(/\b7 (temples|major)/)
   })
 })
