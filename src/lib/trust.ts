@@ -18,12 +18,12 @@ export interface TrustLabel {
 
 const LABELS: Record<TrustKind, Omit<TrustLabel, 'kind'>> = {
   confirmed: {
-    label: 'Confirmed',
+    label: 'Officially confirmed',
     explain: 'The temple authority has published this date and time.',
     icon: '✓',
   },
   expected: {
-    label: 'Expected',
+    label: 'Expected, not confirmed',
     explain: 'Projected from the trust’s most recent official notices. The trust confirms each month.',
     icon: '◷',
   },
@@ -33,7 +33,7 @@ const LABELS: Record<TrustKind, Omit<TrustLabel, 'kind'>> = {
     icon: '!',
   },
   awaiting: {
-    label: 'Awaiting official announcement',
+    label: 'Announcement pending',
     explain: 'No dated release we can stand behind. Check the official portal.',
     icon: '…',
   },

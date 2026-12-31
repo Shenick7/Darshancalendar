@@ -21,10 +21,6 @@ function pickGuide(mod: Record<string, unknown>, id: string): TempleGuide | null
   return null
 }
 
-export function hasGuide(templeId: string): boolean {
-  return Boolean(GUIDE_TOC[templeId]?.length)
-}
-
 function Refs({ item, section }: { item: { src: number[] }; section: GuideSection }) {
   const refs = item.src.map((i) => section.sources[i]).filter(Boolean)
   if (!refs.length) return null
@@ -49,30 +45,29 @@ function Item({ item, section }: { item: GuideItem; section: GuideSection }) {
 
 /** The temple's pilgrim guide inside the sheet: section list on top, every line linked to its official page. */
 export function GuidePanel({ temple, locale, t }: { temple: Temple } & I18nProps) {
-  const [guide, setGuide] = useState<TempleGuide | null>(null)
-  const [failed, setFailed] = useState(false)
+  const [loaded, setLoaded] = useState<{ id: string; guide: TempleGuide | null } | null>(null)
   const toc = GUIDE_TOC[temple.id] ?? []
+  const load = LOADERS[`../data/guides/${temple.id}.ts`]
 
   useEffect(() => {
+    if (!load) return
     let live = true
-    const key = `../data/guides/${temple.id}.ts`
-    const load = LOADERS[key]
-    if (!load) {
-      setFailed(true)
-      return
-    }
     load()
       .then((mod) => {
         if (!live) return
-        const found = pickGuide(mod, temple.id)
-        if (found) setGuide(found)
-        else setFailed(true)
+        setLoaded({ id: temple.id, guide: pickGuide(mod, temple.id) })
       })
-      .catch(() => live && setFailed(true))
+      .catch(() => {
+        if (live) setLoaded({ id: temple.id, guide: null })
+      })
     return () => {
       live = false
     }
-  }, [temple.id])
+  }, [load, temple.id])
+
+  const current = loaded?.id === temple.id ? loaded : null
+  const guide = current?.guide ?? null
+  const failed = !load || (current !== null && current.guide === null)
 
   const staticPage = `/temple/${temple.id}/#guide`
   return (

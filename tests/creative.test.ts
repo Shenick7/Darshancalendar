@@ -57,7 +57,7 @@ describe('printable visit sheet', () => {
     const quotas = upcomingForTemple(tirumala, now)
     const html = renderToStaticMarkup(createElement(VisitSheetBody, { temple: tirumala, quotas, now, locale: 'en', t }))
     const shown = Math.min(quotas.length, 4)
-    const labels = html.match(/\((Expected|Confirmed|Reported|Awaiting[^)]*)\)/g) ?? []
+    const labels = html.match(/\((Expected[^)]*|Officially confirmed|Reported|Announcement pending)\)/g) ?? []
     expect(labels.length).toBe(shown)
   })
 

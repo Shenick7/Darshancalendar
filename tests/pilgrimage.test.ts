@@ -12,7 +12,7 @@ describe('pilgrimage planner', () => {
     const step = bookingForVisit(sed, '2027-04-10', now)
     expect(step.opensAt?.toISOString()).toBe('2027-01-24T04:30:00.000Z')
     expect(step.passed).toBe(false)
-    expect(step.opensLabel).toContain('Expected:')
+    expect(step.opensLabel).toContain('Expected, not confirmed:')
     expect(step.opensLabel).toContain('April 2027')
     const past = bookingForVisit(sed, '2027-02-10', now)
     expect(past.passed).toBe(true)
