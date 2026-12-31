@@ -130,6 +130,6 @@ describe('temples with no festival windows yet', () => {
     expect(amarnath.peakFestivals).toHaveLength(0)
     const html = renderTemplePage(amarnath, TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL })
     expect(html).not.toContain('Peak festival windows')
-    expect(renderTemplePage(TEMPLES[0], TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL })).toContain('Peak festival windows')
+    expect(renderTemplePage(TEMPLES.find((t) => t.id === 'ayodhya')!, TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL })).toContain('Peak festival windows')
   })
 })

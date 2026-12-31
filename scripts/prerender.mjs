@@ -338,7 +338,16 @@ ${rule.source ? `<p class="source"><strong>${escapeHtml(tpl('guideSource', {}, '
     )
     .join('\n')
   const festivals = temple.peakFestivals
-    .map((f) => `<li>${escapeHtml(tpl('guideFestivalLine', { name: prose?.festivalNames?.[f.name] ?? f.name, start: f.start, end: f.end, level: tpl(`crowd${f.level[0].toUpperCase()}${f.level.slice(1)}`, {}, f.level) }, `${f.name} (${f.start} to ${f.end}) — expected crowd level: ${f.level}. Planning guidance only, not live crowd data.`))}</li>`)
+    .map((f) => {
+      const name = prose?.festivalNames?.[f.name] ?? f.name
+      const level = tpl(`crowd${f.level[0].toUpperCase()}${f.level.slice(1)}`, {}, f.level)
+      // A festival on one official day reads as that day, not "6 March to 6 March".
+      const line =
+        f.start === f.end
+          ? tpl('guideFestivalLineDay', { name, start: f.start, level }, `${f.name} (${f.start}) — expected crowd level: ${f.level}. Planning guidance only, not live crowd data.`)
+          : tpl('guideFestivalLine', { name, start: f.start, end: f.end, level }, `${f.name} (${f.start} to ${f.end}) — expected crowd level: ${f.level}. Planning guidance only, not live crowd data.`)
+      return `<li>${escapeHtml(line)}</li>`
+    })
     .join('\n')
   const checklist = (p?.checklist ?? temple.checklist).map((item) => `<li>${escapeHtml(item)}</li>`).join('\n')
 
@@ -376,7 +385,7 @@ ${quotas}
 
 ${festivals ? `<h2>${escapeHtml(tpl('guidePeakFestivals', {}, 'Peak festival windows'))}</h2>
 <ul>${festivals}</ul>
-<p>${escapeHtml(tpl('guideFestivalNote', {}, 'Festival windows are planning guidance from past patterns, not official announcements or live crowd levels. Confirm dates and restrictions on the official portal.'))}</p>
+<p>${escapeHtml(tpl('guideFestivalNote', {}, 'Festival dates come from the Government of India holiday list or the temple’s own calendar; the temple fixes the exact day by its own almanac. Crowd levels are planning guidance, not live data. Confirm on the official portal.'))}</p>
 ` : ''}
 ${guide && locale === 'en' ? renderGuide(guide, temple, { walkthrough }) : ''}
 <h2>${escapeHtml(d('checklistTitle', 'Devotee checklist'))}</h2>

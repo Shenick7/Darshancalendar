@@ -45,7 +45,7 @@ const TEMPLATE_KEYS = [
   'gcalCheck', 'guideTitle', 'guideDescription', 'guideKicker', 'guideHome', 'guideAll',
   'guidePlanner', 'guideQuotaStatus', 'guideBeforeYouGo', 'guideFreeDarshan',
   'guideBookingNotes', 'guideCrowdNotes', 'guidePeakFestivals', 'guideChecklist',
-  'guideStatus', 'guideSource', 'guideFestivalLine', 'guideFestivalNote', 'guideReviewed',
+  'guideStatus', 'guideSource', 'guideFestivalLine', 'guideFestivalLineDay', 'guideFestivalNote', 'guideReviewed',
   'guideBookOnly', 'guideListedSite', 'guideDisclaimer', 'guideIndexTitle',
   'guideIndexHeading', 'guideIndexBody', 'statusCheck', 'statusPassed',
   'statusExpectedFixed', 'statusExpected', 'cadenceCheck', 'cadenceMonthly',
