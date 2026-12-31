@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Daily freshness check for the temple data (run by .github/workflows/data-freshness.yml).
+ * Freshness check (four times a day) for the temple data (run by .github/workflows/data-freshness.yml).
  *
  * It never edits the site. It reads the pages each temple's facts rest on
  * (src/data/sources.ts, the dress/hours sources in src/data/devotee.ts and each temple's
@@ -24,7 +24,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { SITE_URL } from '../site.config.js'
 
 const DAY_MS = 86_400_000
-const USER_AGENT = `DarshanSlot freshness check (+${SITE_URL}; once a day)`
+const USER_AGENT = `DarshanSlot freshness check (+${SITE_URL}; four times a day)`
 
 /* ---------- pure helpers (unit tested) ---------- */
 
@@ -168,7 +168,7 @@ export function renderChanges(changes, now) {
 
 export function renderStanding(findings, unreachable, now, watchedCount) {
   const parts = [
-    `Daily temple data check, last run ${now.toISOString().replace('T', ' ').slice(0, 16)} UTC.`,
+    `Temple data check (four times a day), last run ${now.toISOString().replace('T', ' ').slice(0, 16)} UTC.`,
     `Pages watched: ${watchedCount}. This issue lists what needs a person; the check never changes the site.`,
     '',
   ]
