@@ -43,12 +43,6 @@ export const sabarimalaGuide: TempleGuide = {
           "src": [
             3
           ]
-        },
-        {
-          "text": "If you use a dolly (carried chair), pay only at the Devaswom counter and keep the receipt. Do not pay extra to anyone for any service.",
-          "src": [
-            4
-          ]
         }
       ],
       "sources": [
@@ -73,12 +67,6 @@ export const sabarimalaGuide: TempleGuide = {
         {
           "label": "Government of Kerala official Sabarimala site, press releases 26-27 Dec 2026",
           "url": "https://sabarimala.kerala.gov.in/press-release.php?page=2",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Government of Kerala official Sabarimala site, Dos and Don'ts",
-          "url": "https://sabarimala.kerala.gov.in/do-dont",
           "kind": "government",
           "checkedOn": "2026-12-31"
         }
@@ -293,22 +281,9 @@ export const sabarimalaGuide: TempleGuide = {
           ]
         },
         {
-          "text": "From Pamba, take the traditional path via Marakkoottam, Saramkuthi and Nadapanthal, then join the queue to the 18 steps.",
-          "src": [
-            1
-          ]
-        },
-        {
           "text": "On 26 Dec 2026 the Government said about 80 pilgrims a minute were passing up the 18 steps and darshan hours had been extended.",
           "src": [
-            2
-          ]
-        },
-        {
-          "text": "Return only by the Nadapanthal flyover. Police asked pilgrims on 24 Dec 2026 to head back to Pamba after darshan to prevent crowding.",
-          "src": [
-            1,
-            3
+            1
           ]
         }
       ],
@@ -320,20 +295,8 @@ export const sabarimalaGuide: TempleGuide = {
           "checkedOn": "2026-12-31"
         },
         {
-          "label": "Government of Kerala official Sabarimala site, Dos and Don'ts",
-          "url": "https://sabarimala.kerala.gov.in/do-dont",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
           "label": "Government of Kerala official Sabarimala site, press releases 26-27 Dec 2026",
           "url": "https://sabarimala.kerala.gov.in/press-release.php?page=2",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Government of Kerala official Sabarimala site, press releases 24 Dec 2026",
-          "url": "https://sabarimala.kerala.gov.in/press-release.php?lang=en&page=3",
           "kind": "government",
           "checkedOn": "2026-12-31"
         }
@@ -343,44 +306,17 @@ export const sabarimalaGuide: TempleGuide = {
       "id": "rules",
       "points": [
         {
-          "text": "Only pilgrims carrying an irumudi kettu may climb the 18 holy steps. Do not kneel or break coconuts on the steps.",
-          "src": [
-            0,
-            1,
-            2
-          ]
-        },
-        {
           "text": "Pilgrims under the 41-day vratham dress in black, keep a vegetarian diet and leave hair and nails uncut.",
           "src": [
             0,
-            3
-          ]
-        },
-        {
-          "text": "Mobile phones are not to be used in the temple premises.",
-          "src": [
-            1
-          ]
-        },
-        {
-          "text": "No smoking, alcohol, drugs, weapons or crackers. Cooking gas and stoves are not allowed at the Sannidhanam.",
-          "src": [
             1
           ]
         },
         {
           "text": "A Kerala High Court order bans plastic at the Sannidhanam, Pamba and Nilakkal. Glass bottles are also banned around the Sannidhanam (18 Dec 2026 note).",
           "src": [
-            3,
-            4
-          ]
-        },
-        {
-          "text": "You and your bags are checked before the 18 steps. Throwing clothes or waste into the Pamba is illegal and fined.",
-          "src": [
             1,
-            5
+            2
           ]
         }
       ],
@@ -388,18 +324,6 @@ export const sabarimalaGuide: TempleGuide = {
         {
           "label": "Kerala Tourism (Government of Kerala), Rituals",
           "url": "https://www.keralatourism.org/sabarimala/rituals",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Government of Kerala official Sabarimala site, Dos and Don'ts",
-          "url": "https://sabarimala.kerala.gov.in/do-dont",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Kerala Tourism (Government of Kerala), Dos and Don'ts",
-          "url": "https://www.keralatourism.org/sabarimala/dos-donts",
           "kind": "government",
           "checkedOn": "2026-12-31"
         },
@@ -412,12 +336,6 @@ export const sabarimalaGuide: TempleGuide = {
         {
           "label": "District Administration Pathanamthitta, Sabari Portal press notes (Dec 2026)",
           "url": "https://sabariportaldcpta.in/press.php",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "District Administration Pathanamthitta, Sabari Portal (home page)",
-          "url": "https://sabariportaldcpta.in/index.php",
           "kind": "government",
           "checkedOn": "2026-12-31"
         }
@@ -532,13 +450,6 @@ export const sabarimalaGuide: TempleGuide = {
           "src": [
             2
           ]
-        },
-        {
-          "text": "Buy food only from licensed outlets. The district portal publishes official maximum prices for food.",
-          "src": [
-            3,
-            4
-          ]
         }
       ],
       "sources": [
@@ -557,18 +468,6 @@ export const sabarimalaGuide: TempleGuide = {
         {
           "label": "Kerala Tourism (Government of Kerala), Edathavalam",
           "url": "https://www.keralatourism.org/sabarimala/edathavalam",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Government of Kerala official Sabarimala site, Dos and Don'ts",
-          "url": "https://sabarimala.kerala.gov.in/do-dont",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "District Administration Pathanamthitta, Sabari Portal (home page)",
-          "url": "https://sabariportaldcpta.in/index.php",
           "kind": "government",
           "checkedOn": "2026-12-31"
         }
@@ -640,39 +539,7 @@ export const sabarimalaGuide: TempleGuide = {
       "id": "access",
       "points": [
         {
-          "text": "Hang an ID card with address and phone number around the neck of children, elderly pilgrims and young girls (malikappurams).",
-          "src": [
-            0,
-            1
-          ]
-        },
-        {
           "text": "The district administration asked on 27-28 Dec 2026 that children and elderly pilgrims be given special consideration.",
-          "src": [
-            2
-          ]
-        },
-        {
-          "text": "Dolly (carried chair) service is paid only at the Devaswom counter; keep the receipt.",
-          "src": [
-            0
-          ]
-        },
-        {
-          "text": "Cardiac care centres are at Pamba, Neelimala, Appachimedu and the Sannidhanam; oxygen parlours are along the path.",
-          "src": [
-            3,
-            1
-          ]
-        },
-        {
-          "text": "On the climb, rest about 5 minutes after every 10 minutes of walking.",
-          "src": [
-            0
-          ]
-        },
-        {
-          "text": "If separated from your group, report at any police aid post.",
           "src": [
             0
           ]
@@ -680,26 +547,8 @@ export const sabarimalaGuide: TempleGuide = {
       ],
       "sources": [
         {
-          "label": "Government of Kerala official Sabarimala site, Dos and Don'ts",
-          "url": "https://sabarimala.kerala.gov.in/do-dont",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Kerala Tourism (Government of Kerala), Dos and Don'ts",
-          "url": "https://www.keralatourism.org/sabarimala/dos-donts",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
           "label": "Government of Kerala (I&PRD) official Sabarimala site, press releases 28 and 30 Dec 2026",
           "url": "https://sabarimala.kerala.gov.in/press-release.php",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Government of Kerala official Sabarimala site, Health Care Centres",
-          "url": "https://sabarimala.kerala.gov.in/health-care-centres",
           "kind": "government",
           "checkedOn": "2026-12-31"
         }
@@ -765,51 +614,20 @@ export const sabarimalaGuide: TempleGuide = {
       "id": "tips",
       "points": [
         {
-          "text": "Check the crowd situation at Pamba before you start up to the Sannidhanam.",
-          "src": [
-            0
-          ]
-        },
-        {
-          "text": "Do not rest at Upper Thirumuttam or Thanthrinada, and do not spread mats on the Nadapanthal walkways.",
-          "src": [
-            0
-          ]
-        },
-        {
-          "text": "Use the toilets provided; Nilakkal, Pamba and the Sannidhanam each have hundreds, with free drinking water and chukku (dry ginger) water counters.",
+          "text": "24-hour Sabarimala helpline: 7025800100. Emergency: 112. Medical control room (toll free): 04735 203232.",
           "src": [
             0,
             1
           ]
         },
         {
-          "text": "24-hour Sabarimala helpline: 7025800100. Emergency: 112. Medical control room (toll free): 04735 203232.",
-          "src": [
-            2,
-            3
-          ]
-        },
-        {
           "text": "Prasadam rates on the official list: aravana Rs 80, appam Rs 40; the list says rates may change.",
           "src": [
-            4
+            2
           ]
         }
       ],
       "sources": [
-        {
-          "label": "Government of Kerala official Sabarimala site, Dos and Don'ts",
-          "url": "https://sabarimala.kerala.gov.in/do-dont",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Government of Kerala official Sabarimala site, Pilgrim Facilities",
-          "url": "https://sabarimala.kerala.gov.in/pilgrim-facilities.php",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
         {
           "label": "Government of Kerala official Sabarimala site, Helpline",
           "url": "https://sabarimala.kerala.gov.in/helpline.php",
@@ -870,17 +688,10 @@ export const sabarimalaGuide: TempleGuide = {
           ]
         },
         {
-          "q": "Can I use my phone at the temple?",
-          "a": "Phones are not to be used in the temple premises.",
-          "src": [
-            4
-          ]
-        },
-        {
           "q": "Can foreign pilgrims book Virtual-Q?",
           "a": "No. The Government said on 26 Dec 2026 that a separate darshan arrangement is being made for them for Makaravilakku.",
           "src": [
-            5
+            4
           ]
         }
       ],
@@ -906,12 +717,6 @@ export const sabarimalaGuide: TempleGuide = {
         {
           "label": "Government of Kerala official Sabarimala site, Pilgrim Facilities",
           "url": "https://sabarimala.kerala.gov.in/pilgrim-facilities.php",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Government of Kerala official Sabarimala site, Dos and Don'ts",
-          "url": "https://sabarimala.kerala.gov.in/do-dont",
           "kind": "government",
           "checkedOn": "2026-12-31"
         },

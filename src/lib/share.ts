@@ -16,6 +16,7 @@ function nextLine(next: UpcomingQuota | undefined, now: Date, locale: Locale): s
 /** WhatsApp text: the next expected opening, the official portal, and a link back to plan. */
 export function shareText(temple: Temple, next?: UpcomingQuota, now: Date = new Date(), locale: Locale = 'en'): string {
   const short = templeName(locale, temple.id)?.short ?? temple.shortName
+  if (temple.domainUnconfirmed) return short + ' · ' + templeUrl(temple.id)
   // Jain tirths have no darshan quota: share the guide and the tirth's official page instead.
   if (temple.tradition === 'jain') {
     return [
@@ -37,6 +38,7 @@ export function shareText(temple: Temple, next?: UpcomingQuota, now: Date = new 
 /** X allows 280 characters, so keep it to the essentials. */
 export function shortShareText(temple: Temple, next?: UpcomingQuota, locale: Locale = 'en'): string {
   const short = templeName(locale, temple.id)?.short ?? temple.shortName
+  if (temple.domainUnconfirmed) return short + ' · ' + templeUrl(temple.id)
   if (temple.tradition === 'jain') return translate(locale, 'jainShareShort', { temple: short, domain: temple.officialDomain })
   const opening = next
     ? proseTemplate(locale, 'shareOpening', { title: quotaTitle(locale, next.ruleId) ?? next.title, label: localizeForLabel(locale, next.forLabel), when: next.opensAtIstLabel }, `${next.title} for ${next.forLabel} — expected ${next.opensAtIstLabel} IST.`)

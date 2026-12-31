@@ -53,13 +53,11 @@ const SACHET: AlertLink = {
   checkedOn: C,
 }
 
-/** IMD Met Centre Amaravati: district nowcast warnings for Andhra Pradesh. */
-const IMD_AMARAVATI: AlertLink = {
-  label: 'IMD Amaravati, district warnings for Andhra Pradesh',
-  url: 'https://mausam.imd.gov.in/imd_latest/contents/districtwisewarnings_mc.php?id=26',
+const IMD_DISTRICTS: AlertLink = {
+  label: 'IMD district warnings • select your district on the map',
+  url: 'https://mausam.imd.gov.in/responsive/districtWiseWarningGIS.php',
   kind: 'weather',
   publisher: 'IMD',
-  notes: ['nowcast'],
   checkedOn: C,
 }
 
@@ -84,14 +82,6 @@ export const HILL_ALERTS: Record<string, HillAlerts> = {
         checkedOn: C,
       },
       {
-        label: 'IMD Dehradun, Uttarakhand district forecast and 5-day warnings',
-        url: 'https://mausam.imd.gov.in/dehradun/mcdata/DISTRICT_FORECAST.pdf',
-        kind: 'weather',
-        publisher: 'IMD',
-        notes: ['pdf'],
-        checkedOn: C,
-      },
-      {
         label: 'Uttarakhand Tourism, yatra registration and notices',
         url: 'https://registrationandtouristcare.uk.gov.in',
         kind: 'route',
@@ -105,6 +95,7 @@ export const HILL_ALERTS: Record<string, HillAlerts> = {
         publisher: 'state',
         checkedOn: C,
       },
+      IMD_DISTRICTS,
       SACHET,
     ],
   },
@@ -112,20 +103,13 @@ export const HILL_ALERTS: Record<string, HillAlerts> = {
     area: 'Reasi, Jammu and Kashmir',
     links: [
       {
-        label: 'IMD, weather for the Mata Vaishno Devi Yatra (Jammu, Katra, track)',
-        url: 'https://mausam.imd.gov.in/maa_vaishno_devi_yatra/',
-        kind: 'weather',
-        publisher: 'IMD',
-        notes: ['nowcast'],
-        checkedOn: C,
-      },
-      {
         label: 'Shrine Board, yatra notices',
         url: 'https://www.maavaishnodevi.org/home',
         kind: 'route',
         publisher: 'shrine board',
         checkedOn: C,
       },
+      IMD_DISTRICTS,
       SACHET,
     ],
   },
@@ -133,50 +117,19 @@ export const HILL_ALERTS: Record<string, HillAlerts> = {
     area: 'Anantnag and Ganderbal, Jammu and Kashmir',
     links: [
       {
-        label: 'IMD, Amarnath Yatra weather map',
-        url: 'https://mausam.imd.gov.in/amarnath',
-        kind: 'weather',
-        publisher: 'IMD',
-        notes: ['season'],
-        checkedOn: C,
-      },
-      {
-        label: 'IMD, 7-day forecast for Amarnath Yatra stations',
-        url: 'https://mausam.imd.gov.in/amarnath/amarnath_7dayfc.php',
-        kind: 'weather',
-        publisher: 'IMD',
-        notes: ['season'],
-        checkedOn: C,
-      },
-      {
         label: 'Shrine Board, yatra advisory',
         url: 'https://jksasb.nic.in/Yatra-Advisory.html',
         kind: 'route',
         publisher: 'shrine board',
         checkedOn: C,
       },
+      IMD_DISTRICTS,
       SACHET,
     ],
   },
   sabarimala: {
     area: 'Pathanamthitta, Kerala',
     links: [
-      {
-        label: 'IMD Thiruvananthapuram, Sabarimala forecast for Sannidhanam, Pamba, Nilakkal (PDF)',
-        url: 'https://mausam.imd.gov.in/thiruvananthapuram/mcdata/sabarimala_forecast.pdf',
-        kind: 'weather',
-        publisher: 'IMD',
-        notes: ['season'],
-        checkedOn: C,
-      },
-      {
-        label: 'IMD Thiruvananthapuram, district warnings for Kerala',
-        url: 'https://mausam.imd.gov.in/imd_latest/contents/districtwisewarnings_mc.php?id=4',
-        kind: 'weather',
-        publisher: 'IMD',
-        notes: ['nowcast'],
-        checkedOn: C,
-      },
       {
         label: 'Government of Kerala, Sabarimala press releases',
         url: 'https://sabarimala.kerala.gov.in/press-release.php',
@@ -191,16 +144,17 @@ export const HILL_ALERTS: Record<string, HillAlerts> = {
         publisher: 'state',
         checkedOn: C,
       },
+      IMD_DISTRICTS,
       SACHET,
     ],
   },
   srisailam: {
     area: 'Nandyal, Andhra Pradesh',
-    links: [IMD_AMARAVATI, SACHET],
+    links: [IMD_DISTRICTS, SACHET],
   },
   tirumala: {
     area: 'Tirupati, Andhra Pradesh',
-    links: [IMD_AMARAVATI, SACHET],
+    links: [IMD_DISTRICTS, SACHET],
   },
 }
 

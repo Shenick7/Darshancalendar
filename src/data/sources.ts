@@ -112,7 +112,6 @@ export const TEMPLE_SOURCES: Record<string, SourceRef[]> = {
     { label: 'Shree Somnath Trust, home page notice', url: 'https://somnath.org', kind: 'temple', checkedOn: D },
   ],
   jagannath: [
-    { label: 'Odisha Tourism, religious sites advisory', url: 'https://pbdindia.gov.in/religious-sites-advisory', kind: 'government', checkedOn: C },
     { label: 'Incredible India, Sri Jagannath Temple', url: 'https://incredibleindia.gov.in/en/odisha/puri/sri-jagannath-temple', kind: 'government', checkedOn: C },
   ],
   siddhivinayak: [
@@ -131,7 +130,6 @@ export const TEMPLE_SOURCES: Record<string, SourceRef[]> = {
     { label: 'bihariji.org, darshan guidance', url: 'https://bihariji.org/public/darshan.aspx', kind: 'temple', checkedOn: C },
   ],
   'khatu-shyam': [
-    { label: 'Listed committee site (not confirmed)', url: 'https://shrishyammandir.com', kind: 'listed', checkedOn: D },
     { label: 'Rajasthan Tourism, Khatu Shyam Temple', url: 'https://www.tourism.rajasthan.gov.in/khatu-shyam-temple.html', kind: 'government', checkedOn: C },
   ],
   'kedarnath-badrinath': [

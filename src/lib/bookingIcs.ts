@@ -22,7 +22,7 @@ export interface BookingCalendarText {
   location: string
 }
 
-type TempleBits = Pick<Temple, 'officialUrl' | 'city' | 'state'>
+type TempleBits = Pick<Temple, 'domainUnconfirmed' | 'officialUrl' | 'city' | 'state'>
 
 export function bookingCalendarText(booking: Booking, temple: TempleBits, templeLabel: string, t: Translator): BookingCalendarText {
   const summary = t('bkCalSummary', { name: templeLabel, kind: t(KIND_KEY[booking.kind]) })
@@ -30,7 +30,7 @@ export function bookingCalendarText(booking: Booking, temple: TempleBits, temple
     booking.ref ? t('bkCalRef', { ref: booking.ref }) : '',
     t('bkCalPeople', { n: booking.people }),
     booking.note,
-    t('bkCalOfficial', { url: temple.officialUrl }),
+    temple.domainUnconfirmed ? t('checkerUnconfirmedTitle') : t('bkCalOfficial', { url: temple.officialUrl }),
     t('bkCalFoot'),
   ]
     .filter(Boolean)

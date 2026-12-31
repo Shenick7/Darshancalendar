@@ -38,12 +38,6 @@ export const jagannathFamily: FamilySheet = {
         "src": [
           0
         ]
-      },
-      {
-        "text": "Do not bring cooked food from outside or any non-vegetarian food to the temple, says the Odisha Tourism advisory.",
-        "src": [
-          2
-        ]
       }
     ],
     "medical": [
@@ -54,22 +48,8 @@ export const jagannathFamily: FamilySheet = {
         ]
       }
     ],
-    "cloakroom": [
-      {
-        "text": "Odisha Tourism's advisory says not to carry mobile phones, electronic gadgets, umbrellas or leather items into the temple.",
-        "src": [
-          2
-        ]
-      }
-    ],
-    "footwear": [
-      {
-        "text": "Footwear and leather items are not allowed in and around the temple premises, says the Odisha Tourism advisory.",
-        "src": [
-          2
-        ]
-      }
-    ],
+    "cloakroom": [],
+    "footwear": [],
     "water": [
       {
         "text": "The Supreme Court's 2019 judgment records water purifiers installed at several places, including Ananda Bazar.",
@@ -89,12 +69,6 @@ export const jagannathFamily: FamilySheet = {
     {
       "label": "PIB Bhubaneswar, East Coast Railway Rath Yatra arrangements, 15 Jul 2026",
       "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2285190",
-      "kind": "government",
-      "checkedOn": "2026-12-31"
-    },
-    {
-      "label": "Odisha Tourism religious sites advisory, on the Pravasi Bharatiya Divas 2025 site (Govt of India)",
-      "url": "https://pbdindia.gov.in/religious-sites-advisory",
       "kind": "government",
       "checkedOn": "2026-12-31"
     }

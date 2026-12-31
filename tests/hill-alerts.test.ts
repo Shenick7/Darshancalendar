@@ -108,7 +108,7 @@ describe('hill alerts on the static temple pages', () => {
     const { renderHillAlerts } = await import('../scripts/prerender.mjs')
     const html: string = renderHillAlerts(HILL_ALERTS.sabarimala, { t: (k: keyof typeof hi) => hi[k], checkedOn: ALERTS_CHECKED_ON, locale: 'hi' })
     expect(html).toContain(hi.haTitle)
-    expect(html).toContain('href="https://mausam.imd.gov.in/thiruvananthapuram/mcdata/sabarimala_forecast.pdf"')
+    expect(html).toContain('href="https://mausam.imd.gov.in/responsive/districtWiseWarningGIS.php"')
     expect(html).toContain('112')
     expect((html.match(/<a /g) ?? []).length).toBe(HILL_ALERTS.sabarimala.links.length)
     expect(renderHillAlerts(undefined, { t: (k: keyof typeof en) => en[k], checkedOn: ALERTS_CHECKED_ON })).toBe('')

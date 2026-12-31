@@ -386,21 +386,9 @@ export const khatuShyamGuide: TempleGuide = {
           ]
         },
         {
-          "text": "A Central Government Swadesh Darshan 2.0 project of Rs 87.87 crore, sanctioned in March 2025, was still listed as ongoing on 23 Mar 2026. Expect some works around the temple.",
-          "src": [
-            1
-          ]
-        },
-        {
-          "text": "The planned works include parking on both sides with digital availability boards, a waiting hall, eight shelters, five toilet blocks, four drinking-water stations and three main entry gates.",
-          "src": [
-            2
-          ]
-        },
-        {
           "text": "On crowd days, keep children close and stay in the marked queue. The Prime Minister has mourned lives lost in a stampede at the temple complex.",
           "src": [
-            3
+            1
           ]
         }
       ],
@@ -408,18 +396,6 @@ export const khatuShyamGuide: TempleGuide = {
         {
           "label": "Rajasthan Tourism (Govt of Rajasthan), Khatu Shyam Ji Mandir page",
           "url": "https://www.tourism.rajasthan.gov.in/khatu-shyam-temple.html",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Ministry of Tourism, Lok Sabha Unstarred Question 4873 reply of 23 Mar 2026",
-          "url": "https://tourism.gov.in/sites/default/files/2026-04/usq.4873%20for%2023.03.2026.pdf",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Ministry of Tourism, Lok Sabha Unstarred Question 150 reply of 1 Dec 2025",
-          "url": "https://tourism.gov.in/sites/default/files/2025-12/usq.150%20for%2001.12.2025.pdf",
           "kind": "government",
           "checkedOn": "2026-12-31"
         },

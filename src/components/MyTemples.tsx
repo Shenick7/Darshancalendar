@@ -74,7 +74,7 @@ function DigestCard({
               <TrustBadge trust={trustFromSourceKind(nextQuota.sourceKind)} t={t} quiet />
             </dd>
           ) : (
-            <dd className="muted">{t('mtNoDate', { domain: temple.officialDomain })}</dd>
+            <dd className="muted">{(temple.domainUnconfirmed ? t('checkerUnconfirmedTitle') : t('mtNoDate', { domain: temple.officialDomain }))}</dd>
           )}
         </div>
         {festival ? (

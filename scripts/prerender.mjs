@@ -22,8 +22,8 @@ export { SITE_URL, SITE_HOST } from '../site.config.js'
 import { SITE_URL, SITE_HOST } from '../site.config.js'
 export const DISCLAIMER =
   'DarshanSlot is an independent, free planning aid. It is not a government or temple-trust platform, ' +
-  'it does not sell tickets, and it is not authorised by any temple authority. Booking happens only on ' +
-  'the official portal linked on each page. Always confirm the final notice there before you travel.'
+  'it does not sell tickets, and it is not authorised by any temple authority. Confirm dates and payment details directly with ' +
+  'the temple before you travel.'
 
 export function escapeHtml(value) {
   return String(value)
@@ -250,10 +250,10 @@ const GUIDE_KIND_EN = { temple: 'temple site', government: 'government site', li
  */
 export function renderGuide(guide, temple, { walkthrough } = {}) {
   if (!guide?.sections?.length) return ''
-  // 'listed' is the tirth's own-looking site we could not confirm: shown only when the page says so (domainUnconfirmed).
+  // Only verified source types belong in a guide.
   const official = (src) =>
     /^https:\/\//.test(src.url) &&
-    (src.kind === 'temple' || src.kind === 'government' || (src.kind === 'listed' && temple.domainUnconfirmed && new URL(src.url).hostname.replace(/^www\./, '') === temple.officialDomain.replace(/^www\./, '')))
+    (src.kind === 'temple' || src.kind === 'government')
   const sections = guide.sections
     .map((sec) => ({ ...sec, sources: (sec.sources ?? []).filter(official) }))
     .filter((sec) => sec.sources.length && GUIDE_SECTION_TITLES[sec.id])
@@ -290,7 +290,7 @@ ${steps}
     .join('\n')
   return `<section class="guide" id="guide" aria-labelledby="guide-title">
 <h2 id="guide-title">Pilgrim guide to ${escapeHtml(temple.shortName)}</h2>
-<p class="guide-intro">Written in our own words from ${escapeHtml(temple.shortName)}’s own pages and government pages only, read on ${escapeHtml(checkedLabel(guide.checkedOn))}. No news reports, no blogs, no guesses. Rules change, so confirm on <a href="${escapeHtml(temple.officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(temple.officialDomain)} ↗</a> before you travel.</p>
+<p class="guide-intro">Based on the sources below, reviewed ${escapeHtml(checkedLabel(guide.checkedOn))}. Confirm current rules directly with the temple before travel.</p>
 <nav class="guide-toc" aria-label="In this guide"><ol>${toc}</ol></nav>
 ${body}
 </section>`
@@ -441,8 +441,10 @@ export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new
   const place = native?.place ?? `${temple.city}, ${temple.state}`
   const deity = native?.deity ?? temple.deity
   const canonical = `${SITE_URL}${templePath(locale, temple.id)}`
-  const title = tpl('guideTitle', { temple: displayName }, `${temple.name} — Darshan Quota, Dress Code & Official Booking | Darshan Slot`)
-  const description = tpl('guideDescription', { temple: short, place, domain: temple.officialDomain }, `${temple.shortName}, ${temple.city}: darshan quota status, dress code, ID rules and the ${portalLabel(temple)} (${temple.officialDomain}). Independent guide; book only on the official site.`)
+  const noBooking = temple.domainUnconfirmed || temple.tradition === 'jain'
+  const notice = d('siteUnconfirmedBadge', 'Listed site, not confirmed as official · {domain}').replace('{domain}', temple.officialDomain)
+  const title = noBooking ? displayName + ' — ' + tpl('guideAll', {}, 'Temple guides') + ' | Darshan Slot' : tpl('guideTitle', { temple: displayName }, `${temple.name} — Darshan Quota, Dress Code & Official Booking | Darshan Slot`)
+  const description = noBooking ? [short, place, field('summary'), temple.domainUnconfirmed && notice].filter(Boolean).join(' · ') : tpl('guideDescription', { temple: short, place, domain: temple.officialDomain }, `${temple.shortName}, ${temple.city}: darshan quota status, dress code, ID rules and the ${portalLabel(temple)} (${temple.officialDomain}). Independent guide; book only on the official site.`)
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -457,7 +459,7 @@ export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new
           '@type': 'PlaceOfWorship',
           name: displayName,
           address: { '@type': 'PostalAddress', addressLocality: temple.city, addressRegion: temple.state, addressCountry: 'IN' },
-          url: temple.officialUrl,
+          ...(temple.domainUnconfirmed ? {} : { url: temple.officialUrl }),
         },
       },
       {
@@ -470,7 +472,7 @@ export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new
       },
     ],
   }
-  const quotas = temple.quotas
+  const quotas = temple.domainUnconfirmed ? `<p>${escapeHtml(notice)}</p>` : temple.quotas
     .map(
       (rule) => `<article class="quota">
 <h3>${escapeHtml(names?.quotaTitles?.[rule.id] ?? rule.title)}</h3>
@@ -508,9 +510,9 @@ ${photoFigures(media, displayName, d)}
 ${chantBlock(chant, d)}
 <p>${escapeHtml(field('summary'))}</p>
 ${guide ? (locale === 'en' ? `<p class="guide-jump"><a href="#guide">Read the full pilgrim guide: timings, darshan, stay, access and more ↓</a></p>` : `<p class="guide-jump" lang="en"><a href="${templePath('en', temple.id)}#guide">Full pilgrim guide (in English) →</a></p>`) : ''}
-<p class="official"><a class="btn" href="${escapeHtml(temple.officialUrl)}" target="_blank" rel="noopener noreferrer">${temple.tradition === 'jain' && !temple.domainUnconfirmed ? escapeHtml(d('jainOfficialPage', 'Official page: {domain} ↗').split('{domain}').join(temple.officialDomain)) : escapeHtml(tpl(temple.domainUnconfirmed ? 'guideListedSite' : 'guideBookOnly', { domain: temple.officialDomain }, `${temple.domainUnconfirmed ? 'Listed site, not confirmed as official' : 'Book only on the official portal'}: ${temple.officialDomain} ↗`))}</a></p>
+<p class="official">${temple.domainUnconfirmed ? escapeHtml(notice) : `<a class="btn" href="${escapeHtml(temple.officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(temple.tradition === 'jain' ? d('jainOfficialPage', 'Official page: {domain} ↗').replace('{domain}', temple.officialDomain) : tpl('guideBookOnly', { domain: temple.officialDomain }, `Book only on the official portal: ${temple.officialDomain} ↗`))}</a>`}</p>
 <p>${escapeHtml(field('officialNote'))}</p>
-<p class="reviewed">${escapeHtml(tpl('guideReviewed', { date: temple.reviewedOn ? checkedLabel(temple.reviewedOn, locale) : lastReviewedLabel }, `Last checked ${temple.reviewedOn ? checkedLabel(temple.reviewedOn) : lastReviewedLabel}. Book only on the official portal above.`))}</p>
+<p class="reviewed">${escapeHtml(noBooking ? d('lastCheckedLine', 'Last checked {date}').replace('{date}', temple.reviewedOn ? checkedLabel(temple.reviewedOn, locale) : lastReviewedLabel) : tpl('guideReviewed', { date: temple.reviewedOn ? checkedLabel(temple.reviewedOn, locale) : lastReviewedLabel }, `Last checked ${temple.reviewedOn ? checkedLabel(temple.reviewedOn) : lastReviewedLabel}. Book only on the official portal above.`))}</p>
 ${sourceList(sources, d)}
 
 <h2>${escapeHtml(tpl('guideQuotaStatus', {}, 'Darshan quota status'))}</h2>
@@ -544,7 +546,7 @@ ${guide && locale === 'en' ? renderGuide(guide, temple, { walkthrough }) : ''}
 ${templeNav(temples, temple.id, locale, names, tpl('guideAll', {}, `All ${temples.length} temple guides`))}
 </main>
 <footer>
-<p>${escapeHtml(tpl('guideDisclaimer', {}, DISCLAIMER))}</p>
+<p>${escapeHtml(dict?.heroDisclaimer ?? DISCLAIMER)}</p>
 <p>Darshan Slot — A Shenick Jain Product · <a href="/">${SITE_HOST}</a>${media ? ` · <a href="/credits/">${escapeHtml(d('mediaCreditsLink', 'Photo and sound credits'))}</a>` : ''}</p>
 </footer>
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
@@ -626,9 +628,9 @@ export function renderTemplesIndex(temples, { lastReviewedLabel, locale = 'en', 
   const tpl = (key, vars, english) => fill(prose?.templates?.[key] ?? english, vars)
   const canonical = `${SITE_URL}${templesIndexPath(locale)}`
   const title = tpl('guideIndexTitle', { count: temples.length }, '{count} Temple Darshan Guides — Quota Status & Official Portals | Darshan Slot')
-  const description = tpl('guideIndexBody', { date: lastReviewedLabel, count: temples.length }, 'Readable guides for {count} major Indian shrines: darshan quota status, dress code, ID rules and verified official booking portals. Independent; no agents, no ticket sales.')
+  const description = (dict?.heroSub ?? 'Visit guides for {count} temples. Expected booking dates for Tirumala in IST.').replace('{count}', String(temples.length))
   const item = (t) =>
-    `<li><a href="${templePath(locale, t.id)}"><strong>${escapeHtml(names?.temples?.[t.id]?.short ?? t.shortName)}</strong></a> — ${escapeHtml(names?.temples?.[t.id]?.place ?? `${t.city}, ${t.state}`)} · ${escapeHtml(t.officialDomain)}</li>`
+    `<li><a href="${templePath(locale, t.id)}"><strong>${escapeHtml(names?.temples?.[t.id]?.short ?? t.shortName)}</strong></a> — ${escapeHtml(names?.temples?.[t.id]?.place ?? `${t.city}, ${t.state}`)}${t.domainUnconfirmed ? '' : ' · ' + escapeHtml(t.officialDomain)}</li>`
   const items = temples.filter((t) => t.tradition !== 'jain').map(item).join('\n')
   // Jain tirths get their own list, so the section is easy to find without JavaScript.
   const jain = temples.filter((t) => t.tradition === 'jain')
@@ -642,10 +644,10 @@ export function renderTemplesIndex(temples, { lastReviewedLabel, locale = 'en', 
 <p><a href="/">${escapeHtml(tpl('guideHome', {}, 'Home'))}</a></p>${langNav(locale, (l) => templesIndexPath(l))}</header>
 <main id="main">
 <h1>${escapeHtml(tpl('guideIndexHeading', {}, 'Temple darshan guides'))}</h1>
-<p>${escapeHtml(tpl('guideIndexBody', { date: lastReviewedLabel, count: temples.length }, `Quota status, dress code, ID rules and the verified official booking portal for ${temples.length} major Indian shrines. Rules last reviewed ${lastReviewedLabel}.`))}</p>
+<p>${escapeHtml(description)}</p>
 <ul class="index-list">${items}</ul>${jainBlock}
 </main>
-<footer><p>${escapeHtml(tpl('guideDisclaimer', {}, DISCLAIMER))}</p></footer>
+<footer><p>${escapeHtml(dict?.heroDisclaimer ?? DISCLAIMER)}</p></footer>
 </body>
 </html>
 `
@@ -735,6 +737,7 @@ ${m.items.map(row).join('\n')}
 ${awaiting
   .map((a) => {
     const temple = temples.find((x) => x.id === a.templeId)
+    if (temple.domainUnconfirmed) return `<li data-temples="${a.templeId}"><strong>${escapeHtml(templeShort(a.templeId))}:</strong> ${escapeHtml(t(`festAwait_${a.id}`))}. ${escapeHtml(t('checkerUnconfirmedTitle'))}</li>`
     return `<li data-temples="${a.templeId}"><strong>${escapeHtml(templeShort(a.templeId))}:</strong> ${escapeHtml(t(`festAwait_${a.id}`))}. <a href="${escapeHtml(temple.officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(t('calCheckDomain', { domain: temple.officialDomain }))}</a></li>`
   })
   .join('\n')}
@@ -755,14 +758,14 @@ ${awaiting
 ${monthHtml}
 ${awaitingHtml}
 </main>
-<footer><p>${escapeHtml(tpl('guideDisclaimer', {}, DISCLAIMER))}</p></footer>
+<footer><p>${escapeHtml(dict?.heroDisclaimer ?? DISCLAIMER)}</p></footer>
 <script src="/festivals.js" defer></script>
 </body>
 </html>
 `
 }
 
-export function renderSitemap(temples, lastmod) {
+export function renderSitemap(temples) {
   const urls = [
     { loc: `${SITE_URL}/`, priority: '1.0' },
     ...LOCALES.map((l) => ({ loc: `${SITE_URL}${templesIndexPath(l)}`, priority: '0.9' })),
@@ -774,7 +777,6 @@ export function renderSitemap(temples, lastmod) {
   const body = urls
     .map((u) => `  <url>
     <loc>${u.loc}</loc>
-    <lastmod>${lastmod}</lastmod>
     <priority>${u.priority}</priority>
   </url>`)
     .join('\n')
@@ -1033,7 +1035,7 @@ async function main() {
   await writeFile(join(dist, 'temple.css'), TEMPLE_CSS)
   await mkdir(join(dist, 'credits'), { recursive: true })
   await writeFile(join(dist, 'credits', 'index.html'), renderCreditsPage(TEMPLES, { photosFor, chantFor, checkedOn: MEDIA_CHECKED_ON }))
-  await writeFile(join(dist, 'sitemap.xml'), renderSitemap(TEMPLES, DATA_LAST_REVIEWED))
+  await writeFile(join(dist, 'sitemap.xml'), renderSitemap(TEMPLES))
 
   const indexPath = join(dist, 'index.html')
   const indexHtml = await readFile(indexPath, 'utf8')

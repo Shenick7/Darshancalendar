@@ -13,8 +13,8 @@ describe('prerendered temple pages', () => {
     for (const temple of TEMPLES) {
       const html = renderTemplePage(temple, TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL })
       expect(html).toContain(temple.name.replaceAll('&', '&amp;'))
-      expect(html).toContain(`href="${temple.officialUrl}"`)
-      expect(html).toContain('rel="noopener noreferrer"')
+      expect(html.includes(`href="${temple.officialUrl}"`)).toBe(!temple.domainUnconfirmed)
+      if (!temple.domainUnconfirmed) expect(html).toContain('rel="noopener noreferrer"')
       expect(html).toContain('independent')
       expect(html).toContain('not a government or temple-trust platform')
       expect(html).toContain(temple.reviewedOn === '2026-12-31' ? '31 Dec 2026' : DATA_LAST_REVIEWED_LABEL)

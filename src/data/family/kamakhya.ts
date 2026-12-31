@@ -10,20 +10,7 @@ export const kamakhyaFamily: FamilySheet = {
   "checkedOn": "2026-12-31",
   "topics": {
     "seniors": [],
-    "mobility": [
-      {
-        "text": "City buses run regularly to Kamakhya from most parts of Guwahati, and auto-rickshaws go there too.",
-        "src": [
-          1
-        ]
-      },
-      {
-        "text": "The sanctum is a cave reached by rock stairs.",
-        "src": [
-          1
-        ]
-      }
-    ],
+    "mobility": [],
     "children": [],
     "food": [
       {
@@ -50,12 +37,6 @@ export const kamakhyaFamily: FamilySheet = {
       "label": "Official home page (timings and notices), Maa Kamakhya Devalaya",
       "url": "https://maakamakhya.org/index",
       "kind": "temple",
-      "checkedOn": "2026-12-31"
-    },
-    {
-      "label": "Kamakhya Temple page, Directorate of Tourism, Government of Assam",
-      "url": "https://tourism.assam.gov.in/node/92394",
-      "kind": "government",
       "checkedOn": "2026-12-31"
     }
   ]

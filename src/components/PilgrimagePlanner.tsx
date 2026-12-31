@@ -259,11 +259,9 @@ export function PilgrimagePlanner({ now, locale, t }: { now: Date } & I18nProps)
                 })}
               </ul>
               <p>
-                <a href={stop.temple.officialUrl} target="_blank" rel="noopener noreferrer">
-                  {stop.temple.domainUnconfirmed
-                    ? `${t('listedSite')}: ${stop.temple.officialDomain} ↗`
-                    : t('pilBookOnly', { domain: stop.temple.officialDomain })}
-                </a>
+                {stop.temple.domainUnconfirmed ? t('checkerUnconfirmedTitle') : <a href={stop.temple.officialUrl} target="_blank" rel="noopener noreferrer">
+                  {t('pilBookOnly', { domain: stop.temple.officialDomain })}
+                </a>}
               </p>
               <h4>{t('pilCarry')}</h4>
               <ul>
@@ -272,7 +270,7 @@ export function PilgrimagePlanner({ now, locale, t }: { now: Date } & I18nProps)
                   {templeProse(locale, stop.temple, 'idProof')}
                 </li>
                 {input.children > 0 ? (
-                  <li>{t('docChildren', { n: input.children, domain: stop.temple.officialDomain })}</li>
+                  <li>{stop.temple.domainUnconfirmed ? t('checkerUnconfirmedTitle') : t('docChildren', { n: input.children, domain: stop.temple.officialDomain })}</li>
                 ) : null}
                 <li>{t('docConfirmation')}</li>
               </ul>
@@ -293,11 +291,11 @@ export function PilgrimagePlanner({ now, locale, t }: { now: Date } & I18nProps)
                       const rule = stop.temple.quotas.find((q) => /senior|differently abled/i.test(q.title))
                       return rule
                         ? t('noteSeniorRule', { title: quotaTitle(locale, rule.id) ?? rule.title })
-                        : t('noteSeniorNone', { domain: stop.temple.officialDomain })
+                        : stop.temple.domainUnconfirmed ? t('checkerUnconfirmedTitle') : t('noteSeniorNone', { domain: stop.temple.officialDomain })
                     })()}
                   </li>
                 ) : null}
-                {input.accessibility ? <li>{t('noteAccessibility', { domain: stop.temple.officialDomain })}</li> : null}
+                {input.accessibility ? <li>{stop.temple.domainUnconfirmed ? t('checkerUnconfirmedTitle') : t('noteAccessibility', { domain: stop.temple.officialDomain })}</li> : null}
                 {input.needsStay ? (
                   <li>
                     {(() => {

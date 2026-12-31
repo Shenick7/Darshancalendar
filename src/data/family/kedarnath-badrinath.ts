@@ -15,12 +15,6 @@ export const kedarnathBadrinathFamily: FamilySheet = {
         "src": [
           5
         ]
-      },
-      {
-        "text": "Both shrines: the state health department advises older pilgrims and those with heart disease, high BP, asthma or diabetes to travel with family or friends and carry their medicines.",
-        "src": [
-          6
-        ]
       }
     ],
     "mobility": [
@@ -73,21 +67,9 @@ export const kedarnathBadrinathFamily: FamilySheet = {
     "food": [],
     "medical": [
       {
-        "text": "Both shrines: the state health department says screening points, medical relief posts and health centres are on the route; register at eswasthyadham.uk.gov.in for health monitoring.",
-        "src": [
-          6
-        ]
-      },
-      {
-        "text": "Both shrines: if you feel unwell, go down, do not climb higher, and get treated at the nearest centre. Get help at once for chest pain, breathlessness or bluish lips.",
-        "src": [
-          6
-        ]
-      },
-      {
         "text": "Both shrines: emergency 1070 (toll free) and State Emergency Operation Centre 0135-2710334; Tourist Care helpline 1364.",
         "src": [
-          7,
+          6,
           0
         ]
       }
@@ -130,12 +112,6 @@ export const kedarnathBadrinathFamily: FamilySheet = {
     {
       "label": "Patient Education Handbook on Char Dham Yatra, AIIMS Rishikesh (on a gov.in host)",
       "url": "https://cdnbbsr.s3waas.gov.in/s3c154e8f56c74b3be3008da9bd19d08fc/uploads/2026/04/20260408428182775.pdf",
-      "kind": "government",
-      "checkedOn": "2026-12-31"
-    },
-    {
-      "label": "Health advisory for Char Dham Yatra, Dept of Medical Health and Family Welfare, Govt of Uttarakhand",
-      "url": "https://health.uk.gov.in/files/Health_Advisory_HINDI__ENGLISH.pdf",
       "kind": "government",
       "checkedOn": "2026-12-31"
     },

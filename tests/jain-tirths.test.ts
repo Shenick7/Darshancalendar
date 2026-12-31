@@ -82,7 +82,7 @@ describe('Jain tirths', () => {
     const dilwara = JAIN_TIRTHS.find((t) => t.id === 'dilwara')!
     const dHtml = renderTemplePage(dilwara, TEMPLES, { lastReviewedLabel: '31 Dec 2026', guide: GUIDES.find((g) => g.templeId === 'dilwara') })
     expect(dHtml).toContain('Listed site, not confirmed as official')
-    expect(dHtml).toContain('site we list, not confirmed as the trust’s own')
+    expect(dHtml).not.toContain('href="https://kppedhi.org/')
     const index = renderTemplesIndex(TEMPLES, { lastReviewedLabel: '31 Dec 2026' })
     expect(index).toContain('id="jain-tirths"')
     for (const tirth of JAIN_TIRTHS) expect(index).toContain(`href="/temple/${tirth.id}/"`)
