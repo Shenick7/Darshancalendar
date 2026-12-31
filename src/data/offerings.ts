@@ -144,6 +144,42 @@ export const OFFERINGS: Record<string, TempleOfferings> = {
     donation: { status: 'online', url: 'https://jksasb.nic.in/donate_online.html', purposes: ['general'] },
     prasad: { status: 'not-found' },
   },
+
+  // Jain tirths. Most listed pages are government or tourism pages, not the trust's own,
+  // so they link no donation page. Only trusts whose own site we confirmed are linked.
+  palitana: {
+    donation: { status: 'online', url: 'https://anandjikalyanjipedhi.org/donation/', purposes: ['general', 'gaushala'] },
+    prasad: { status: 'not-found' },
+  },
+  taranga: {
+    // Seth Anandji Kalyanji Pedhi runs Tarangaji too; its one donation page covers all its tirths.
+    donation: { status: 'online', url: 'https://anandjikalyanjipedhi.org/donation/', purposes: ['general'] },
+    prasad: { status: 'not-found' },
+  },
+  nakoda: {
+    donation: { status: 'online', url: 'https://www.nakodatirth.org/', purposes: ['general'], onHome: true },
+    prasad: { status: 'not-found' },
+  },
+  // shreemahaveerji.com and shreebadebaba.com never say they are the trust's own site. Not linked until confirmed.
+  'shri-mahavirji': NONE,
+  'kundalpur-mp': NONE,
+  'khajuraho-jain': NONE,
+  girnar: NONE,
+  shankheshwar: NONE,
+  mahudi: NONE,
+  ranakpur: NONE,
+  dilwara: NONE,
+  lodurva: NONE,
+  'sammed-shikharji': NONE,
+  pavapuri: NONE,
+  'rajgir-kundalpur': NONE,
+  hastinapur: NONE,
+  shravanabelagola: NONE,
+  moodbidri: NONE,
+  kulpakji: NONE,
+  sonagiri: NONE,
+  bawangaja: NONE,
+  muktagiri: NONE,
 }
 
 export function offeringsFor(templeId: string): TempleOfferings {
