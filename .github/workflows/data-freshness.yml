@@ -1,15 +1,17 @@
-# Daily temple data check. Reads the official pages each temple's facts rest on
+# Temple data check, four times a day. Reads the official pages each temple's facts rest on
 # (src/data/sources.ts), notices when one changes, and keeps one GitHub issue up to date:
 #   - the issue body lists what is due for a look (old check dates, passed openings,
-#     ended festival windows, pages that could not be read), refreshed silently each day;
+#     ended festival windows, pages that could not be read), refreshed silently on every run;
 #   - a comment is added only when a watched page's text changed, so you get a notification.
-# It never edits the site or opens a pull request. Free: one short GitHub Actions run a day,
+# It never edits the site or opens a pull request. Free: four short GitHub Actions runs a day (public repo),
 # using the runner's own Chrome for pages that need JavaScript. Needs no secrets.
 name: Temple data check
 
 on:
   schedule:
-    - cron: '30 0 * * *' # 06:00 IST
+    # 06:00, 12:00, 18:00 and 22:00 IST. A changed page is commented on once, at the
+    # first run that sees it; the issue body is refreshed silently on every run.
+    - cron: '30 0,6,12,16 * * *'
   workflow_dispatch:
 
 permissions:
