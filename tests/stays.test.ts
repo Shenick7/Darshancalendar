@@ -8,11 +8,11 @@ const NOT_OFFICIAL =
   /(makemytrip|goibibo|booking\.com|agoda|oyo|tripadvisor|yatra\.com|yatradham|cleartrip|trivago|airbnb|hotels\.com|redbus|guruvayurtemple\.org|ujjaindarshan|templesinindiainfo|blogspot|wikipedia|timesofindia|hindustantimes|indianexpress|thehindu|deccanchronicle|thehansindia|orissapost|odishabytes|freepressjournal|patrika)/i
 
 describe('trust stays and dress rules', () => {
-  it('belong to temples on the site, once each, and cover the 23 temples we started with', () => {
+  it('belong to temples on the site, once each, and cover the 23 temples and 22 Jain tirths', () => {
     const ids = STAY_DRESS.map((e) => e.templeId)
     expect(new Set(ids).size).toBe(ids.length)
     for (const id of ids) expect(TEMPLES.some((t) => t.id === id), id).toBe(true)
-    expect(ids.length).toBeGreaterThanOrEqual(23)
+    expect(ids.length).toBeGreaterThanOrEqual(45)
   })
 
   it('rest only on temple, trust or government pages, each with the day it was read', () => {

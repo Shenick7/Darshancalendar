@@ -1,4 +1,5 @@
 import type { SourceRef } from './devotee'
+import { JAIN_STAY_DRESS } from './staysJain'
 
 /**
  * Trust stays and "what to wear and carry", for every temple on the site.
@@ -78,6 +79,14 @@ export const BOOKING_HOSTS: Record<string, string> = {
   'shriomkareshwar.org': 'Shri Omkareshwar Mandir Trust',
   'booking.gmvn.co.in': 'Garhwal Mandal Vikas Nigam, a Govt of Uttarakhand enterprise',
   'www.srisailadevasthanam.org': 'Srisaila Devasthanam',
+  // Jain tirths
+  'www.nakodatirth.org': 'Shri Jain Shwetambar Nakoda Parshwanath Tirth trust',
+  'www.shreemahaveerji.com': 'Shree Mahaveerji Trust',
+  'www.shikharjishaswat.org': 'Shree Digamber Jain Shaswat Teerathraj Sammed Shikhar Trust',
+  'www.pawapuritirth.org': 'Shree Jain Swetamber Bhandar Tirth Pawapuri',
+  'shravanabelagola.org': 'SDJMIMC Trust, Shri Kshetra Shravanabelagola',
+  'shreebadebaba.com': 'Kundalpur kshetra (Bade Baba)',
+  'temples.mponline.gov.in': 'Government of Madhya Pradesh temple portal (MPOnline)',
 }
 
 const READ = '2026-12-31'
@@ -208,7 +217,7 @@ const AM_OTHER = src('Shri Amarnathji Shrine Board: other services', 'https://jk
 
 const AY_DISTRICT = src('District Ayodhya (Govt of UP): accommodation list', 'https://ayodhya.nic.in/accommodation/', 'government')
 
-export const STAY_DRESS: TempleStayDress[] = [
+const HINDU_SIKH_STAY_DRESS: TempleStayDress[] = [
   {
     templeId: 'tirumala',
     stays: [
@@ -696,6 +705,8 @@ export const STAY_DRESS: TempleStayDress[] = [
     unpublished: ['phones', 'leather'],
   },
 ]
+
+export const STAY_DRESS: TempleStayDress[] = [...HINDU_SIKH_STAY_DRESS, ...JAIN_STAY_DRESS]
 
 export function stayDressFor(templeId: string): TempleStayDress | undefined {
   return STAY_DRESS.find((entry) => entry.templeId === templeId)
