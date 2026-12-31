@@ -66,7 +66,7 @@ describe('release calendar', () => {
 
 describe('trust labels', () => {
   it('maps evidence to plain labels', () => {
-    expect(quotaTrust({ status: 'check' }).label).toBe('Awaiting official announcement')
+    expect(quotaTrust({ status: 'check' }).label).toBe('Announcement pending')
     expect(quotaTrust({ status: 'expected', sourceKind: 'official-notice' }).kind).toBe('confirmed')
     expect(quotaTrust({ status: 'expected', sourceKind: 'past-official-notices' }).kind).toBe('expected')
     expect(quotaTrust({ status: 'expected', sourceKind: 'news-report' }).kind).toBe('reported')

@@ -7,7 +7,7 @@ const app = readFileSync('src/App.tsx', 'utf8')
 
 describe('temple sheet tabs', () => {
   it('has four tabs, Overview first', () => {
-    expect(SHEET_TABS).toEqual(['overview', 'book', 'visit', 'festivals'])
+    expect(SHEET_TABS).toEqual(['overview', 'guide', 'book', 'visit', 'festivals'])
     expect(isSheetTab('visit')).toBe(true)
     expect(isSheetTab('nope')).toBe(false)
     for (const key of ['stTabOverview', 'stTabBook', 'stTabVisit', 'stTabFestivals', 'stTabsLabel'] as const) expect(en[key]).toBeTruthy()

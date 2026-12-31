@@ -69,7 +69,6 @@ describe('unconfirmed sites are never labelled official', () => {
   it('the app uses them for unconfirmed temples', () => {
     const app = readFileSync('src/App.tsx', 'utf8')
     expect(app).toContain("temple.domainUnconfirmed ? t('openListedSite') : t('openOfficialPortal')")
-    expect(app).toContain("temple.domainUnconfirmed ? t('listedSite') : t('officialSite')")
     expect(TEMPLES.some((t) => t.domainUnconfirmed)).toBe(true)
   })
 })

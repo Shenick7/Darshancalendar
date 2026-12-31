@@ -18,12 +18,12 @@ export interface TrustLabel {
 
 const LABELS: Record<TrustKind, Omit<TrustLabel, 'kind'>> = {
   confirmed: {
-    label: 'Confirmed',
+    label: 'Officially confirmed',
     explain: 'The temple authority has published this date and time.',
     icon: '✓',
   },
   expected: {
-    label: 'Expected',
+    label: 'Expected, not confirmed',
     explain: 'Projected from the trust’s most recent official notices. The trust confirms each month.',
     icon: '◷',
   },
@@ -33,7 +33,7 @@ const LABELS: Record<TrustKind, Omit<TrustLabel, 'kind'>> = {
     icon: '!',
   },
   awaiting: {
-    label: 'Awaiting official announcement',
+    label: 'Announcement pending',
     explain: 'No dated release we can stand behind. Check the official portal.',
     icon: '…',
   },
@@ -44,6 +44,14 @@ export function trustFromSourceKind(sourceKind: SourceKind | undefined, status: 
   if (sourceKind === 'official-notice') return { kind: 'confirmed', ...LABELS.confirmed }
   if (sourceKind === 'news-report') return { kind: 'reported', ...LABELS.reported }
   return { kind: 'expected', ...LABELS.expected }
+}
+
+/**
+ * A countdown only when the trust itself has published the date and time.
+ * Projected, reported and pending dates show the date with their label, never a timer.
+ */
+export function countdownAllowed(sourceKind: SourceKind | undefined, status: QuotaRule['status'] = 'expected'): boolean {
+  return status === 'expected' && sourceKind === 'official-notice'
 }
 
 export function quotaTrust(rule: Pick<QuotaRule, 'status' | 'sourceKind'>): TrustLabel {

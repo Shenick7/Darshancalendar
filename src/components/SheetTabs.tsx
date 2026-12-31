@@ -7,6 +7,7 @@ export type { SheetTab }
 
 const LABEL = {
   overview: 'stTabOverview',
+  guide: 'stTabGuide',
   book: 'stTabBook',
   visit: 'stTabVisit',
   festivals: 'stTabFestivals',

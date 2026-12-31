@@ -33,6 +33,7 @@
     />
     <link rel="canonical" href="__SITE_URL__/" />
     <meta name="theme-color" content="#7a1f2b" />
+    <script src="/theme-init.js"></script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -65,7 +66,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Mukta:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -78,15 +79,58 @@
           <h1><svg class="brand-mark" viewBox="0 0 64 64" width="40" height="40" aria-hidden="true" focusable="false"><rect width="64" height="64" rx="14" fill="#7A1F2B"/><rect x="11" y="15" width="42" height="39" rx="7" fill="#FAF7F2"/><path d="M11 22a7 7 0 0 1 7-7h28a7 7 0 0 1 7 7v3H11z" fill="#D9A441"/><rect x="20" y="10" width="4.5" height="10" rx="2.25" fill="#FAF7F2" stroke="#7A1F2B" stroke-width="1.5"/><rect x="39.5" y="10" width="4.5" height="10" rx="2.25" fill="#FAF7F2" stroke="#7A1F2B" stroke-width="1.5"/><path d="M32 27.5c2.9 3.3 4.4 5.7 4.4 8a4.4 4.4 0 0 1-8.8 0c0-2.3 1.5-4.7 4.4-8z" fill="#E8862A"/><path d="M32 32.6c1.1 1.3 1.7 2.3 1.7 3.2a1.7 1.7 0 0 1-3.4 0c0-.9.6-1.9 1.7-3.2z" fill="#FCE7B2"/><path d="M19 41.5h26c-1.4 5.6-6.6 8.5-13 8.5s-11.6-2.9-13-8.5zM45 41.5l4.5-1.8-2.2 3.6z" fill="#B45309"/></svg>Darshan Slot</h1>
           <p class="credit" data-i18n="credit">A Shenick Jain Product</p>
         </div>
+        <div class="top-actions">
+        <div id="shell-theme"></div>
         <div class="clock">
           <strong data-i18n="liveIst">Live IST</strong>
           <span id="shell-clock" class="clock-time"></span>
+        </div>
         </div>
       </header>
       <div id="shell-lang"></div>
       <main id="main" tabindex="-1">
         <section class="hero">
-          <strong data-i18n="heroTitle">Know when official darshan quotas open in IST. Zero brokers, zero login.</strong>
+          <div class="hero-art" aria-hidden="true"><svg class="hero-art-svg" viewBox="0 0 360 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="ha-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" class="art-s1"/><stop offset="0.62" class="art-s2"/><stop offset="1" class="art-s3"/>
+    </linearGradient>
+    <radialGradient id="ha-sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" class="ha-sun1"/><stop offset="0.55" class="ha-sun2"/><stop offset="1" class="ha-sun3"/>
+    </radialGradient>
+  </defs>
+  <rect width="360" height="200" fill="url(#ha-sky)"/>
+  <circle class="ha-glow" cx="180" cy="132" r="86" fill="url(#ha-sun)"/>
+  <circle class="ha-disc" cx="180" cy="132" r="26"/>
+  <path class="ha-hills" d="M0 150 Q40 128 86 140 T170 136 T262 132 T360 142 V200 H0Z"/>
+  <g class="ha-shrine">
+    <path d="M118 172h68v-14h-68z M122 158h60l-3-13h-54z M127 145h50l-3-12h-44z M132 133h40l-3-11h-34z M137 122h30l-3-10h-24z M142 112h20l-2-9h-16z"/>
+    <path d="M140 103c0-7 24-7 24 0z"/>
+    <path d="M146 96v-5M152 96v-7M158 96v-5" class="ha-thin"/>
+    <circle cx="146" cy="90" r="1.6"/><circle cx="152" cy="88" r="1.8"/><circle cx="158" cy="90" r="1.6"/>
+    <path d="M146 172v-9h12v9z" class="ha-door"/>
+  </g>
+  <g class="ha-shrine ha-far">
+    <path d="M222 172c2-30 8-52 18-70 4-8 6-14 6-18 0 4 2 10 6 18 10 18 16 40 18 70z"/>
+    <ellipse cx="246" cy="82" rx="7" ry="2.6"/>
+    <path d="M246 79v-12" class="ha-thin"/><path d="M246 67l9 3-9 3z" class="ha-flag"/>
+    <path d="M200 172v-18h22v18z M196 154h30l-15-9z"/>
+  </g>
+  <g class="ha-shrine ha-farther">
+    <path d="M286 172v-13h40v13z M280 160l26-15 26 15z M290 146l16-10 16 10z"/>
+    <path d="M44 172v-15h34v15z M38 158l23-14 23 14z"/>
+  </g>
+  <path class="ha-ground" d="M0 170h360v30H0z"/>
+  <g class="ha-diyas">
+    <g transform="translate(64 182)"><path class="ha-bowl" d="M-9 0h18c-1.6 5-5 7.5-9 7.5S-7.4 5-9 0z M9 0l4-1.6-2 3z"/><path class="ha-flame" d="M0-12c3 3.4 4.6 6 4.6 8.4a4.6 4.6 0 0 1-9.2 0C-4.6-6-3-8.6 0-12z"/></g>
+    <g transform="translate(122 186)"><path class="ha-bowl" d="M-9 0h18c-1.6 5-5 7.5-9 7.5S-7.4 5-9 0z M9 0l4-1.6-2 3z"/><path class="ha-flame" d="M0-12c3 3.4 4.6 6 4.6 8.4a4.6 4.6 0 0 1-9.2 0C-4.6-6-3-8.6 0-12z"/></g>
+    <g transform="translate(180 188)"><path class="ha-bowl" d="M-11 0h22c-2 6-6 9-11 9S-9 6-11 0z M11 0l5-2-2.5 3.6z"/><path class="ha-flame" d="M0-15c3.6 4.2 5.6 7.4 5.6 10.4a5.6 5.6 0 0 1-11.2 0C-5.6-7.6-3.6-10.8 0-15z"/></g>
+    <g transform="translate(238 186)"><path class="ha-bowl" d="M-9 0h18c-1.6 5-5 7.5-9 7.5S-7.4 5-9 0z M9 0l4-1.6-2 3z"/><path class="ha-flame" d="M0-12c3 3.4 4.6 6 4.6 8.4a4.6 4.6 0 0 1-9.2 0C-4.6-6-3-8.6 0-12z"/></g>
+    <g transform="translate(296 182)"><path class="ha-bowl" d="M-9 0h18c-1.6 5-5 7.5-9 7.5S-7.4 5-9 0z M9 0l4-1.6-2 3z"/><path class="ha-flame" d="M0-12c3 3.4 4.6 6 4.6 8.4a4.6 4.6 0 0 1-9.2 0C-4.6-6-3-8.6 0-12z"/></g>
+  </g>
+</svg></div>
+          <h2 class="hero-title" data-i18n="heroTitle">Closer to the Divine.</h2>
+          <p class="hero-tagline" data-i18n="heroTagline">Less searching. More devotion.</p>
           <p data-i18n="heroSub">
             Expected quota dates in IST, what to wear and what to carry, for 23 temples.
           </p>
@@ -94,15 +138,6 @@
             DarshanSlot is an independent, free planning aid — not a government or temple-trust platform, and it does not sell
             tickets. Booking happens only on the official portal linked on each card.
           </p>
-          <nav class="quick-nav" aria-label="Sections" data-i18n-aria="navSections">
-            <a href="#plan" data-i18n="navPlan">My Tirumala plan</a>
-            <a href="#quotas" data-i18n="navQuotas">Tirumala quotas</a>
-            <a href="#calendar" data-i18n="navCalendar">Release calendar</a>
-            <a href="#trip-planner" data-i18n="navTrip">Trip planner</a>
-            <a href="#pilgrimage" data-i18n="navPilgrimage">Pilgrimage planner</a>
-            <a href="#verify-site" data-i18n="navVerify">Verify link</a>
-            <a href="#temples" data-i18n="navTemples">23 temples</a>
-          </nav>
         </section>
         <div id="root"></div>
       </main>

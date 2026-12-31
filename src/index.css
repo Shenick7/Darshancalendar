@@ -802,7 +802,7 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, .pill:focus-visible, 
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --ivory: #1a1410;
     --sand: #352820;
     --paper: #261d18;
@@ -825,16 +825,15 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, .pill:focus-visible, 
     --tag-bg: #352820;
     --tag-ink: #f5ede4;
   }
-
-  .btn { background: #9f2938; color: #ffffff; }
-  .btn.saffron { background: #b45309; color: #ffffff; }
-  .trust-strip { background: #362515; border-color: #6b4b28; }
-  .verdict code { background: rgba(255, 255, 255, 0.12); }
-  .day.calm { background: #1f3d2e; color: #f5ede4; }
-  .day.moderate { background: #46381c; color: #f5ede4; }
-  .day.high { background: #522d1a; color: #f5ede4; }
-  .day.extreme { background: #522020; color: #f5ede4; }
-  .day.closed {
+  :root:not([data-theme="light"]) .btn { background: #9f2938; color: #ffffff; }
+  :root:not([data-theme="light"]) .btn.saffron { background: #b45309; color: #ffffff; }
+  :root:not([data-theme="light"]) .trust-strip { background: #362515; border-color: #6b4b28; }
+  :root:not([data-theme="light"]) .verdict code { background: rgba(255, 255, 255, 0.12); }
+  :root:not([data-theme="light"]) .day.calm { background: #1f3d2e; color: #f5ede4; }
+  :root:not([data-theme="light"]) .day.moderate { background: #46381c; color: #f5ede4; }
+  :root:not([data-theme="light"]) .day.high { background: #522d1a; color: #f5ede4; }
+  :root:not([data-theme="light"]) .day.extreme { background: #522020; color: #f5ede4; }
+  :root:not([data-theme="light"]) .day.closed {
     background: repeating-linear-gradient(
       -45deg,
       #2d2a28,
@@ -845,6 +844,48 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, .pill:focus-visible, 
     color: #d1d5db;
   }
 }
+:root[data-theme="dark"] {
+    --ivory: #1a1410;
+    --sand: #352820;
+    --paper: #261d18;
+    --ink: #f5ede4;
+    --muted: #cbb9a8;
+    --line: #4b3b31;
+    --maroon: #f0b4bc;
+    --maroon-deep: #ffd9de;
+    --saffron: #f2b26b;
+    --badge-bg: #1c3a2b;
+    --badge-ink: #bbf7d0;
+    --flagship-bg: #422b12;
+    --flagship-ink: #fde68a;
+    --source-bg: #3e2912;
+    --source-ink: #fde68a;
+    --urgent-bg: #4c1d1d;
+    --urgent-ink: #fecaca;
+    --pill-active-bg: #9f2938;
+    --pill-active-ink: #ffffff;
+    --tag-bg: #352820;
+    --tag-ink: #f5ede4;
+  }
+:root[data-theme="dark"] .btn { background: #9f2938; color: #ffffff; }
+:root[data-theme="dark"] .btn.saffron { background: #b45309; color: #ffffff; }
+:root[data-theme="dark"] .trust-strip { background: #362515; border-color: #6b4b28; }
+:root[data-theme="dark"] .verdict code { background: rgba(255, 255, 255, 0.12); }
+:root[data-theme="dark"] .day.calm { background: #1f3d2e; color: #f5ede4; }
+:root[data-theme="dark"] .day.moderate { background: #46381c; color: #f5ede4; }
+:root[data-theme="dark"] .day.high { background: #522d1a; color: #f5ede4; }
+:root[data-theme="dark"] .day.extreme { background: #522020; color: #f5ede4; }
+:root[data-theme="dark"] .day.closed {
+    background: repeating-linear-gradient(
+      -45deg,
+      #2d2a28,
+      #2d2a28 5px,
+      #3b3633 5px,
+      #3b3633 10px
+    );
+    color: #d1d5db;
+  }
+
 
 /* My Tirumala plan */
 .planner { margin-top: 18px; padding: 4px 16px 16px; display: grid; gap: 12px; }
@@ -871,8 +912,10 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, .pill:focus-visible, 
 .plan-countdown { font-size: 18px; }
 .btn:disabled { opacity: 0.6; cursor: progress; }
 @media (prefers-color-scheme: dark) {
-  .field select { background: var(--paper); color: var(--ink); }
+  :root:not([data-theme="light"]) .field select { background: var(--paper); color: var(--ink); }
 }
+:root[data-theme="dark"] .field select { background: var(--paper); color: var(--ink); }
+
 
 /* Web Push Phone Reminder Control */
 .push-box {
@@ -930,16 +973,26 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, .pill:focus-visible, 
 }
 
 @media (prefers-color-scheme: dark) {
-  .push-box-sheet {
+  :root:not([data-theme="light"]) .push-box-sheet {
     background: var(--surface);
   }
-  .push-status-ok {
+  :root:not([data-theme="light"]) .push-status-ok {
     color: #86efac;
   }
-  .push-status-err {
+  :root:not([data-theme="light"]) .push-status-err {
     color: #fca5a5;
   }
 }
+:root[data-theme="dark"] .push-box-sheet {
+    background: var(--surface);
+  }
+:root[data-theme="dark"] .push-status-ok {
+    color: #86efac;
+  }
+:root[data-theme="dark"] .push-status-err {
+    color: #fca5a5;
+  }
+
 
 
 /* Skip link, offline notice, prerendered home fallback (replaced by React) */
@@ -1412,11 +1465,16 @@ p.glance { color: var(--muted); font-size: 15px; }
 .go-icon { font-size: 26px; line-height: 1; }
 
 @media (prefers-color-scheme: dark) {
-  .fig-skin { fill: #b97c50; }
-  .fig-hair { fill: #120c09; stroke: #6b5b50; stroke-width: 0.6; }
-  .fig-top, .fig-dhoti { fill: #efe6d6; }
-  .glance-open .glance-line { color: #8fd3ad; }
+  :root:not([data-theme="light"]) .fig-skin { fill: #b97c50; }
+  :root:not([data-theme="light"]) .fig-hair { fill: #120c09; stroke: #6b5b50; stroke-width: 0.6; }
+  :root:not([data-theme="light"]) .fig-top, :root:not([data-theme="light"]) .fig-dhoti { fill: #efe6d6; }
+  :root:not([data-theme="light"]) .glance-open .glance-line { color: #8fd3ad; }
 }
+:root[data-theme="dark"] .fig-skin { fill: #b97c50; }
+:root[data-theme="dark"] .fig-hair { fill: #120c09; stroke: #6b5b50; stroke-width: 0.6; }
+:root[data-theme="dark"] .fig-top, :root[data-theme="dark"] .fig-dhoti { fill: #efe6d6; }
+:root[data-theme="dark"] .glance-open .glance-line { color: #8fd3ad; }
+
 
 /* Language: one dropdown, each language in its own script. */
 .lang-picker {
@@ -1629,8 +1687,10 @@ p.glance { color: var(--muted); font-size: 15px; }
 .stamp-on .stamp-sketch { opacity: 1; filter: none; }
 .stamp-on strong { color: var(--maroon); }
 @media (prefers-color-scheme: dark) {
-  .stamp-on { background: rgb(176 137 62 / 14%); }
+  :root:not([data-theme="light"]) .stamp-on { background: rgb(176 137 62 / 14%); }
 }
+:root[data-theme="dark"] .stamp-on { background: rgb(176 137 62 / 14%); }
+
 @media print {
   .family-checklist,
   .journal { display: none !important; }
@@ -1669,8 +1729,3 @@ p.glance { color: var(--muted); font-size: 15px; }
 .rush-art { width: 4.5rem; flex: none; }
 
 /* Full pilgrim guide link card (temple sheet, Overview) */
-.guide-link { margin: 1rem 0; padding: 0.75rem 1rem 1rem; border: 1px solid var(--line, #e5d9c8); border-left: 4px solid var(--maroon, #7a1f2b); border-radius: 14px; background: var(--paper, #fff); }
-.guide-link p { margin: 0.25rem 0 0.5rem; }
-.guide-link-lang { font-size: 0.9rem; opacity: 0.8; }
-.guide-link-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; margin: 0.5rem 0 0.75rem; }
-.guide-link-chips a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.9rem; border: 1px solid var(--line, #e5d9c8); border-radius: 999px; text-decoration: none; }

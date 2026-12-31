@@ -5,7 +5,7 @@ import { matchTemples, nextThree } from '../lib/finder'
 import { formatHhmm, todayAtGlance } from '../lib/hours'
 import { downloadQuotaIcs } from '../lib/ics'
 import { formatCountdown, formatIstDateTime } from '../lib/ist'
-import { templeReviewedOn, trustFromSourceKind } from '../lib/trust'
+import { countdownAllowed, templeReviewedOn, trustFromSourceKind } from '../lib/trust'
 import { STALE_AFTER_DAYS, daysSince, sourcesFor } from '../data/sources'
 import {
   countdownLabelsFor,
@@ -20,6 +20,7 @@ import type { Temple, UpcomingQuota } from '../types'
 import { TempleSketch } from './TempleSketch'
 import { TrustBadge } from './TrustBadge'
 import { SourceLink } from './SourceLink'
+import { COLLECTIONS } from '../data/collections'
 
 function formatChecked(iso: string, locale: Locale): string {
   return new Intl.DateTimeFormat(intlTag(locale), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
@@ -354,19 +355,40 @@ export function CheckedSources({ temple, now, locale, t }: { temple: Temple; now
 const POPULAR_IDS = ['tirumala', 'sabarimala', 'shirdi', 'vaishno-devi', 'kashi', 'guruvayur']
 
 
-export function HomeFinder({ locale, t, onOpenTemple }: { onOpenTemple: (id: string) => void } & I18nProps) {
+type FinderFilter = 'all' | 'jyotirlinga' | 'char-dham'
+
+/** Home: a search box over the six most visited temples. Explore: every temple, with filters. */
+export function HomeFinder({
+  locale,
+  t,
+  onOpenTemple,
+  mode = 'home',
+}: { onOpenTemple: (id: string) => void; mode?: 'home' | 'explore' } & I18nProps) {
   const [query, setQuery] = useState('')
-  const results = useMemo(() => matchTemples(query, locale).slice(0, 6), [query, locale])
-  const shown = query.trim()
-    ? results
-    : POPULAR_IDS.map((id) => TEMPLES.find((temple) => temple.id === id)).filter((temple): temple is Temple => Boolean(temple))
+  const [filter, setFilter] = useState<FinderFilter>('all')
+  const results = useMemo(() => matchTemples(query, locale), [query, locale])
+  const popular = POPULAR_IDS.map((id) => TEMPLES.find((temple) => temple.id === id)).filter((temple): temple is Temple => Boolean(temple))
+  const everyone = [...popular, ...TEMPLES.filter((temple) => !POPULAR_IDS.includes(temple.id))]
+  const base = query.trim() ? results : mode === 'home' ? popular : everyone
+  const inFilter = (id: string) => {
+    if (filter === 'all') return true
+    const collection = COLLECTIONS.find((c) => c.id === filter)
+    return Boolean(collection?.members.some((member) => member.templeId === id))
+  }
+  const shown = mode === 'explore' ? base.filter((temple) => inFilter(temple.id)) : query.trim() ? base.slice(0, 6) : base
+  const filters: Array<{ id: FinderFilter; label: string }> = [
+    { id: 'all', label: t('regionAll') },
+    { id: 'jyotirlinga', label: t('colJyotiTitle') },
+    { id: 'char-dham', label: t('colCharDhamTitle') },
+  ]
+  const inputId = mode === 'home' ? 'finder-input' : 'explore-input'
   return (
-    <section className="panel finder" aria-labelledby="finder-title">
-      <label id="finder-title" htmlFor="finder-input" className="finder-title">
+    <section className={`panel finder finder-${mode}`} aria-labelledby={`${inputId}-title`}>
+      <label id={`${inputId}-title`} htmlFor={inputId} className="finder-title">
         {t('finderTitle')}
       </label>
       <input
-        id="finder-input"
+        id={inputId}
         className="finder-input"
         type="search"
         value={query}
@@ -377,11 +399,26 @@ export function HomeFinder({ locale, t, onOpenTemple }: { onOpenTemple: (id: str
           if (event.key === 'Enter' && results[0]) onOpenTemple(results[0].id)
         }}
       />
-      <p className="muted small" id="finder-hint">
+      <p className="muted small" id={`${inputId}-hint`}>
         {t('finderHint')}
       </p>
-      {query.trim() && results.length === 0 ? <p className="note">{t('finderNoMatch')}</p> : null}
-      <ul className="finder-results" aria-describedby="finder-hint">
+      {mode === 'explore' ? (
+        <div className="pills finder-filters" role="group" aria-label={t('filterLabel')}>
+          {filters.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`pill${filter === item.id ? ' active' : ''}`}
+              aria-pressed={filter === item.id}
+              onClick={() => setFilter(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {query.trim() && shown.length === 0 ? <p className="note">{t('finderNoMatch')}</p> : null}
+      <ul className="finder-results" aria-describedby={`${inputId}-hint`}>
         {shown.map((temple) => {
           const names = displayTempleName(locale, temple)
           return (
@@ -395,6 +432,11 @@ export function HomeFinder({ locale, t, onOpenTemple }: { onOpenTemple: (id: str
           )
         })}
       </ul>
+      {mode === 'home' && !query.trim() ? (
+        <a className="see-all finder-all" href="#/explore">
+          {t('seeAllTemples', { n: String(TEMPLES.length) })} ›
+        </a>
+      ) : null}
     </section>
   )
 }
@@ -432,7 +474,11 @@ export function NextOpenings({
               <p className="next-title">{title}</p>
               <p className="next-when">
                 <strong>{formatIstDateTime(quota.opensAt, intlTag(locale))} IST</strong>
-                <span className="countdown"> · {formatCountdown(quota.opensAt.getTime() - now.getTime(), countdownLabelsFor(t))}</span>
+                {countdownAllowed(quota.sourceKind) ? (
+                  <span className="countdown"> · {formatCountdown(quota.opensAt.getTime() - now.getTime(), countdownLabelsFor(t))}</span>
+                ) : (
+                  <span className="not-confirmed"> · {t('dateNotConfirmed')}</span>
+                )}
               </p>
               {quota.sourceUrl ? (
                 <p className="source next-source">
@@ -451,7 +497,7 @@ export function NextOpenings({
           )
         })}
       </ol>
-      <a className="see-all" href="#calendar">
+      <a className="see-all" href="#/calendar">
         {t('nextOpeningsMore')} ›
       </a>
     </section>

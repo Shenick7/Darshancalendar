@@ -1,0 +1,82 @@
+/* DarshanSlot design tokens — "Divine Modernism".
+   Palette: Sacred Ivory #FAF7EF, Divine Gold #C6A15B, Midnight Indigo #111C30,
+   Temple Maroon #792F39, Tulsi Green #355E4B. Two themes: Divine Dawn (light) and
+   Sacred Midnight (dark). Text pairs meet WCAG AA; gold is used for lines and fills,
+   and a deeper gold is used where gold must be read as text on ivory. */
+:root {
+  --c-ivory: #faf7ef;
+  --c-gold: #c6a15b;
+  --c-indigo: #111c30;
+  --c-maroon: #792f39;
+  --c-tulsi: #355e4b;
+
+  /* Space (4px base), radii, type scale, motion */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px;
+  --r-sm: 8px; --r-md: 14px; --r-lg: 20px; --r-pill: 999px;
+  --t-xs: 12px; --t-sm: 14px; --t-md: 16px; --t-lg: 19px; --t-xl: clamp(22px, 5.6vw, 28px);
+  --t-2xl: clamp(28px, 7.4vw, 40px); --t-3xl: clamp(40px, 11vw, 72px);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --d-fast: 160ms; --d-base: 240ms; --d-slow: 320ms;
+
+  /* Divine Dawn */
+  --ivory: #faf7ef;
+  --paper: #fffdf8;
+  --sand: #f2eadb;
+  --ink: #111c30;
+  --muted: #545c6e;
+  --line: #e6dccb;
+  --line-gold: rgba(198, 161, 91, 0.55);
+  --maroon: #792f39;
+  --maroon-deep: #5a1f28;
+  --gold: #c6a15b;
+  --gold-ink: #7d5f22;
+  --tulsi: #355e4b;
+  --saffron: #8a5a1e;
+  --chrome: #faf7ef;
+  --on-accent: #fffaf0;
+  --badge-bg: #e4efe8; --badge-ink: #244536;
+  --flagship-bg: #f6ecd6; --flagship-ink: #6b4e18;
+  --source-bg: #f6ecd6; --source-ink: #6b4e18;
+  --urgent-bg: #f8e3e5; --urgent-ink: #6e2130;
+  --pill-active-bg: #111c30; --pill-active-ink: #faf7ef;
+  --tag-bg: #fffdf8; --tag-ink: #111c30;
+  --shadow-1: 0 1px 2px rgba(17, 28, 48, 0.06);
+  --shadow-2: 0 1px 2px rgba(17, 28, 48, 0.05), 0 10px 28px -14px rgba(17, 28, 48, 0.22);
+  --shadow-3: 0 2px 6px rgba(17, 28, 48, 0.06), 0 24px 48px -20px rgba(17, 28, 48, 0.32);
+  --shadow: var(--shadow-2);
+  --art-sky1: #f8ecd2; --art-sky2: #f1d7a6; --art-sky3: #e4b77a; --art-sun: #fff6df;
+  --art-hill: #dcc49a; --art-near: #792f39; --art-mid: #9b5a52; --art-far: #c49a76; --art-ground: #111c30;
+  --art-flame: #f2c45a; --art-bowl: #c6a15b;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ivory: #111c30; --paper: #17243c; --sand: #1f2e4a; --ink: #f3eee2; --muted: #b6bccb; --line: #2b3b5a;
+    --line-gold: rgba(198, 161, 91, 0.45); --maroon: #e3a2aa; --maroon-deep: #f2c9ce; --gold: #c6a15b; --gold-ink: #d8b878;
+    --tulsi: #8cc3a6; --saffron: #e0b46a; --chrome: #111c30; --on-accent: #111c30;
+    --badge-bg: #1d3a30; --badge-ink: #bfe6d1; --flagship-bg: #3a3020; --flagship-ink: #ecd29a;
+    --source-bg: #3a3020; --source-ink: #ecd29a; --urgent-bg: #45222a; --urgent-ink: #f6c6cd;
+    --pill-active-bg: #c6a15b; --pill-active-ink: #111c30; --tag-bg: #1f2e4a; --tag-ink: #f3eee2;
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4); --shadow-2: 0 12px 30px -14px rgba(0, 0, 0, 0.7); --shadow-3: 0 26px 50px -20px rgba(0, 0, 0, 0.85);
+    --art-sky1: #0c1424; --art-sky2: #1b2746; --art-sky3: #4a3550; --art-sun: #e9c787; --art-hill: #23304d;
+    --art-near: #060b16; --art-mid: #121c33; --art-far: #1f2b48; --art-ground: #04070e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --ivory: #111c30; --paper: #17243c; --sand: #1f2e4a; --ink: #f3eee2; --muted: #b6bccb; --line: #2b3b5a;
+  --line-gold: rgba(198, 161, 91, 0.45); --maroon: #e3a2aa; --maroon-deep: #f2c9ce; --gold: #c6a15b; --gold-ink: #d8b878;
+  --tulsi: #8cc3a6; --saffron: #e0b46a; --chrome: #111c30; --on-accent: #111c30;
+  --badge-bg: #1d3a30; --badge-ink: #bfe6d1; --flagship-bg: #3a3020; --flagship-ink: #ecd29a;
+  --source-bg: #3a3020; --source-ink: #ecd29a; --urgent-bg: #45222a; --urgent-ink: #f6c6cd;
+  --pill-active-bg: #c6a15b; --pill-active-ink: #111c30; --tag-bg: #1f2e4a; --tag-ink: #f3eee2;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4); --shadow-2: 0 12px 30px -14px rgba(0, 0, 0, 0.7); --shadow-3: 0 26px 50px -20px rgba(0, 0, 0, 0.85);
+  --art-sky1: #0c1424; --art-sky2: #1b2746; --art-sky3: #4a3550; --art-sun: #e9c787; --art-hill: #23304d;
+  --art-near: #060b16; --art-mid: #121c33; --art-far: #1f2b48; --art-ground: #04070e;
+  color-scheme: dark;
+}
+html, body { background: var(--ivory); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
