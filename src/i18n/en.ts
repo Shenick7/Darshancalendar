@@ -179,6 +179,8 @@ export const en = {
   invalidBody: 'Paste a full link like https://online.sai.org.in or a domain name.',
 
   close: 'Close',
+  themeToDark: 'Switch to dark mode',
+  themeToLight: 'Switch to light mode',
   stTabsLabel: 'Temple sections',
   stTabOverview: 'Overview',
   stTabBook: 'Booking',

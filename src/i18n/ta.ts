@@ -174,6 +174,8 @@ export const ta: Dictionary = {
   invalidBody: 'https://online.sai.org.in போன்ற முழு இணைப்பை அல்லது டொமைன் பெயரை ஒட்டவும்.',
 
   close: 'மூடவும்',
+  themeToDark: 'இருண்ட பயன்முறைக்கு மாற்று',
+  themeToLight: 'ஒளி பயன்முறைக்கு மாற்று',
   stTabsLabel: 'கோயில் பகுதிகள்',
   stTabOverview: 'கண்ணோட்டம்',
   stTabBook: 'முன்பதிவு',

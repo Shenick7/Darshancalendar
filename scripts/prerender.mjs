@@ -652,7 +652,7 @@ async function main() {
 
   const swPath = join(dist, 'sw.js')
   const sw = await readFile(swPath, 'utf8')
-  const precache = ['/', '/temples/', '/festivals/', '/festivals.js', '/temple.css', '/guide-live.js', ...TEMPLES.map((t) => `/temple/${t.id}/`)]
+  const precache = ['/', '/theme-init.js', '/temples/', '/festivals/', '/festivals.js', '/temple.css', '/guide-live.js', ...TEMPLES.map((t) => `/temple/${t.id}/`)]
   if (!sw.includes('/*__PRECACHE__*/[]')) throw new Error('dist/sw.js precache placeholder not found')
   await writeFile(swPath, sw.replace('/*__PRECACHE__*/[]', JSON.stringify(precache)))
 

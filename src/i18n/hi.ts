@@ -173,6 +173,8 @@ export const hi: Dictionary = {
   invalidBody: 'https://online.sai.org.in जैसा पूरा लिंक या डोमेन नाम चिपकाएं।',
 
   close: 'बंद करें',
+  themeToDark: 'डार्क मोड चालू करें',
+  themeToLight: 'लाइट मोड चालू करें',
   stTabsLabel: 'मंदिर के भाग',
   stTabOverview: 'सार',
   stTabBook: 'बुकिंग',

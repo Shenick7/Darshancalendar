@@ -173,6 +173,8 @@ export const kn: Dictionary = {
   invalidBody: 'https://online.sai.org.in ನಂತಹ ಪೂರ್ಣ ಲಿಂಕ್ ಅಥವಾ ಡೊಮೇನ್ ಹೆಸರನ್ನು ಅಂಟಿಸಿ.',
 
   close: 'ಮುಚ್ಚಿ',
+  themeToDark: 'ಡಾರ್ಕ್ ಮೋಡ್‌ಗೆ ಬದಲಿಸಿ',
+  themeToLight: 'ಲೈಟ್ ಮೋಡ್‌ಗೆ ಬದಲಿಸಿ',
   stTabsLabel: 'ದೇವಾಲಯ ವಿಭಾಗಗಳು',
   stTabOverview: 'ಸಾರಾಂಶ',
   stTabBook: 'ಬುಕಿಂಗ್',

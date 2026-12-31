@@ -173,6 +173,8 @@ export const bn: Dictionary = {
   invalidBody: 'https://online.sai.org.in-এর মতো পুরো লিঙ্ক বা ডোমেনের নাম বসান।',
 
   close: 'বন্ধ করুন',
+  themeToDark: 'ডার্ক মোডে যান',
+  themeToLight: 'লাইট মোডে যান',
   stTabsLabel: 'মন্দিরের অংশ',
   stTabOverview: 'সংক্ষেপ',
   stTabBook: 'বুকিং',

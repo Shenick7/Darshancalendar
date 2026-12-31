@@ -63,6 +63,7 @@ import type { CrowdLevel, DayCrowd, Region, Temple, UpcomingQuota } from './type
 import { MyTemples } from './components/MyTemples'
 import { RECENT_KEY, pushRecent, readIdList } from './lib/myTemples'
 import { SheetTabs, type SheetTab } from './components/SheetTabs'
+import { ThemeToggle } from './components/ThemeToggle'
 
 /** Only needed when someone prints. Fetched when a temple panel opens, so it is cached for offline use. */
 const loadVisitSheet = () => import('./components/VisitSheet')
@@ -1096,6 +1097,7 @@ export default function App() {
   const clockTarget = typeof document === 'undefined' ? null : document.getElementById('shell-clock')
   const footerTarget = typeof document === 'undefined' ? null : document.getElementById('shell-footer')
   const langTarget = typeof document === 'undefined' ? null : document.getElementById('shell-lang')
+  const themeTarget = typeof document === 'undefined' ? null : document.getElementById('shell-theme')
   const [locale, setLocale] = useState<Locale>(() =>
     resolveLocale({
       stored: window.localStorage.getItem(LANG_STORAGE_KEY),
@@ -1251,6 +1253,7 @@ export default function App() {
   return (
     <ReleaseModeContext.Provider value={openReleaseMode}>
       {clockTarget ? createPortal(formatIstClock(now, intlTag(locale)), clockTarget) : null}
+      {themeTarget ? createPortal(<ThemeToggle t={t} />, themeTarget) : null}
       {langTarget
         ? createPortal(
             <div className="lang-picker">

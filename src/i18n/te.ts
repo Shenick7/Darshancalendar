@@ -174,6 +174,8 @@ export const te: Dictionary = {
   invalidBody: 'https://online.sai.org.in వంటి పూర్తి లింకు లేదా డొమైన్ పేరును అతికించండి.',
 
   close: 'మూసివేయండి',
+  themeToDark: 'డార్క్ మోడ్‌కి మార్చు',
+  themeToLight: 'లైట్ మోడ్‌కి మార్చు',
   stTabsLabel: 'ఆలయ విభాగాలు',
   stTabOverview: 'సారాంశం',
   stTabBook: 'బుకింగ్',
