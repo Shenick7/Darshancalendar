@@ -1729,3 +1729,19 @@ p.glance { color: var(--muted); font-size: 15px; }
 .rush-art { width: 4.5rem; flex: none; }
 
 /* Full pilgrim guide link card (temple sheet, Overview) */
+
+/* Temple photos and chant credits (Wikimedia Commons, freely licensed) */
+.temple-photos { display: grid; gap: 8px; margin: 2px 0 10px; }
+.temple-photos.two { grid-template-columns: 1fr 1fr; }
+.temple-photo { margin: 0; }
+.temple-photo img {
+  display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: center 35%;
+  border-radius: 12px; background: var(--sand);
+}
+.temple-photos.two .temple-photo img { aspect-ratio: 4 / 3; }
+.temple-photo figcaption { font-size: 0.72rem; line-height: 1.35; color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
+.temple-photo figcaption a, .chant-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.chant-credit { margin: 6px 0 10px; }
+.chant-credit p { margin: 4px 0; }
+.sound-choice { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; min-height: 44px; cursor: pointer; }
+.sound-choice input { width: 20px; height: 20px; accent-color: var(--gold, currentColor); }

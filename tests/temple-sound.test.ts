@@ -16,8 +16,16 @@ describe('temple bell', () => {
   })
 
   it('renders as a stopped button: nothing plays until a tap', () => {
-    const html = renderToStaticMarkup(createElement(TempleSound, { templeId: 'tirumala', t: (k: string) => k }))
+    // The Golden Temple has no free recording, so its button is the bell.
+    const html = renderToStaticMarkup(createElement(TempleSound, { templeId: 'golden-temple', t: (k: string) => k }))
     expect(html).toContain('aria-pressed="false"')
     expect(html).toContain('soundPlay')
+  })
+
+  it('offers the chant where a temple has one, still only on a tap', () => {
+    const html = renderToStaticMarkup(createElement(TempleSound, { templeId: 'kashi', t: (k: string) => k }))
+    expect(html).toContain('aria-pressed="false"')
+    expect(html).toContain('chantPlay')
+    expect(html).not.toContain('<audio')
   })
 })
