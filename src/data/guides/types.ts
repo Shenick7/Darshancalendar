@@ -11,6 +11,7 @@ export type GuideSectionId =
   | 'inside'
   | 'day'
   | 'darshan'
+  | 'yatra'
   | 'rules'
   | 'reach'
   | 'stay'
@@ -37,7 +38,10 @@ export interface GuideSection {
   paras?: GuideItem[]
   points?: GuideItem[]
   faq?: GuideFaq[]
-  /** Official pages only: kind is 'temple' or 'government'. */
+  /**
+   * Official pages only: kind is 'temple' or 'government'. 'listed' is allowed only for a tirth
+   * whose own-looking site we could not confirm (domainUnconfirmed), and only for that site.
+   */
   sources: SourceRef[]
 }
 
@@ -55,6 +59,7 @@ export const GUIDE_SECTIONS: ReadonlyArray<{ id: GuideSectionId; title: string }
   { id: 'inside', title: 'What you will see' },
   { id: 'day', title: 'Daily timings and rituals' },
   { id: 'darshan', title: 'How darshan works' },
+  { id: 'yatra', title: 'The climb and yatra route' },
   { id: 'rules', title: 'Dress and temple rules' },
   { id: 'reach', title: 'Getting there' },
   { id: 'stay', title: 'Where to stay and eat' },

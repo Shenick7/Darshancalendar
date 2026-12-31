@@ -59,6 +59,12 @@ export function TraditionMotif({ tradition, label }: { tradition: TempleTraditio
             <circle cx="12" cy="10" r="1.4" fill="currentColor" stroke="none" />
           </>
         )}
+        {tradition === 'jain' && (
+          <>
+            <path d="M8 20v-6.5L6.2 11a1.2 1.2 0 0 1 2-1.4L9 10.7V5.2a1.2 1.2 0 0 1 2.4 0V9V4.2a1.2 1.2 0 0 1 2.4 0V9V5a1.2 1.2 0 0 1 2.4 0v4.2-2a1.2 1.2 0 0 1 2.4 0V14c0 3.3-2.2 6-5.4 6H8Z" />
+            <circle cx="13.4" cy="14.2" r="1.9" />
+          </>
+        )}
         {tradition === 'rama' && (
           <>
             <path d="M7 5c5 2.5 5 11.5 0 14" />

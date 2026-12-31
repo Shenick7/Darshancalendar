@@ -154,6 +154,8 @@ function useNow(intervalMs = 1000): Date {
   return now
 }
 
+const SECT_KEY = { shwetambar: 'sectShwetambar', digambar: 'sectDigambar', both: 'sectBoth' } as const
+
 function motifLabel(t: Translator, tradition: Temple['tradition']): string {
   return t(
     tradition === 'vishnu'
@@ -172,7 +174,9 @@ function motifLabel(t: Translator, tradition: Temple['tradition']): string {
                   ? 'motifAyyappa'
                   : tradition === 'ganesha'
                     ? 'motifGanesha'
-                    : 'motifRama',
+                    : tradition === 'jain'
+                      ? 'motifJain'
+                      : 'motifRama',
   )
 }
 
@@ -702,6 +706,7 @@ function TempleSheet({
                   : t('officialDomainOnly', { domain: temple.officialDomain })}
               </span>
               {temple.flagship ? <span className="badge flagship">{t('flagshipShowcase')}</span> : null}
+              {temple.sect ? <span className="badge">{t(SECT_KEY[temple.sect])}</span> : null}
             </div>
             <TempleBelongs temple={temple} t={t} />
             <p>{templeProse(locale, temple, 'summary')}</p>
@@ -803,7 +808,7 @@ function TempleSheet({
                 ))}
               </div>
             ) : (
-              <p className="note">{t('awaitingNote', { domain: temple.officialDomain })}</p>
+              <p className="note">{temple.tradition === 'jain' ? t('jainNoQuota') : t('awaitingNote', { domain: temple.officialDomain })}</p>
             )}
             {temple.flagship ? (
               <>

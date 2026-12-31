@@ -1,4 +1,5 @@
 import type { Temple } from '../types'
+import { JAIN_TIRTHS } from './jainTirths.ts'
 
 /** Date the booking rules below were last reviewed against official portals. */
 export const DATA_LAST_REVIEWED = '2026-12-27'
@@ -1158,6 +1159,7 @@ export const TEMPLES: Temple[] = [
     ],
     reviewedOn: '2026-12-27',
   },
+  ...JAIN_TIRTHS,
 ]
 
 export function getTemple(id: string): Temple | undefined {

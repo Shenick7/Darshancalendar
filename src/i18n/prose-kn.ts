@@ -1,7 +1,9 @@
 import type { LocaleProse } from './index'
+import { jainProseKn } from './prose-jain-kn.ts'
 
 export const proseKn: LocaleProse = {
   temples: {
+    ...jainProseKn,
     tirumala: {
       officialNote:
         'TTD ಯ ಕೋಟಾ ಸೂಚನೆಗಳು ಹೇಳುವಂತೆ, ttdevasthanams.ap.gov.in ನಲ್ಲಿ ಮಾತ್ರ ಬುಕ್ ಮಾಡಿ. ದರ್ಶನ ಅಥವಾ ಕೊಠಡಿಗಳನ್ನು ಭರವಸೆ ನೀಡುವ ಮಧ್ಯವರ್ತಿಗಳ ಬಗ್ಗೆ TTD ಎಚ್ಚರಿಸುತ್ತದೆ.',

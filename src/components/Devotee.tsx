@@ -18,6 +18,9 @@ import {
 } from '../i18n'
 import type { Temple, UpcomingQuota } from '../types'
 import { TempleSketch } from './TempleSketch'
+import { TraditionMotif } from './Icons'
+import { JainTirthGroups } from './JainTirths'
+import { initialFinderFilter, jainTirthCount } from '../lib/jainTirths'
 import { TrustBadge } from './TrustBadge'
 import { SourceLink } from './SourceLink'
 import { COLLECTIONS } from '../data/collections'
@@ -355,7 +358,7 @@ export function CheckedSources({ temple, now, locale, t }: { temple: Temple; now
 const POPULAR_IDS = ['tirumala', 'sabarimala', 'shirdi', 'vaishno-devi', 'kashi', 'guruvayur']
 
 
-type FinderFilter = 'all' | 'jyotirlinga' | 'char-dham'
+export type FinderFilter = 'all' | 'jyotirlinga' | 'char-dham' | 'jain'
 
 /** Home: a search box over the six most visited temples. Explore: every temple, with filters. */
 export function HomeFinder({
@@ -365,21 +368,25 @@ export function HomeFinder({
   mode = 'home',
 }: { onOpenTemple: (id: string) => void; mode?: 'home' | 'explore' } & I18nProps) {
   const [query, setQuery] = useState('')
-  const [filter, setFilter] = useState<FinderFilter>('all')
+  const [filter, setFilter] = useState<FinderFilter>(() => (mode === 'explore' ? initialFinderFilter() : 'all'))
   const results = useMemo(() => matchTemples(query, locale), [query, locale])
   const popular = POPULAR_IDS.map((id) => TEMPLES.find((temple) => temple.id === id)).filter((temple): temple is Temple => Boolean(temple))
   const everyone = [...popular, ...TEMPLES.filter((temple) => !POPULAR_IDS.includes(temple.id))]
   const base = query.trim() ? results : mode === 'home' ? popular : everyone
-  const inFilter = (id: string) => {
+  const inFilter = (temple: Temple) => {
     if (filter === 'all') return true
+    if (filter === 'jain') return temple.tradition === 'jain'
     const collection = COLLECTIONS.find((c) => c.id === filter)
-    return Boolean(collection?.members.some((member) => member.templeId === id))
+    return Boolean(collection?.members.some((member) => member.templeId === temple.id))
   }
-  const shown = mode === 'explore' ? base.filter((temple) => inFilter(temple.id)) : query.trim() ? base.slice(0, 6) : base
+  const shown = mode === 'explore' ? base.filter(inFilter) : query.trim() ? base.slice(0, 6) : base
+  // The Jain tirths view groups the tirths by state when nothing is typed.
+  const grouped = mode === 'explore' && filter === 'jain' && !query.trim()
   const filters: Array<{ id: FinderFilter; label: string }> = [
     { id: 'all', label: t('regionAll') },
     { id: 'jyotirlinga', label: t('colJyotiTitle') },
     { id: 'char-dham', label: t('colCharDhamTitle') },
+    { id: 'jain', label: t('jainTitle') },
   ]
   const inputId = mode === 'home' ? 'finder-input' : 'explore-input'
   return (
@@ -418,7 +425,9 @@ export function HomeFinder({
         </div>
       ) : null}
       {query.trim() && shown.length === 0 ? <p className="note">{t('finderNoMatch')}</p> : null}
-      <ul className="finder-results" aria-describedby={`${inputId}-hint`}>
+      {mode === 'explore' && filter === 'jain' ? <p className="jain-intro">{t('jainIntro')}</p> : null}
+      {grouped ? <JainTirthGroups temples={shown} onOpenTemple={onOpenTemple} locale={locale} t={t} /> : null}
+      <ul className="finder-results" aria-describedby={`${inputId}-hint`} hidden={grouped}>
         {shown.map((temple) => {
           const names = displayTempleName(locale, temple)
           return (
@@ -433,9 +442,19 @@ export function HomeFinder({
         })}
       </ul>
       {mode === 'home' && !query.trim() ? (
-        <a className="see-all finder-all" href="#/explore">
-          {t('seeAllTemples', { n: String(TEMPLES.length) })} ›
-        </a>
+        <>
+          <a className="see-all finder-all" href="#/explore">
+            {t('seeAllTemples', { n: String(TEMPLES.length) })} ›
+          </a>
+          <a className="jain-entry" href="#/explore?f=jain">
+            <TraditionMotif tradition="jain" label={t('motifJain')} />
+            <span>
+              <strong>{t('jainHomeLink', { n: String(jainTirthCount()) })}</strong>
+              <span className="muted small">{t('jainHomeSub')}</span>
+            </span>
+            <span aria-hidden="true">›</span>
+          </a>
+        </>
       ) : null}
     </section>
   )

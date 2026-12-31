@@ -1,7 +1,9 @@
 import type { LocaleNames } from './index'
+import { jainNamesKn } from './names-jain-kn.ts'
 
 export const namesKn: LocaleNames = {
   temples: {
+    ...jainNamesKn,
     tirumala: {
       short: 'ತಿರುಮಲ TTD',
       name: 'ತಿರುಮಲ ಶ್ರೀ ವೆಂಕಟೇಶ್ವರ ಸ್ವಾಮಿ ದೇವಾಲಯ (TTD)',
