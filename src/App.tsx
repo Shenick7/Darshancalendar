@@ -1,6 +1,7 @@
 import { Suspense, createContext, lazy, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { PilgrimagePlanner } from './components/PilgrimagePlanner'
+import { TripAddCard } from './components/TripAddCard'
 import { FestivalCalendar, TempleFestivals } from './components/Festivals'
 import { BookingRehearsal } from './components/BookingRehearsal'
 import { TrustBadge } from './components/TrustBadge'
@@ -862,7 +863,7 @@ function TempleSheet({
             <BeforeYouGo temple={temple} now={now} locale={locale} t={t} />
             <FamilyChecklist key={`fc-${temple.id}`} temple={temple} locale={locale} t={t} />
             {temple.flagship ? <TripMonthPlanner tirumala={temple} now={now} locale={locale} t={t} /> : null}
-            <PilgrimagePlanner now={now} locale={locale} t={t} />
+            <TripAddCard temple={temple} now={now} locale={locale} t={t} />
             <h3 className="section-title">{t('checklistTitle')}</h3>
             <ul>
               {templeChecklist(locale, temple).map((item) => (
@@ -1360,6 +1361,7 @@ export default function App() {
       {view === 'yatra' ? (
         <>
           <MyBookings now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
+          <PilgrimagePlanner now={now} locale={locale} t={t} />
           <MyTemples
             favourites={favourites}
             recent={recent}
