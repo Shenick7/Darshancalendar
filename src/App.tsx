@@ -62,6 +62,7 @@ import { quotaShareText, whatsappShareUrl, xShareUrl } from './lib/share'
 import { SITE_URL, templeUrl } from './lib/site'
 import { defaultTripMonthKey, planTirumalaTripMonth, tripMonthOptions } from './lib/tripPlanner'
 import { RELEASE_WINDOW_AFTER_MS, currentRelease, inReleaseWindow } from './lib/morning'
+import { PlanningTools } from './components/PlanningTools'
 import { verifyPortalInput } from './lib/verifyDomain'
 import type { CrowdLevel, DayCrowd, Temple, UpcomingQuota } from './types'
 import { MyTemples } from './components/MyTemples'
@@ -1066,14 +1067,14 @@ function TripMonthPlanner({ tirumala, now, locale, t }: { tirumala: Temple; now:
   )
 }
 
-function FakeSiteChecker({ onOpenTemple, locale, t }: { onOpenTemple: (id: string) => void } & I18n) {
+function FakeSiteChecker({ onOpenTemple, locale, t, id = "verify-site" }: { id?: string; onOpenTemple: (id: string) => void } & I18n) {
   const [input, setInput] = useState('')
   const result = useMemo(() => verifyPortalInput(input, TEMPLES), [input])
 
   return (
-    <section className="panel tool-panel" id="verify-site" aria-labelledby="verify-site-title">
+    <section className="panel tool-panel" id={id} aria-labelledby={id + "-title"}>
       <p className="brand-kicker">{t('checkerKicker')}</p>
-      <h2 className="section-title compact" id="verify-site-title">
+      <h2 className="section-title compact" id={id + "-title"}>
         {t('checkerTitle')}
       </h2>
       <p className="muted">{t('checkerIntro')}</p>
@@ -1372,6 +1373,9 @@ export default function App() {
         <>
           <BookingDueBanner now={now} locale={locale} t={t} />
           <HomeFinder onOpenTemple={setActiveId} locale={locale} t={t} />
+          <PlanningTools now={now} locale={locale} t={t} onOpenTemple={setActiveId}>
+            <FakeSiteChecker id="home-checker" onOpenTemple={setActiveId} locale={locale} t={t} />
+          </PlanningTools>
           <NextOpenings quotas={allUpcoming} now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
           {favourites.length > 0 || recent.length > 0 ? (
             <MyTemples
