@@ -159,6 +159,8 @@ function useNow(intervalMs = 1000): Date {
   return now
 }
 
+const SECT_KEY = { shwetambar: 'sectShwetambar', digambar: 'sectDigambar', both: 'sectBoth' } as const
+
 function motifLabel(t: Translator, tradition: Temple['tradition']): string {
   return t(
     tradition === 'vishnu'
@@ -177,7 +179,9 @@ function motifLabel(t: Translator, tradition: Temple['tradition']): string {
                   ? 'motifAyyappa'
                   : tradition === 'ganesha'
                     ? 'motifGanesha'
-                    : 'motifRama',
+                    : tradition === 'jain'
+                      ? 'motifJain'
+                      : 'motifRama',
   )
 }
 
@@ -707,6 +711,7 @@ function TempleSheet({
                   : t('officialDomainOnly', { domain: temple.officialDomain })}
               </span>
               {temple.flagship ? <span className="badge flagship">{t('flagshipShowcase')}</span> : null}
+              {temple.sect ? <span className="badge">{t(SECT_KEY[temple.sect])}</span> : null}
             </div>
             <TempleBelongs temple={temple} t={t} />
             <p>{templeProse(locale, temple, 'summary')}</p>
@@ -752,7 +757,7 @@ function TempleSheet({
             <p className="muted">{templeProse(locale, temple, 'officialNote')}</p>
             <div className="row">
               <a className="btn" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
-                {temple.domainUnconfirmed ? t('openListedSite') : t('openOfficialPortal')}
+                {temple.domainUnconfirmed ? t('openListedSite') : temple.tradition === 'jain' ? t('jainOpenOfficialPage') : t('openOfficialPortal')}
               </a>
               <a className="btn secondary" href={whatsappShareUrl(temple, quotas[0], now, locale)} target="_blank" rel="noopener noreferrer">
                 {t('whatsappShare')}
@@ -817,7 +822,7 @@ function TempleSheet({
                 ))}
               </div>
             ) : (
-              <p className="note">{t('awaitingNote', { domain: temple.officialDomain })}</p>
+              <p className="note">{temple.tradition === 'jain' ? t('jainNoQuota') : t('awaitingNote', { domain: temple.officialDomain })}</p>
             )}
             {temple.flagship ? (
               <>
@@ -882,11 +887,12 @@ function TempleSheet({
         ) : null}
 
         {locale !== 'en' ? <p className="muted">{t('detailsEnglishNote')}</p> : null}
-        <p className="note">{t('verifyFinalNote', { domain: temple.officialDomain })}</p>
+        {/* Jain tirths book no darshan online, so there is no release notice to verify and nothing to "book". */}
+        {temple.tradition === 'jain' ? null : <p className="note">{t('verifyFinalNote', { domain: temple.officialDomain })}</p>}
         <div className="sheet-actionbar">
           <TempleSound templeId={temple.id} t={t} />
           <a className="btn primary" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
-            {t('bookOn', { domain: temple.officialDomain })} ↗
+            {temple.tradition === 'jain' ? t('jainOfficialPage', { domain: temple.officialDomain }) : `${t('bookOn', { domain: temple.officialDomain })} ↗`}
           </a>
         </div>
       </aside>

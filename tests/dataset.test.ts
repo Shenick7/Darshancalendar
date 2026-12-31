@@ -7,8 +7,9 @@ import { loadLocale, translate } from '../src/i18n'
 import { fillTempleCounts } from '../scripts/prerender.mjs'
 
 describe('temple dataset integrity', () => {
-  it('contains 23 temples with Tirumala as the flagship', () => {
-    expect(TEMPLES).toHaveLength(23)
+  it('contains 23 temples and 22 Jain tirths, with Tirumala as the flagship', () => {
+    expect(TEMPLES).toHaveLength(45)
+    expect(TEMPLES.filter((temple) => temple.tradition === 'jain')).toHaveLength(22)
     expect(TEMPLES.filter((temple) => temple.flagship)).toHaveLength(1)
     expect(TEMPLES[0].id).toBe('tirumala')
   })
@@ -36,7 +37,9 @@ describe('temple dataset integrity', () => {
       expect(temple.nearestRail.trim().length).toBeGreaterThan(5)
       expect(temple.nearestAirport.trim().length).toBeGreaterThan(5)
       expect(temple.checklist.length).toBeGreaterThan(1)
-      expect(temple.quotas.length).toBeGreaterThan(0)
+      // Jain tirths book no darshan online, so they carry no quota rules; every other temple has one.
+      if (temple.tradition === 'jain') expect(temple.quotas).toEqual([])
+      else expect(temple.quotas.length).toBeGreaterThan(0)
     }
   })
 })

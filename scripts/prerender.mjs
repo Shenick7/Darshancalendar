@@ -230,6 +230,7 @@ export const GUIDE_SECTION_TITLES = {
   inside: 'What you will see',
   day: 'Daily timings and rituals',
   darshan: 'How darshan works',
+  yatra: 'The climb and yatra route',
   rules: 'Dress and temple rules',
   reach: 'Getting there',
   stay: 'Where to stay and eat',
@@ -240,7 +241,7 @@ export const GUIDE_SECTION_TITLES = {
   faq: 'Questions pilgrims ask',
 }
 
-const GUIDE_KIND_EN = { temple: 'temple site', government: 'government site' }
+const GUIDE_KIND_EN = { temple: 'temple site', government: 'government site', listed: 'site we list, not confirmed as the trust’s own' }
 
 /**
  * The full pilgrim guide for one temple: a contents list, then one section per topic.
@@ -249,7 +250,10 @@ const GUIDE_KIND_EN = { temple: 'temple site', government: 'government site' }
  */
 export function renderGuide(guide, temple, { walkthrough } = {}) {
   if (!guide?.sections?.length) return ''
-  const official = (src) => /^https:\/\//.test(src.url) && (src.kind === 'temple' || src.kind === 'government')
+  // 'listed' is the tirth's own-looking site we could not confirm: shown only when the page says so (domainUnconfirmed).
+  const official = (src) =>
+    /^https:\/\//.test(src.url) &&
+    (src.kind === 'temple' || src.kind === 'government' || (src.kind === 'listed' && temple.domainUnconfirmed && new URL(src.url).hostname.replace(/^www\./, '') === temple.officialDomain.replace(/^www\./, '')))
   const sections = guide.sections
     .map((sec) => ({ ...sec, sources: (sec.sources ?? []).filter(official) }))
     .filter((sec) => sec.sources.length && GUIDE_SECTION_TITLES[sec.id])
@@ -444,13 +448,13 @@ ${locale !== 'en' ? `<p class="orig-name" lang="en">${escapeHtml(temple.name)}</
 ${photoFigures(media, displayName, d)}
 <p>${escapeHtml(field('summary'))}</p>
 ${guide ? (locale === 'en' ? `<p class="guide-jump"><a href="#guide">Read the full pilgrim guide: timings, darshan, stay, access and more ↓</a></p>` : `<p class="guide-jump" lang="en"><a href="${templePath('en', temple.id)}#guide">Full pilgrim guide (in English) →</a></p>`) : ''}
-<p class="official"><a class="btn" href="${escapeHtml(temple.officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(tpl(temple.domainUnconfirmed ? 'guideListedSite' : 'guideBookOnly', { domain: temple.officialDomain }, `${temple.domainUnconfirmed ? 'Listed site, not confirmed as official' : 'Book only on the official portal'}: ${temple.officialDomain} ↗`))}</a></p>
+<p class="official"><a class="btn" href="${escapeHtml(temple.officialUrl)}" target="_blank" rel="noopener noreferrer">${temple.tradition === 'jain' && !temple.domainUnconfirmed ? escapeHtml(d('jainOfficialPage', 'Official page: {domain} ↗').split('{domain}').join(temple.officialDomain)) : escapeHtml(tpl(temple.domainUnconfirmed ? 'guideListedSite' : 'guideBookOnly', { domain: temple.officialDomain }, `${temple.domainUnconfirmed ? 'Listed site, not confirmed as official' : 'Book only on the official portal'}: ${temple.officialDomain} ↗`))}</a></p>
 <p>${escapeHtml(field('officialNote'))}</p>
 <p class="reviewed">${escapeHtml(tpl('guideReviewed', { date: temple.reviewedOn ? checkedLabel(temple.reviewedOn, locale) : lastReviewedLabel }, `Last checked ${temple.reviewedOn ? checkedLabel(temple.reviewedOn) : lastReviewedLabel}. Book only on the official portal above.`))}</p>
 ${sourceList(sources, d)}
 
 <h2>${escapeHtml(tpl('guideQuotaStatus', {}, 'Darshan quota status'))}</h2>
-${quotas}
+${quotas || (temple.tradition === 'jain' ? `<p>${escapeHtml(d('jainNoQuota', 'No official page we read lists an online darshan quota for this tirth. Rooms and puja are arranged with the tirth, as the notes below say.'))}</p>` : '')}
 
 ${renderHillAlerts(hillAlerts, { t: (key) => dict?.[key] ?? enDict?.[key] ?? key, checkedOn: alertsCheckedOn, locale })}
 ${renderOfficialUpdates(updates, { t: (key) => dict?.[key] ?? enDict?.[key] ?? key, locale })}
@@ -542,11 +546,14 @@ export function renderTemplesIndex(temples, { lastReviewedLabel, locale = 'en', 
   const canonical = `${SITE_URL}${templesIndexPath(locale)}`
   const title = tpl('guideIndexTitle', { count: temples.length }, '{count} Temple Darshan Guides — Quota Status & Official Portals | Darshan Slot')
   const description = tpl('guideIndexBody', { date: lastReviewedLabel, count: temples.length }, 'Readable guides for {count} major Indian shrines: darshan quota status, dress code, ID rules and verified official booking portals. Independent; no agents, no ticket sales.')
-  const items = temples
-    .map(
-      (t) => `<li><a href="${templePath(locale, t.id)}"><strong>${escapeHtml(names?.temples?.[t.id]?.short ?? t.shortName)}</strong></a> — ${escapeHtml(names?.temples?.[t.id]?.place ?? `${t.city}, ${t.state}`)} · ${escapeHtml(t.officialDomain)}</li>`,
-    )
-    .join('\n')
+  const item = (t) =>
+    `<li><a href="${templePath(locale, t.id)}"><strong>${escapeHtml(names?.temples?.[t.id]?.short ?? t.shortName)}</strong></a> — ${escapeHtml(names?.temples?.[t.id]?.place ?? `${t.city}, ${t.state}`)} · ${escapeHtml(t.officialDomain)}</li>`
+  const items = temples.filter((t) => t.tradition !== 'jain').map(item).join('\n')
+  // Jain tirths get their own list, so the section is easy to find without JavaScript.
+  const jain = temples.filter((t) => t.tradition === 'jain')
+  const jainBlock = jain.length
+    ? `\n<h2 id="jain-tirths">${escapeHtml(dict?.jainTitle ?? 'Jain tirths')}</h2>\n<p>${escapeHtml(dict?.jainIntro ?? 'Popular Jain tirths and derasars, Shwetambar and Digambar. Every fact comes from the tirth’s own trust page or a government page.')}</p>\n<ul class="index-list">${jain.map(item).join('\n')}</ul>`
+    : ''
   return `${head({ title, description, canonical, locale, alternates: hreflangLinks((l) => templesIndexPath(l)) })}
 <body>
 <a class="skip" href="#main">${escapeHtml(dict?.skipToMain ?? 'Skip to content')}</a>
@@ -555,7 +562,7 @@ export function renderTemplesIndex(temples, { lastReviewedLabel, locale = 'en', 
 <main id="main">
 <h1>${escapeHtml(tpl('guideIndexHeading', {}, 'Temple darshan guides'))}</h1>
 <p>${escapeHtml(tpl('guideIndexBody', { date: lastReviewedLabel, count: temples.length }, `Quota status, dress code, ID rules and the verified official booking portal for ${temples.length} major Indian shrines. Rules last reviewed ${lastReviewedLabel}.`))}</p>
-<ul class="index-list">${items}</ul>
+<ul class="index-list">${items}</ul>${jainBlock}
 </main>
 <footer><p>${escapeHtml(tpl('guideDisclaimer', {}, DISCLAIMER))}</p></footer>
 </body>

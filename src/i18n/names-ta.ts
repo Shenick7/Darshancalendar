@@ -1,7 +1,9 @@
 import type { LocaleNames } from './index'
+import { jainNamesTa } from './names-jain-ta.ts'
 
 export const namesTa: LocaleNames = {
   temples: {
+    ...jainNamesTa,
     tirumala: {
       short: 'திருமலை TTD',
       name: 'திருமலை ஸ்ரீ வெங்கடேஸ்வர சுவாமி கோயில் (TTD)',
