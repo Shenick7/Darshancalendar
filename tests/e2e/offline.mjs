@@ -43,6 +43,7 @@ async function shot(page, name) {
   if (SHOTS) await page.screenshot({ path: join(SHOTS, `${name}.png`) })
 }
 async function axe(page) {
+  await page.waitForTimeout(700) // the sheet fades in; checking mid-fade reports false contrast failures
   await page.evaluate(axeSource)
   const violations = await page.evaluate(async () => (await window.axe.run(document)).violations)
   return violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' ; ')}`)
