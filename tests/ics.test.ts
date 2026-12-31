@@ -11,6 +11,7 @@ import {
 } from '../src/lib/ics'
 import { formatCountdown, istWallTimeToUtc } from '../src/lib/ist'
 import { upcomingForTemple } from '../src/lib/quota'
+import { reportedTemple } from './fixtures/reported'
 
 describe('ICS reminder generator', () => {
   it('writes a valid calendar with a 15-minute alarm before 10:00 AM IST', () => {
@@ -40,7 +41,7 @@ describe('ICS reminder generator', () => {
 
   it('labels a press-reported date Reported, never Expected, in the reminder and Google link', () => {
     const now = istWallTimeToUtc(2026, 12, 25, 20, 0)
-    const quota = upcomingForTemple(getTemple('sabarimala')!, now).find((item) => item.ruleId === 'sabarimala-makara-1')
+    const quota = upcomingForTemple(reportedTemple, now).find((item) => item.ruleId === 'sabarimala-makara-1')
     expect(quota?.sourceKind).toBe('news-report')
     const ics = buildQuotaIcs(quota!, now)
     expect(ics).toContain('SUMMARY:Reported:')

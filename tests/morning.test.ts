@@ -12,6 +12,7 @@ import {
   releasePhase,
   toggleChecklist, releaseWording } from '../src/lib/morning'
 import { upcomingForTemple } from '../src/lib/quota'
+import { reportedTemple } from './fixtures/reported'
 
 const ttd = getTemple('tirumala')!
 
@@ -70,7 +71,7 @@ describe('release-day wording follows the trust label', () => {
 
   it('labels today\'s Sabarimala Virtual-Q opening as Reported', () => {
     const now = new Date('2026-12-26T02:30:00Z')
-    const sabari = upcomingQuotas([getTemple('sabarimala')!], now).find((quota) => quota.ruleId === 'sabarimala-makara-1')!
+    const sabari = upcomingQuotas([reportedTemple], now).find((quota) => quota.ruleId === 'sabarimala-makara-1')!
     expect(releaseWording(sabari.sourceKind).lead).toBe('Reported')
   })
 })

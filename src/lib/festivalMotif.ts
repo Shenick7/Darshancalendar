@@ -2,9 +2,7 @@
 export type FestivalMotif = 'jyothi' | 'shivaratri' | 'holi' | 'sankranti' | 'harvest' | 'diyas' | 'wheel' | 'garland'
 
 const MOTIF_BY_FESTIVAL: Record<string, FestivalMotif> = {
-  sabarimalaReopen: 'jyothi',
   makaravilakku: 'jyothi',
-  srisailamSankranti: 'sankranti',
   mahaShivaratri: 'shivaratri',
   holi: 'holi',
   vaisakhi: 'harvest',

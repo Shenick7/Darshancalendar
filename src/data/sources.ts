@@ -2,8 +2,8 @@ import type { SourceRef } from './devotee'
 
 /**
  * Where each temple's facts on this site come from, and the day each page was last read.
- * Official pages (the temple, its trust or a government site) come first; press reports are
- * used only where no official page covers a fact, and show as "press report".
+ * Official pages only: the temple, its trust or a government site. News reports, broadcasters
+ * and blogs are not used (owner's rule, 31 Dec 2026). A fact no official page states is left out.
  *
  * scripts/check-sources.mjs reads this list every day (GitHub Actions), fingerprints each
  * page and opens an issue when one changes or a check date gets old. It never edits the site.
@@ -25,18 +25,8 @@ export const TEMPLE_SOURCES: Record<string, SourceRef[]> = {
     { label: 'TTD, Sarva Darshan', url: 'https://tirumala.org/Sarvadarshanam.aspx', kind: 'temple', checkedOn: C },
   ],
   ayodhya: [
-    {
-      label: 'DD News, winter darshan timings',
-      url: 'https://ddnews.gov.in/en/ayodhya-ram-temple-revises-darshan-timings-from-november-1/',
-      kind: 'government',
-      checkedOn: D,
-    },
-    {
-      label: 'ANI, Oct 2026 (pass booking changes)',
-      url: 'https://www.newkerala.com/news/a/ram-temple-trust-extends-sugam-darshan-pass-booking-778.htm',
-      kind: 'press',
-      checkedOn: D,
-    },
+    { label: 'Shri Ram Janmbhoomi Teerth Kshetra, About the Trust', url: 'https://srjbtkshetra.org/about/', kind: 'temple', checkedOn: C },
+    { label: 'District Ayodhya, how to reach', url: 'https://ayodhya.nic.in/how-to-reach/', kind: 'government', checkedOn: C },
   ],
   kashi: [
     { label: 'Kashi Vishwanath Trust, Mangala Aarti booking', url: 'https://shrikashivishwanath.org/frontend/home/poojadetail/c1M2MS9DUG1ydzZQVVFqT0w0SVNydz09', kind: 'temple', checkedOn: C },
@@ -52,18 +42,6 @@ export const TEMPLE_SOURCES: Record<string, SourceRef[]> = {
   mahakal: [
     { label: 'MP Tourism, Mahakaleshwar Temple', url: 'https://www.mptourism.com/mahakaleshwar-jyotirlinga-temple-ujjain-mp.html', kind: 'government', checkedOn: C },
     { label: 'MP Tourism, Bhasma Aarti', url: 'https://www.mptourism.com/bhasm-aarti-at-mahakaleshwar-and-ujjain.html', kind: 'government', checkedOn: C },
-    {
-      label: 'Dainik Jagran, Apr 2026 (Bhasma Aarti booking)',
-      url: 'https://english.dainikjagranmpcg.com/states/madhya-pradesh/mahakal-temple-bhasma-aarti-booking-goes-fully-online/article-16883',
-      kind: 'press',
-      checkedOn: D,
-    },
-    {
-      label: 'IANS in The Hans India, 19 Dec 2026 (New Year VIP darshan)',
-      url: 'https://www.thehansindia.com/news/national/no-vip-darshan-at-ujjain-mahakal-temple-during-christmas-new-year-holiday-period-1153358',
-      kind: 'press',
-      checkedOn: D,
-    },
   ],
   shirdi: [
     { label: 'Sansthan portal FAQ', url: 'https://online.sai.org.in/app/footer/FAQs.html', kind: 'temple', checkedOn: C },
@@ -87,12 +65,6 @@ export const TEMPLE_SOURCES: Record<string, SourceRef[]> = {
     { label: 'Pathanamthitta District Administration, press notes', url: 'https://sabariportaldcpta.in/press.php', kind: 'government', checkedOn: C },
     { label: 'Kerala Tourism, Sabarimala rituals', url: 'https://www.keralatourism.org/sabarimala/rituals', kind: 'government', checkedOn: C },
     { label: 'Kerala Police, Sabarimala pilgrim system', url: 'https://keralapolice.gov.in/page/sabarimala-pilgrim-management-system', kind: 'government', checkedOn: C },
-    {
-      label: 'Kerala Kaumudi, 22 Dec 2026 (Virtual-Q release)',
-      url: 'https://keralakaumudi.com/kerala/general/sabarimala-makaravilakku-virtual-booking-30000-slots-1840025',
-      kind: 'press',
-      checkedOn: D,
-    },
   ],
   guruvayur: [
     {
@@ -130,12 +102,7 @@ export const TEMPLE_SOURCES: Record<string, SourceRef[]> = {
     { label: 'Madurai district, Meenakshi temple', url: 'https://madurai.nic.in/tourist-place/sri-meenakshi-sundareswarar-temple/', kind: 'government', checkedOn: C },
   ],
   srisailam: [
-    {
-      label: 'The Hans India, 26 Dec 2026 (January 2027 tickets)',
-      url: 'https://www.thehansindia.com/news/cities/kurnool/srisailam-tickets-open-for-jan-2027-1155878',
-      kind: 'press',
-      checkedOn: D,
-    },
+    { label: 'AP Endowments, Srisailam page', url: 'https://tms.ap.gov.in/SSLBMS/cnt/index', kind: 'government', checkedOn: C },
     { label: 'AP Endowments, Srisailam guidelines', url: 'https://tms.ap.gov.in/SSLBMS/cnt/GeneralInfo', kind: 'government', checkedOn: C },
     { label: 'Incredible India, Srisailam Temple', url: 'https://www.incredibleindia.gov.in/en/andhra-pradesh/kurnool/srisailam-temple', kind: 'government', checkedOn: C },
   ],
@@ -146,18 +113,6 @@ export const TEMPLE_SOURCES: Record<string, SourceRef[]> = {
   jagannath: [
     { label: 'Odisha Tourism, religious sites advisory', url: 'https://pbdindia.gov.in/religious-sites-advisory', kind: 'government', checkedOn: C },
     { label: 'Incredible India, Sri Jagannath Temple', url: 'https://incredibleindia.gov.in/en/odisha/puri/sri-jagannath-temple', kind: 'government', checkedOn: C },
-    {
-      label: 'PTI in ThePrint (dress code from 1 Jan 2024)',
-      url: 'https://theprint.in/india/shorts-ripped-jeans-skirts-not-allowed-in-puris-jagannath-temple-as-dress-code-comes-into-force/1907294',
-      kind: 'press',
-      checkedOn: D,
-    },
-    {
-      label: 'OdishaTV, 25 Dec 2026 (New Year darshan)',
-      url: 'https://odishatv.in/odisha/puri-srimandir-gears-up-for-new-year-rush-special-darshan-arrangements-from-dec-31-to-jan-3-12946907',
-      kind: 'press',
-      checkedOn: D,
-    },
   ],
   siddhivinayak: [
     { label: 'Siddhivinayak Temple Trust, schedule', url: 'https://www.siddhivinayak.org/temple-schedule/', kind: 'temple', checkedOn: C },
@@ -180,12 +135,6 @@ export const TEMPLE_SOURCES: Record<string, SourceRef[]> = {
   ],
   'kedarnath-badrinath': [
     { label: 'Uttarakhand registration portal', url: 'https://registrationandtouristcare.uk.gov.in', kind: 'government', checkedOn: D },
-    {
-      label: 'All India Radio, 11 Nov 2026 (Kedarnath winter closing)',
-      url: 'https://newsonair.gov.in/kedarnath-and-yamunotri-dhams-to-close-for-winter-today/',
-      kind: 'government',
-      checkedOn: D,
-    },
     { label: 'BKTC, other temples (winter seats)', url: 'https://badrinath-kedarnath.gov.in/other-temples/Other-Temples.aspx', kind: 'government', checkedOn: C },
     { label: 'Garhwal Commissioner, Kedarnath', url: 'https://garhwal.uk.gov.in/kedarnath/', kind: 'government', checkedOn: C },
     { label: 'Uttarakhand portal, Kedarnath details', url: 'https://registrationandtouristcare.uk.gov.in/dham_detail.php?dham=Mw%3D%3D', kind: 'government', checkedOn: C },
@@ -207,15 +156,10 @@ export const TEMPLE_SOURCES: Record<string, SourceRef[]> = {
     { label: 'Shri Omkareshwar Temple Trust, FAQ', url: 'https://shriomkareshwar.org/FAQ.aspx', kind: 'temple', checkedOn: D },
   ],
   amarnath: [
+    { label: 'Shrine Board, useful information and tips', url: 'https://www.jksasb.nic.in/information_tips.html', kind: 'government', checkedOn: C },
     { label: 'Shrine Board, yatra advisory', url: 'https://jksasb.nic.in/Yatra-Advisory.html', kind: 'government', checkedOn: C },
     { label: 'Shrine Board, how to reach', url: 'https://jksasb.nic.in/how_to_reach.html', kind: 'government', checkedOn: C },
     { label: 'Shri Amarnathji Shrine Board', url: 'https://jksasb.nic.in', kind: 'government', checkedOn: D },
-    {
-      label: 'All India Radio, Apr 2026 (registration rules)',
-      url: 'https://newsonair.gov.in/advance-registration-for-amarnath-yatra-to-begin-from-april-15',
-      kind: 'government',
-      checkedOn: D,
-    },
   ],
 }
 

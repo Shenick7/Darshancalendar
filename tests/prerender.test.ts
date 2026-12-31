@@ -6,6 +6,7 @@ import { ITEMLIST_PLACEHOLDER, cadenceLabel, renderHomeFallback, renderItemList,
 import { proseHi } from '../src/i18n/prose-hi'
 import { readFileSync } from 'node:fs'
 import { getTemple } from '../src/data/temples'
+import { reportedTemple } from './fixtures/reported'
 
 describe('prerendered temple pages', () => {
   it('every temple page is readable without JS: name, official link, disclaimer, reviewed date', () => {
@@ -40,8 +41,7 @@ describe('prerendered temple pages', () => {
   })
 
   it('a passed fixed window is labelled passed, not upcoming', () => {
-    const sabarimala = TEMPLES.find((t) => t.id === 'sabarimala')!
-    const rule = sabarimala.quotas.find((q) => q.id === 'sabarimala-makara-1')!
+    const rule = reportedTemple.quotas.find((q) => q.id === 'sabarimala-makara-1')!
     expect(statusLabel(rule, new Date('2026-12-27T00:00:00Z'))).toContain('has passed')
     expect(statusLabel(rule, new Date('2026-12-25T00:00:00Z'))).toContain('not yet an official announcement')
     expect(cadenceLabel(rule)).toContain('26 December 2026')
