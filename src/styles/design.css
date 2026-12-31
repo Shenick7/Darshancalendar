@@ -104,3 +104,10 @@ body { font-size: var(--t-md); }
 @media (min-width: 720px) {
   .hero-art { height: auto; aspect-ratio: 360 / 200; max-width: 720px; margin: 8px auto 0; border-radius: var(--r-lg, 20px); }
 }
+
+/* Sacred Midnight: the older dark theme fills every .btn with maroon, which turned the quieter
+   "secondary" buttons solid too. Keep them outlined, so each card has one clear main action. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .btn.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line-gold); }
+}
+:root[data-theme="dark"] .btn.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line-gold); }
