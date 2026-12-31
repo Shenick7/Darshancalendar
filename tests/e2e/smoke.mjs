@@ -55,7 +55,7 @@ async function axe(page) {
 await check('home: no JS errors and no horizontal overflow at 390, 768 and 1440 px', async () => {
   for (const width of [390, 768, 1440]) {
     const { page, context, errors } = await openPage('/', { width })
-    await page.getByRole('heading', { name: 'Quota release calendar' }).waitFor()
+    await page.locator('.app-nav').first().waitFor()
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     assert(errors.length === 0, `console errors at ${width}px: ${errors.join(' | ')}`)
     assert(overflow <= 0, `horizontal overflow of ${overflow}px at ${width}px`)
@@ -90,24 +90,28 @@ await check('keyboard: first Tab lands on the skip link, which moves focus to ma
   await context.close()
 })
 
-await check('calendar: month view, day selection, filters and awaiting state', async () => {
-  const { page, context, errors } = await openPage('/')
+await check('opening calendar: 30 days, only confirmed dates on a day, filters and undated lists', async () => {
+  const { page, context, errors } = await openPage('/#/calendar')
   const cal = page.locator('#calendar')
-  await cal.getByRole('button', { name: 'Month' }).click()
-  // Move forward until a month has a release day, at most 3 months.
-  let dayButtons = cal.locator('button.day-btn')
-  for (let i = 0; i < 3 && (await dayButtons.count()) === 0; i += 1) await cal.getByRole('button', { name: 'Next month' }).click()
-  assert((await dayButtons.count()) > 0, 'no release days found in month view')
-  await dayButtons.first().click()
-  assert((await dayButtons.first().getAttribute('aria-pressed')) === 'true', 'day not selected')
-  assert((await cal.locator('.release-day').count()) === 1, 'selected day did not filter the list')
-  await cal.getByRole('button', { name: 'Upcoming' }).click()
-  await cal.getByLabel('Temple').selectOption('ayodhya')
-  assert(await cal.getByText('Awaiting official announcement. This temple has not published').isVisible(), 'no awaiting state for Ayodhya')
-  await cal.getByLabel('Temple').selectOption('tirumala')
-  assert((await cal.locator('.release-row').count()) >= 8, 'Tirumala releases missing')
+  await cal.getByRole('heading', { name: 'Booking openings calendar' }).waitFor()
+  const windowDays = await cal.locator('.opening-grid td > .day-plain, .opening-grid td > .day-btn').count()
+  assert(windowDays === 30, `expected 30 window days, got ${windowDays}`)
   const badges = await cal.locator('.release-row .trust').allInnerTexts()
-  assert(badges.every((b) => /Expected|Reported|Confirmed/.test(b)), 'status shown without words')
+  assert(badges.every((b) => /Confirmed/.test(b)), 'a date not confirmed by the temple was placed on a day')
+  const dayButtons = cal.locator('button.day-btn')
+  if ((await dayButtons.count()) > 0) {
+    await dayButtons.first().click()
+    assert((await dayButtons.first().getAttribute('aria-pressed')) === 'true', 'day not selected')
+    assert((await cal.locator('.release-day').count()) === 1, 'selected day did not filter the list')
+  } else {
+    assert(await cal.getByText('No temple has published an opening date').isVisible(), 'empty confirmed state missing')
+  }
+  await cal.getByLabel('Temple').selectOption('tirumala')
+  const tirumala = (await cal.locator('.release-row').count()) + (await cal.locator('.opening-list li').count())
+  assert(tirumala >= 8, `Tirumala openings missing (${tirumala})`)
+  await cal.getByLabel('Temple').selectOption('ayodhya')
+  await cal.locator('details.awaiting summary').click()
+  assert(await cal.locator('details.awaiting li').first().isVisible(), 'no undated entry for Ayodhya')
   assert(errors.length === 0, errors.join(' | '))
   await context.close()
 })
@@ -243,12 +247,14 @@ await check('navigation: every internal link resolves (no 404s)', async () => {
   }
 })
 
-await check('accessibility: no serious or critical axe violations (home, calendar month view, temple guide)', async () => {
+await check('accessibility: no serious or critical axe violations (home, opening calendar, temple guide)', async () => {
   const { page, context } = await openPage('/')
   const home = await axe(page)
-  await page.locator('#calendar').getByRole('button', { name: 'Month' }).click()
-  const month = await axe(page)
   await context.close()
+  const calendar = await openPage('/#/calendar')
+  await calendar.page.locator('#calendar').waitFor()
+  const month = await axe(calendar.page)
+  await calendar.context.close()
   const guide = await openPage('/temple/kashi/')
   const temple = await axe(guide.page)
   await guide.context.close()
