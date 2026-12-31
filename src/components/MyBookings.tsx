@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react'
 import { TEMPLES, getTemple } from '../data/temples'
-import { displayTempleName, intlTag, type I18nProps, type Translator } from '../i18n'
+import { displayTempleName, intlTag, type DictKey, type I18nProps, type Translator } from '../i18n'
 import {
   BOOKING_KINDS,
   NOTE_MAX,
@@ -320,7 +320,9 @@ function BookingCard({
 export function MyBookings({ now, onOpenTemple, locale, t }: { now: Date; onOpenTemple: (id: string) => void } & I18nProps) {
   const [bookings, setBookings] = useBookings()
   const [editing, setEditing] = useState<string | 'new' | null>(null)
-  const [notice, setNotice] = useState('')
+  // Kept as label keys, so a language change mid-visit shows the notice in the new language.
+  const [notice, setNotice] = useState<Array<{ key: DictKey; vars?: Record<string, number> }>>([])
+  const say = (key: DictKey, vars?: Record<string, number>) => setNotice([{ key, vars }])
   const fileInput = useRef<HTMLInputElement>(null)
   const addButton = useRef<HTMLButtonElement>(null)
   const { upcoming, past } = splitBookings(bookings, now)
@@ -329,26 +331,26 @@ export function MyBookings({ now, onOpenTemple, locale, t }: { now: Date; onOpen
     const id = editing && editing !== 'new' ? editing : newBookingId()
     setBookings((current) => upsertBooking(current, { ...draft, id }))
     setEditing(null)
-    setNotice(t('bkSaved'))
+    say('bkSaved')
     window.setTimeout(() => addButton.current?.focus(), 0)
   }
 
   const remove = (id: string) => {
     setBookings((current) => removeBooking(current, id))
-    setNotice(t('bkDeleted'))
+    say('bkDeleted')
     window.setTimeout(() => addButton.current?.focus(), 0)
   }
 
   const exportCopy = async () => {
     const content = exportBookings(bookings)
     const name = exportFileName()
-    setNotice('')
+    setNotice([])
     try {
       const file = new File([content], name, { type: 'application/json' })
       const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean }
       if (typeof nav.share === 'function' && nav.canShare?.({ files: [file] })) {
         await nav.share({ files: [file], title: t('bkTitle') })
-        setNotice(t('bkExported'))
+        say('bkExported')
         return
       }
     } catch (error) {
@@ -356,27 +358,26 @@ export function MyBookings({ now, onOpenTemple, locale, t }: { now: Date; onOpen
       /* sharing not possible: fall back to a download */
     }
     downloadFile(content, name, 'application/json')
-    setNotice(t('bkExported'))
+    say('bkExported')
   }
 
   const importCopy = async (file: File | undefined) => {
     if (!file) return
     if (file.size > 512 * 1024) {
-      setNotice(t('bkImportBad'))
+      say('bkImportBad')
       return
     }
     const text = await file.text()
     const result = importBookings(bookings, text, TEMPLES)
     if (result.invalid) {
-      setNotice(t('bkImportBad'))
+      say('bkImportBad')
       return
     }
     setBookings(result.bookings)
-    setNotice(
-      [t('bkImported', { added: result.added, updated: result.updated }), result.skipped ? t('bkImportSkipped', { n: result.skipped }) : '']
-        .filter(Boolean)
-        .join(' '),
-    )
+    setNotice([
+      { key: 'bkImported', vars: { added: result.added, updated: result.updated } },
+      ...(result.skipped ? [{ key: 'bkImportSkipped' as const, vars: { n: result.skipped } }] : []),
+    ])
   }
 
   const editingBooking = editing && editing !== 'new' ? bookings.find((booking) => booking.id === editing) : undefined
@@ -413,9 +414,9 @@ export function MyBookings({ now, onOpenTemple, locale, t }: { now: Date; onOpen
         </button>
       )}
 
-      {notice ? (
+      {notice.length > 0 ? (
         <p className="muted small bk-notice" role="status">
-          {notice}
+          {notice.map((item) => t(item.key, item.vars)).join(' ')}
         </p>
       ) : null}
 
