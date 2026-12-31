@@ -67,6 +67,7 @@ import type { CrowdLevel, DayCrowd, Temple, UpcomingQuota } from './types'
 import { MyTemples } from './components/MyTemples'
 import { RECENT_KEY, pushRecent, readIdList } from './lib/myTemples'
 import { SheetTabs, type SheetTab } from './components/SheetTabs'
+import { GivingPanel } from './components/GivingPanel'
 import { ThemeToggle } from './components/ThemeToggle'
 import { TempleBelongs } from './components/TempleBelongs'
 import { OfficialUpdates } from './components/OfficialUpdates'
@@ -78,10 +79,15 @@ import { SacredCollections } from './components/SacredCollections'
 import { AppNav } from './components/AppNav'
 import { BookingDueBanner } from './components/BookingDueBanner'
 import { MyBookings } from './components/MyBookings'
+import { OfflineComputedNote, OfflinePackCard, OfflineSheetNote, SavedPacksList } from './components/OfflinePack'
+import { useOfflinePacks, useOnline } from './lib/useOfflinePacks'
+import { browserDeps, offlineSupported, refreshIfOutdated } from './lib/offlinePack'
 import { viewFromHash, type View } from './lib/views'
 
 /** Only needed when someone prints. Fetched when a temple panel opens, so it is cached for offline use. */
 const loadVisitSheet = () => import('./components/VisitSheet')
+// Trust stays and what-to-carry rules: only fetched when the Visit tab opens.
+const StayAndDress = lazy(() => import('./components/StayAndDress').then((m) => ({ default: m.StayAndDress })))
 type VisitSheetProps = Parameters<typeof import('./components/VisitSheet').VisitSheet>[0]
 function VisitSheetUnavailable({ onDone }: VisitSheetProps) {
   // Offline and never fetched: close quietly instead of breaking the page.
@@ -605,6 +611,9 @@ function TempleSheet({
   const quotas = upcomingForTemple(temple, now)
   const checks = portalChecks(temple)
   const dressRule = dressRuleFor(temple.id)
+  // Photos load from Wikimedia, so offline the drawn sketch stands in for them.
+  const online = useOnline()
+  const offlineSaved = Boolean(useOfflinePacks().packs[temple.id])
   const sheetRef = useRef<HTMLElement>(null)
   const onCloseRef = useRef(onClose)
   const [copied, setCopied] = useState(false)
@@ -692,10 +701,11 @@ function TempleSheet({
           </button>
         </div>
         <SheetTabs current={tab} onChange={changeTab} t={t} />
+        <OfflineSheetNote temple={temple} now={now} locale={locale} t={t} />
 
         {tab === 'overview' ? (
           <div role="tabpanel" id="sheet-panel-overview" aria-labelledby="sheet-tab-overview" className="sheet-panel">
-            {TEMPLE_MEDIA[temple.id]?.photos.length ? (
+            {online && TEMPLE_MEDIA[temple.id]?.photos.length ? (
               <TemplePhotos templeId={temple.id} name={native.name} t={t} />
             ) : (
               <TempleSketch templeId={temple.id} className="sheet-sketch" />
@@ -731,6 +741,7 @@ function TempleSheet({
               </button>
             ) : null}
             <TodayAtGlance temple={temple} now={now} locale={locale} t={t} />
+            <OfflineComputedNote t={t} />
             <LiveNow temple={temple} now={now} locale={locale} t={t} />
             <div className="quick-facts">
               <div className="check">
@@ -774,6 +785,10 @@ function TempleSheet({
               <a className="btn secondary" href={locale === 'en' ? `/temple/${temple.id}/` : `/${locale}/temple/${temple.id}/`}>
                 {t('templeGuidePage')}
               </a>
+              <button className="btn secondary" type="button" onClick={() => changeTab('visit')}>
+                <span className="btn-icon" aria-hidden="true">{offlineSaved ? '✓' : '📥'}</span>
+                {offlineSaved ? t('opOverviewSaved') : t('opOverviewSave')}
+              </button>
               <button className="btn secondary" type="button" onClick={() => setPrinting(true)} aria-describedby="print-hint">
                 <span className="btn-icon" aria-hidden="true">🖨</span>
                 {t('printVisitSheet')}
@@ -854,18 +869,23 @@ function TempleSheet({
               <p>{templeProse(locale, temple, 'bookingNotes')}</p>
             </div>
             <BookingRehearsal key={`rh-${temple.id}`} temple={temple} quotas={quotas} now={now} locale={locale} t={t} />
+            <GivingPanel temple={temple} templeName={native.short} t={t} />
             <FakeSiteChecker onOpenTemple={onOpenTemple} locale={locale} t={t} />
           </div>
         ) : null}
 
         {tab === 'visit' ? (
           <div role="tabpanel" id="sheet-panel-visit" aria-labelledby="sheet-tab-visit" className="sheet-panel">
+            <OfflinePackCard temple={temple} now={now} locale={locale} t={t} />
             {dressRule ? (
               <>
                 <h3 className="section-title">{t('whatToWearTitle')}</h3>
                 <DressCodeCard rule={dressRule} temple={temple} locale={locale} t={t} />
               </>
             ) : null}
+            <Suspense fallback={null}>
+              <StayAndDress temple={temple} locale={locale} t={t} />
+            </Suspense>
             <FamilySheet key={`fs-${temple.id}`} temple={temple} locale={locale} t={t} />
             <FirstVisit temple={temple} locale={locale} t={t} />
             <BeforeYouGo temple={temple} now={now} locale={locale} t={t} />
@@ -1221,6 +1241,16 @@ export default function App() {
       window.removeEventListener('offline', update)
     }
   }, [])
+  // Saved offline packs follow the site: on an online visit after a deploy, refresh them quietly.
+  useEffect(() => {
+    if (!isOnline || !offlineSupported()) return
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+    if (saveData) return
+    const timer = window.setTimeout(() => {
+      void refreshIfOutdated(browserDeps()).catch(() => undefined)
+    }, 5000)
+    return () => window.clearTimeout(timer)
+  }, [isOnline])
   const [activeId, setActiveIdState] = useState<string | null>(templeFromUrl)
   const [view, setView] = useState<View>(() => viewFromHash(window.location.hash))
   useEffect(() => {
@@ -1369,6 +1399,7 @@ export default function App() {
       {view === 'yatra' ? (
         <>
           <MyBookings now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
+          <SavedPacksList now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
           <MyTemples
             favourites={favourites}
             recent={recent}

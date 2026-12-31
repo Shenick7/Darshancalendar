@@ -13,7 +13,7 @@
  * They never print a computed "next opening" date, which would go stale
  * in cached HTML and could be mistaken for an official announcement.
  */
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
@@ -877,6 +877,43 @@ export function fillTempleCounts(html, count) {
     .replace(/(data-i18n="navTemples">)\d+ temples/g, `$1${count} temples`)
 }
 
+/**
+ * The file list behind "Save for offline" (src/lib/offlinePack.ts), from Vite's build manifest.
+ * shell: the page and every chunk that is not one temple's guide or one language's text.
+ * temples: each temple's guide chunk and its static guide pages. locales: each language's chunks.
+ */
+export function buildOfflineManifest(viteManifest, templeIds, locales) {
+  const chunkFiles = (key, seen = new Set()) => {
+    const entry = viteManifest[key]
+    if (!entry || seen.has(key)) return []
+    seen.add(key)
+    const own = [entry.file, ...(entry.css ?? []), ...(entry.assets ?? [])].map((f) => `/${f}`)
+    return [...own, ...(entry.imports ?? []).flatMap((k) => chunkFiles(k, seen))]
+  }
+  const entryKey = Object.keys(viteManifest).find((k) => viteManifest[k].isEntry)
+  if (!entryKey) throw new Error('Vite manifest has no entry')
+  const guideKey = (id) => `src/data/guides/${id}.ts`
+  const localeKeys = (l) => [`src/i18n/${l}.ts`, `src/i18n/names-${l}.ts`, `src/i18n/prose-${l}.ts`]
+  const special = new Set([...templeIds.map(guideKey), ...locales.flatMap(localeKeys)])
+  const shell = new Set(['/', '/theme-init.js', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png', '/temple.css', '/guide-live.js'])
+  for (const f of chunkFiles(entryKey)) shell.add(f)
+  for (const key of Object.keys(viteManifest)) {
+    if (special.has(key) || key === entryKey) continue
+    for (const f of chunkFiles(key)) shell.add(f)
+  }
+  const temples = {}
+  for (const id of templeIds) {
+    const files = chunkFiles(guideKey(id)).filter((f) => !shell.has(f))
+    temples[id] = { files, pages: Object.fromEntries(locales.map((l) => [l, templePath(l, id)])) }
+  }
+  const localeFiles = {}
+  for (const l of locales) {
+    if (l === 'en') continue
+    localeFiles[l] = [...new Set(localeKeys(l).flatMap((k) => chunkFiles(k)))].filter((f) => !shell.has(f))
+  }
+  return { build: viteManifest[entryKey].file, shell: [...shell], temples, locales: localeFiles }
+}
+
 async function main() {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..')
   const dist = join(root, 'dist')
@@ -1025,6 +1062,13 @@ async function main() {
   const precache = ['/', '/theme-init.js', '/temples/', '/festivals/', '/festivals.js', '/temple.css', '/guide-live.js', '/temple-chant.js', ...TEMPLES.map((t) => `/temple/${t.id}/`)]
   if (!sw.includes('/*__PRECACHE__*/[]')) throw new Error('dist/sw.js precache placeholder not found')
   await writeFile(swPath, sw.replace('/*__PRECACHE__*/[]', JSON.stringify(precache)))
+
+  // "Save for offline" file list, then drop Vite's manifest so it is not published.
+  const viteManifestPath = join(dist, '.vite', 'manifest.json')
+  const viteManifest = JSON.parse(await readFile(viteManifestPath, 'utf8'))
+  const offline = buildOfflineManifest(viteManifest, TEMPLES.map((t) => t.id), LOCALES)
+  await writeFile(join(dist, 'offline-pack.json'), JSON.stringify(offline))
+  await rm(join(dist, '.vite'), { recursive: true, force: true })
 
   console.log(`Prerendered ${TEMPLES.length} temple pages x ${LOCALES.length} languages + indexes, festival pages and calendar files, sitemap, home fallback, SW precache (English guides only; localized guides cached on visit).`)
 }
