@@ -96,7 +96,8 @@ describe('pilgrim guides', () => {
     const ta = renderTemplePage(temple, TEMPLES, { lastReviewedLabel: '31 Dec 2026', guide: g, locale: 'ta' })
     expect(ta).not.toContain('Pilgrim guide to')
     expect(ta).toContain(`/temple/${temple.id}/#guide`)
-    const none = renderTemplePage(TEMPLES.find((t) => !GUIDE_TOC[t.id])!, TEMPLES, { lastReviewedLabel: '31 Dec 2026' })
+    // A page rendered without a guide shows no guide block.
+    const none = renderTemplePage(temple, TEMPLES, { lastReviewedLabel: '31 Dec 2026' })
     expect(none).not.toContain('id="guide"')
   })
 })
