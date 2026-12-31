@@ -21,7 +21,7 @@ import { TraditionMotif, TtdTimelineBar } from './components/Icons'
 import { PushReminderControl } from './components/PushReminderControl'
 import { ReleaseBanner, ReleaseDayMode } from './components/ReleaseDayMode'
 import { SubscribeFeed } from './components/SubscribeFeed'
-import { DATA_LAST_REVIEWED_LABEL, TEMPLES, getTemple } from './data/temples'
+import { DATA_LAST_REVIEWED, TEMPLES, getTemple } from './data/temples'
 import { crowdForDay, monthCrowd, upcomingBestDays } from './lib/crowd'
 import { downloadQuotaBundleIcs, downloadQuotaIcs, googleCalendarUrl } from './lib/ics'
 import {
@@ -46,6 +46,7 @@ import {
   templeProse,
   templeChecklist,
   localizeReasons,
+  localizedDate,
   trustExplain,
   countdownLabelsFor,
   type Locale,
@@ -1309,7 +1310,7 @@ export default function App() {
         : null}
       {!isOnline ? (
         <p className="note offline-note" role="status">
-          {t('offlineNote', { date: DATA_LAST_REVIEWED_LABEL })}
+          {t('offlineNote', { date: localizedDate(locale, DATA_LAST_REVIEWED) })}
         </p>
       ) : null}
 
@@ -1365,7 +1366,7 @@ export default function App() {
       {footerTarget
         ? createPortal(
             <footer className="footer">
-        <p>{t('footerReviewed', { date: DATA_LAST_REVIEWED_LABEL })}</p>
+        <p>{t('footerReviewed', { date: localizedDate(locale, DATA_LAST_REVIEWED) })}</p>
         <p>
           <a href={locale === 'en' ? '/festivals/' : `/${locale}/festivals/`}>{t('navFestivals')}</a> ·{' '}
           <a href={locale === 'en' ? '/temples/' : `/${locale}/temples/`}>{t('allGuides')}</a> ·{' '}

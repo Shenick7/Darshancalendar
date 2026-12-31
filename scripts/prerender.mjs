@@ -203,9 +203,11 @@ function officialDress(rule, locale) {
 
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 /** "2026-12-27" -> "27 Dec 2026" */
-export function checkedLabel(iso) {
+export function checkedLabel(iso, locale = 'en') {
   const [y, m, d] = String(iso).split('-').map(Number)
-  return y && m && d ? `${d} ${MONTHS_SHORT[m - 1]} ${y}` : String(iso)
+  if (!(y && m && d)) return String(iso)
+  if (locale === 'en') return `${d} ${MONTHS_SHORT[m - 1]} ${y}`
+  return new Intl.DateTimeFormat(`${locale}-IN`, { timeZone: 'UTC', numberingSystem: 'latn', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(Date.UTC(y, m - 1, d)))
 }
 
 const SOURCE_KIND_EN = { temple: 'temple site', government: 'government site', press: 'press report', listed: 'listed site, not confirmed' }
@@ -408,7 +410,7 @@ ${photoFigures(media, displayName, d)}
 ${guide ? (locale === 'en' ? `<p class="guide-jump"><a href="#guide">Read the full pilgrim guide: timings, darshan, stay, access and more ↓</a></p>` : `<p class="guide-jump" lang="en"><a href="${templePath('en', temple.id)}#guide">Full pilgrim guide (in English) →</a></p>`) : ''}
 <p class="official"><a class="btn" href="${escapeHtml(temple.officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(tpl(temple.domainUnconfirmed ? 'guideListedSite' : 'guideBookOnly', { domain: temple.officialDomain }, `${temple.domainUnconfirmed ? 'Listed site, not confirmed as official' : 'Book only on the official portal'}: ${temple.officialDomain} ↗`))}</a></p>
 <p>${escapeHtml(field('officialNote'))}</p>
-<p class="reviewed">${escapeHtml(tpl('guideReviewed', { date: temple.reviewedOn ? checkedLabel(temple.reviewedOn) : lastReviewedLabel }, `Last checked ${temple.reviewedOn ? checkedLabel(temple.reviewedOn) : lastReviewedLabel}. Book only on the official portal above.`))}</p>
+<p class="reviewed">${escapeHtml(tpl('guideReviewed', { date: temple.reviewedOn ? checkedLabel(temple.reviewedOn, locale) : lastReviewedLabel }, `Last checked ${temple.reviewedOn ? checkedLabel(temple.reviewedOn) : lastReviewedLabel}. Book only on the official portal above.`))}</p>
 ${sourceList(sources, d)}
 
 <h2>${escapeHtml(tpl('guideQuotaStatus', {}, 'Darshan quota status'))}</h2>
@@ -798,7 +800,7 @@ async function main() {
       await writeFile(
         join(dir, 'index.html'),
         renderTemplePage(temple, TEMPLES, {
-          lastReviewedLabel: DATA_LAST_REVIEWED_LABEL,
+          lastReviewedLabel: locale === 'en' ? DATA_LAST_REVIEWED_LABEL : checkedLabel(DATA_LAST_REVIEWED, locale),
           locale,
           ...data,
           dressRule: DRESS_RULES.find((rule) => rule.templeId === temple.id),
@@ -815,7 +817,7 @@ async function main() {
     await mkdir(indexDir, { recursive: true })
     await writeFile(
       join(indexDir, 'index.html'),
-      renderTemplesIndex(TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL, locale, ...data }),
+      renderTemplesIndex(TEMPLES, { lastReviewedLabel: locale === 'en' ? DATA_LAST_REVIEWED_LABEL : checkedLabel(DATA_LAST_REVIEWED, locale), locale, ...data }),
     )
   }
   // Festival calendar: /festivals/ per language plus one .ics per festival per language.
