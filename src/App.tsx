@@ -9,6 +9,7 @@ import { YatraCardMaker } from './components/YatraCardMaker'
 import { FamilyChecklist } from './components/FamilyChecklist'
 import { SourceLink } from './components/SourceLink'
 import { FirstVisit } from './components/FirstVisit'
+import { GuideLink } from './components/GuideLink'
 import { BeforeYouGo, DressCodeCard, HomeFinder, NextOpenings, TodayAtGlance } from './components/Devotee'
 import { dressRuleFor } from './data/devotee'
 import { trustFromSourceKind } from './lib/trust'
@@ -686,6 +687,7 @@ function TempleSheet({
             </div>
             <TempleBelongs temple={temple} t={t} />
             <p>{templeProse(locale, temple, 'summary')}</p>
+            <GuideLink temple={temple} locale={locale} t={t} />
             <TodayAtGlance temple={temple} now={now} locale={locale} t={t} />
             <div className="quick-facts">
               <div className="check">

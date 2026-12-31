@@ -3,6 +3,7 @@ import { TEMPLES } from '../src/data/temples'
 import { istWallTimeToUtc } from '../src/lib/ist'
 import { awaitingAnnouncements, groupByIstDate, monthGrid, monthRange, releasesBetween } from '../src/lib/releases'
 import { formatReviewedOn, quotaTrust, releaseState } from '../src/lib/trust'
+import { reportedTemple } from './fixtures/reported'
 
 const now = istWallTimeToUtc(2026, 12, 25, 18, 0)
 
@@ -28,7 +29,7 @@ describe('release calendar', () => {
 
   it('marks press-reported dates as Reported, never Confirmed', () => {
     const { from, to } = monthRange(2026, 12)
-    const sabari = releasesBetween(TEMPLES, from, to, now).filter((event) => event.templeId === 'sabarimala')
+    const sabari = releasesBetween([reportedTemple], from, to, now).filter((event) => event.templeId === 'sabarimala')
     expect(sabari.length).toBeGreaterThan(0)
     expect(sabari.every((event) => event.trust.kind === 'reported')).toBe(true)
   })

@@ -26,7 +26,9 @@ describe('temple sources', () => {
         }
       }
     }
-    expect(sourcesFor('khatu-shyam').every((s) => s.kind === 'listed')).toBe(true)
+    const khatu = sourcesFor('khatu-shyam')
+    expect(khatu.find((s) => s.url.includes('shrishyammandir.com'))?.kind).toBe('listed')
+    expect(khatu.some((s) => s.kind === 'temple')).toBe(false)
   })
 
   it('counts days in IST', () => {

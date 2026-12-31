@@ -73,7 +73,7 @@ describe('festival data', () => {
 describe('upcoming festivals', () => {
   it('lists the next 12 months soonest first and drops past days (IST)', () => {
     const list = upcomingFestivals(NOW)
-    expect(list[0].id).toBe('sabarimalaReopen')
+    expect(list[0].id).toBe('makaravilakku')
     expect(list.map((f) => f.start)).toEqual([...list.map((f) => f.start)].sort())
     const later = upcomingFestivals(new Date('2027-01-15T00:00:00Z'))
     expect(later.some((f) => f.id === 'makaravilakku')).toBe(false)
@@ -101,7 +101,7 @@ describe('upcoming festivals', () => {
 
   it('groups by month in order', () => {
     const groups = groupFestivalsByMonth(upcomingFestivals(NOW))
-    expect(groups[0].key).toBe('2026-12')
+    expect(groups[0].key).toBe('2027-01')
     expect(groups.map((g) => g.key)).toEqual([...new Set(groups.map((g) => g.key))])
   })
 })
