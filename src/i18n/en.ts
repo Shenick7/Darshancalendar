@@ -408,7 +408,7 @@ export const en = {
   ocNotAnnouncedIntro: 'The temple has not published this month’s date for these, so we do not put them on a day. Check the official portal.',
   ocFor: 'For {label}',
   ocNotPublished: 'date not published yet',
-  ocPattern: 'In the trust’s recent official notices, this opened on day {day} of the month at {time} IST.',
+  ocPattern: 'Recent official notices: day {day} of the month, {time} IST',
   ocNoFixedTitle: 'No fixed opening date ({n})',
   ocNoFixedIntro: 'These open slots on a rolling basis or have no published schedule. Book only on the official portal.',
   ocFootnote: 'Only dates a temple has published are placed on a day. The official portal is the final authority.',

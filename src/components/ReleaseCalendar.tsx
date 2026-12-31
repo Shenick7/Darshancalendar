@@ -97,6 +97,16 @@ function ConfirmedRow({ event, now, onOpenTemple, locale, t }: { event: ReleaseE
   )
 }
 
+function groupByTemple(items: NotAnnounced[]): Array<{ temple: NotAnnounced['temple']; items: NotAnnounced[] }> {
+  const map = new Map<string, { temple: NotAnnounced['temple']; items: NotAnnounced[] }>()
+  for (const item of items) {
+    const group = map.get(item.temple.id) ?? { temple: item.temple, items: [] }
+    group.items.push(item)
+    map.set(item.temple.id, group)
+  }
+  return [...map.values()]
+}
+
 function patternLine(item: NotAnnounced, locale: I18nProps['locale'], t: I18nProps['t']): string | null {
   if (!item.pattern) return null
   const time = formatIstTime(istWallTimeToUtc(2027, 1, 1, item.pattern.hour, item.pattern.minute), intlTag(locale))
@@ -263,25 +273,35 @@ export function ReleaseCalendar({ now, onOpenTemple, locale, t }: { now: Date; o
           </h3>
           <p className="muted small">{t('ocNotAnnouncedIntro')}</p>
           <ul className="opening-list">
-            {win.notAnnounced.map((item) => {
-              const pattern = patternLine(item, locale, t)
+            {groupByTemple(win.notAnnounced).map(({ temple, items }) => {
+              const sources = [...new Set(items.map((item) => item.sourceUrl).filter((url): url is string => Boolean(url) && url !== temple.officialUrl))]
               return (
-                <li key={item.ruleId}>
+                <li key={temple.id}>
                   <p className="release-title">
-                    <strong>{displayTempleName(locale, item.temple).short}</strong> · {quotaTitle(locale, item.ruleId) ?? item.title}
+                    <strong>{displayTempleName(locale, temple).short}</strong>
                   </p>
-                  <p className="muted small">
-                    {t('ocFor', { label: localizeForLabel(locale, item.forLabel) })} · {t('ocNotPublished')}
+                  <ul className="opening-items">
+                    {items.map((item) => {
+                      const pattern = patternLine(item, locale, t)
+                      return (
+                        <li key={item.ruleId}>
+                          <span className="opening-item-title">{quotaTitle(locale, item.ruleId) ?? item.title}</span>
+                          <span className="muted small">
+                            {t('ocFor', { label: localizeForLabel(locale, item.forLabel) })} · {t('ocNotPublished')}
+                          </span>
+                          {pattern ? <span className="muted small">{pattern}</span> : null}
+                        </li>
+                      )
+                    })}
+                  </ul>
+                  <p className="row opening-links">
+                    {sources.map((url) => (
+                      <SourceLink key={url} url={url} t={t} bare />
+                    ))}
+                    <a href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
+                      {t('calCheckDomain', { domain: temple.officialDomain })}
+                    </a>
                   </p>
-                  {pattern ? (
-                    <p className="muted small">
-                      {pattern}
-                      <SourceLink url={item.sourceUrl} t={t} />
-                    </p>
-                  ) : null}
-                  <a href={item.temple.officialUrl} target="_blank" rel="noopener noreferrer">
-                    {t('calCheckDomain', { domain: item.temple.officialDomain })}
-                  </a>
                 </li>
               )
             })}
