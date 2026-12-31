@@ -371,7 +371,7 @@ ${locale !== 'en' ? `<p class="orig-name" lang="en">${escapeHtml(temple.name)}</
 ${photoFigures(media, displayName, d)}
 <p>${escapeHtml(field('summary'))}</p>
 ${guide ? (locale === 'en' ? `<p class="guide-jump"><a href="#guide">Read the full pilgrim guide: timings, darshan, stay, access and more ↓</a></p>` : `<p class="guide-jump" lang="en"><a href="${templePath('en', temple.id)}#guide">Full pilgrim guide (in English) →</a></p>`) : ''}
-<p class="official"><a class="btn" href="${escapeHtml(temple.officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(tpl(temple.domainUnconfirmed ? 'guideListedSite' : 'guideBookOnly', { domain: temple.officialDomain }, `${temple.domainUnconfirmed ? 'Listed site, not confirmed as official' : 'Book only on the official portal'}: ${temple.officialDomain} ↗`))}</a></p>
+<p class="official"><a class="btn" href="${escapeHtml(temple.officialUrl)}" target="_blank" rel="noopener noreferrer">${temple.tradition === 'jain' && !temple.domainUnconfirmed ? escapeHtml(d('jainOfficialPage', 'Official page: {domain} ↗').split('{domain}').join(temple.officialDomain)) : escapeHtml(tpl(temple.domainUnconfirmed ? 'guideListedSite' : 'guideBookOnly', { domain: temple.officialDomain }, `${temple.domainUnconfirmed ? 'Listed site, not confirmed as official' : 'Book only on the official portal'}: ${temple.officialDomain} ↗`))}</a></p>
 <p>${escapeHtml(field('officialNote'))}</p>
 <p class="reviewed">${escapeHtml(tpl('guideReviewed', { date: temple.reviewedOn ? checkedLabel(temple.reviewedOn) : lastReviewedLabel }, `Last checked ${temple.reviewedOn ? checkedLabel(temple.reviewedOn) : lastReviewedLabel}. Book only on the official portal above.`))}</p>
 ${sourceList(sources, d)}

@@ -8,6 +8,7 @@ import { GUIDES } from '../src/data/guides/index'
 import { FESTIVALS } from '../src/data/festivals'
 import { groupByState, jainTirthCount } from '../src/lib/jainTirths'
 import { JainTirthGroups } from '../src/components/JainTirths'
+import { shareText, shortShareText } from '../src/lib/share'
 // @ts-expect-error plain-JS build script, no type declarations
 import { renderTemplePage, renderTemplesIndex } from '../scripts/prerender.mjs'
 
@@ -85,5 +86,14 @@ describe('Jain tirths', () => {
     const index = renderTemplesIndex(TEMPLES, { lastReviewedLabel: '31 Dec 2026' })
     expect(index).toContain('id="jain-tirths"')
     for (const tirth of JAIN_TIRTHS) expect(index).toContain(`href="/temple/${tirth.id}/"`)
+  })
+
+  it('shares the guide and official page, never a quota that does not exist', () => {
+    const palitana = JAIN_TIRTHS.find((t) => t.id === 'palitana')!
+    const text = shareText(palitana, undefined, new Date('2026-12-31T00:00:00Z'), 'en')
+    expect(text).toContain('Jain tirth guide from official pages')
+    expect(text).toContain(palitana.officialUrl)
+    expect(text).not.toMatch(/quota/i)
+    expect(shortShareText(palitana, undefined, 'en')).not.toMatch(/quota/i)
   })
 })

@@ -427,7 +427,8 @@ export function HomeFinder({
       {query.trim() && shown.length === 0 ? <p className="note">{t('finderNoMatch')}</p> : null}
       {mode === 'explore' && filter === 'jain' ? <p className="jain-intro">{t('jainIntro')}</p> : null}
       {grouped ? <JainTirthGroups temples={shown} onOpenTemple={onOpenTemple} locale={locale} t={t} /> : null}
-      <ul className="finder-results" aria-describedby={`${inputId}-hint`} hidden={grouped}>
+      {grouped ? null : (
+      <ul className="finder-results" aria-describedby={`${inputId}-hint`}>
         {shown.map((temple) => {
           const names = displayTempleName(locale, temple)
           return (
@@ -441,6 +442,7 @@ export function HomeFinder({
           )
         })}
       </ul>
+      )}
       {mode === 'home' && !query.trim() ? (
         <>
           <a className="see-all finder-all" href="#/explore">
