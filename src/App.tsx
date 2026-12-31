@@ -81,6 +81,8 @@ import { viewFromHash, type View } from './lib/views'
 
 /** Only needed when someone prints. Fetched when a temple panel opens, so it is cached for offline use. */
 const loadVisitSheet = () => import('./components/VisitSheet')
+// Trust stays and what-to-carry rules: only fetched when the Visit tab opens.
+const StayAndDress = lazy(() => import('./components/StayAndDress').then((m) => ({ default: m.StayAndDress })))
 type VisitSheetProps = Parameters<typeof import('./components/VisitSheet').VisitSheet>[0]
 function VisitSheetUnavailable({ onDone }: VisitSheetProps) {
   // Offline and never fetched: close quietly instead of breaking the page.
@@ -865,6 +867,9 @@ function TempleSheet({
                 <DressCodeCard rule={dressRule} temple={temple} locale={locale} t={t} />
               </>
             ) : null}
+            <Suspense fallback={null}>
+              <StayAndDress temple={temple} locale={locale} t={t} />
+            </Suspense>
             <FirstVisit temple={temple} locale={locale} t={t} />
             <BeforeYouGo temple={temple} now={now} locale={locale} t={t} />
             <FamilyChecklist key={`fc-${temple.id}`} temple={temple} locale={locale} t={t} />
