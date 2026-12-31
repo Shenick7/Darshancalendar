@@ -162,11 +162,11 @@ export const HILL_ALERTS: Record<string, HillAlerts> = {
     area: 'Pathanamthitta, Kerala',
     links: [
       {
-        label: 'IMD Thiruvananthapuram, Sabarimala forecast (Sannidhanam, Pamba, Nilakkal)',
+        label: 'IMD Thiruvananthapuram, Sabarimala forecast for Sannidhanam, Pamba, Nilakkal (PDF)',
         url: 'https://mausam.imd.gov.in/thiruvananthapuram/mcdata/sabarimala_forecast.pdf',
         kind: 'weather',
         publisher: 'IMD',
-        notes: ['pdf', 'season'],
+        notes: ['season'],
         checkedOn: C,
       },
       {
