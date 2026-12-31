@@ -12,6 +12,8 @@ import { FirstVisit } from './components/FirstVisit'
 import { GuidePanel } from './components/GuidePanel'
 import { hasGuide } from './lib/guides'
 import { TempleSound } from './components/TempleSound'
+import { ChantCredit, TemplePhotos } from './components/TempleMedia'
+import { TEMPLE_MEDIA } from './data/media'
 import { BeforeYouGo, DressCodeCard, HomeFinder, NextOpenings, TodayAtGlance } from './components/Devotee'
 import { dressRuleFor } from './data/devotee'
 import { countdownAllowed, trustFromSourceKind } from './lib/trust'
@@ -683,7 +685,11 @@ function TempleSheet({
 
         {tab === 'overview' ? (
           <div role="tabpanel" id="sheet-panel-overview" aria-labelledby="sheet-tab-overview" className="sheet-panel">
-            <TempleSketch templeId={temple.id} className="sheet-sketch" />
+            {TEMPLE_MEDIA[temple.id]?.photos.length ? (
+              <TemplePhotos templeId={temple.id} name={native.name} t={t} />
+            ) : (
+              <TempleSketch templeId={temple.id} className="sheet-sketch" />
+            )}
             <p className="brand-kicker">{native.place}</p>
             <div className="title-with-motif">
               <TraditionMotif tradition={temple.tradition} label={motifLabel(t, temple.tradition)} />
@@ -705,6 +711,7 @@ function TempleSheet({
                 {t('guideCardOpen')} ›
               </button>
             ) : null}
+            <ChantCredit templeId={temple.id} t={t} />
             <TodayAtGlance temple={temple} now={now} locale={locale} t={t} />
             <div className="quick-facts">
               <div className="check">
@@ -1362,6 +1369,7 @@ export default function App() {
         <p>
           <a href={locale === 'en' ? '/festivals/' : `/${locale}/festivals/`}>{t('navFestivals')}</a> ·{' '}
           <a href={locale === 'en' ? '/temples/' : `/${locale}/temples/`}>{t('allGuides')}</a> ·{' '}
+          <a href="/credits/">{t('mediaCreditsLink')}</a> ·{' '}
           <a href={`${SITE_URL}/`}>{SITE_URL.replace(/^https?:\/\//, '')}</a>
         </p>
         <p>

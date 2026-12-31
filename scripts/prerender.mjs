@@ -329,7 +329,7 @@ ${status ? `<p>${escapeHtml(status)}</p>` : ''}
 </section>`
 }
 
-export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new Date(), locale = 'en', dict, names, prose, dressRule, sources, guide, walkthrough, updates, enDict } = {}) {
+export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new Date(), locale = 'en', dict, names, prose, dressRule, sources, guide, walkthrough, media, updates, enDict } = {}) {
   const tpl = (key, vars, english) => fill(prose?.templates?.[key] ?? english, vars)
   const d = (key, english) => dict?.[key] ?? english
   const native = names?.temples?.[temple.id]
@@ -403,6 +403,7 @@ ${rule.source ? `<p class="source"><strong>${escapeHtml(tpl('guideSource', {}, '
 <h1>${escapeHtml(displayName)}</h1>
 ${locale !== 'en' ? `<p class="orig-name" lang="en">${escapeHtml(temple.name)}</p>` : ''}
 <p class="meta">${escapeHtml(place)} · ${escapeHtml(deity)}</p>
+${photoFigures(media, displayName, d)}
 <p>${escapeHtml(field('summary'))}</p>
 ${guide ? (locale === 'en' ? `<p class="guide-jump"><a href="#guide">Read the full pilgrim guide: timings, darshan, stay, access and more ↓</a></p>` : `<p class="guide-jump" lang="en"><a href="${templePath('en', temple.id)}#guide">Full pilgrim guide (in English) →</a></p>`) : ''}
 <p class="official"><a class="btn" href="${escapeHtml(temple.officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(tpl(temple.domainUnconfirmed ? 'guideListedSite' : 'guideBookOnly', { domain: temple.officialDomain }, `${temple.domainUnconfirmed ? 'Listed site, not confirmed as official' : 'Book only on the official portal'}: ${temple.officialDomain} ↗`))}</a></p>
@@ -440,10 +441,58 @@ ${templeNav(temples, temple.id, locale, names, tpl('guideAll', {}, `All ${temple
 </main>
 <footer>
 <p>${escapeHtml(tpl('guideDisclaimer', {}, DISCLAIMER))}</p>
-<p>Darshan Slot — A Shenick Jain Product · <a href="/">${SITE_HOST}</a></p>
+<p>Darshan Slot — A Shenick Jain Product · <a href="/">${SITE_HOST}</a>${media ? ` · <a href="/credits/">${escapeHtml(d('mediaCreditsLink', 'Photo and sound credits'))}</a>` : ''}</p>
 </footer>
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 <script src="/guide-live.js" defer></script>
+</body>
+</html>
+`
+}
+
+/**
+ * Temple exterior photos from Wikimedia Commons with a visible credit line. `media` is
+ * { photos: [{ src, srcset, page, author, licence, licenceUrl }] } built from src/data/media.ts.
+ */
+function photoFigures(media, name, d) {
+  if (!media?.photos?.length) return ''
+  const two = media.photos.length > 1
+  return `<div class="photos${two ? ' two' : ''}">${media.photos
+    .map(
+      (p, i) => `<figure><img src="${escapeHtml(p.src)}" srcset="${escapeHtml(p.srcset)}" sizes="${two ? '(max-width: 640px) 50vw, 340px' : '(max-width: 720px) 100vw, 680px'}" width="500" height="333" loading="lazy" decoding="async" alt="${escapeHtml(fill(d(two ? 'photoAltMany' : 'photoAlt', two ? '{name}, outside view {n}' : '{name}, outside view'), { name, n: i + 1 }))}">
+<figcaption>${escapeHtml(fill(d('photoCredit', 'Photo: {author}'), { author: p.author }))} · <a href="${escapeHtml(p.licenceUrl)}" rel="license noopener noreferrer" target="_blank">${escapeHtml(p.licence)}</a> · <a href="${escapeHtml(p.page)}" rel="noopener noreferrer" target="_blank">Wikimedia Commons</a></figcaption></figure>`,
+    )
+    .join('\n')}</div>`
+}
+
+/** /credits/: every photo and recording the site shows, with author, licence and source. */
+export function renderCreditsPage(temples, { photosFor, chantFor, checkedOn }) {
+  const rows = temples
+    .map((t) => {
+      const photos = photosFor(t.id)
+      const chant = chantFor(t.id)
+      const photoLines = photos.length
+        ? photos
+            .map((p) => `<li><img src="${escapeHtml(p.thumb)}" width="120" height="80" loading="lazy" decoding="async" alt=""> Photo: ${escapeHtml(p.author)} · <a href="${escapeHtml(p.licenceUrl)}" rel="license noopener noreferrer" target="_blank">${escapeHtml(p.licence)}</a> · <a href="${escapeHtml(p.page)}" rel="noopener noreferrer" target="_blank">${escapeHtml(p.file)}</a></li>`)
+            .join('\n')
+        : '<li>No freely licensed photo yet.</li>'
+      const chantLine = chant
+        ? `<li>Sound: ${escapeHtml(chant.title)}, recorded by ${escapeHtml(chant.author)} · <a href="${escapeHtml(chant.licenceUrl)}" rel="license noopener noreferrer" target="_blank">${escapeHtml(chant.licence)}</a> · <a href="${escapeHtml(chant.page)}" rel="noopener noreferrer" target="_blank">${escapeHtml(chant.file)}</a>. ${chant.templeRecording ? 'Recorded at this temple.' : 'A general recording, not made at this temple.'}</li>`
+        : '<li>Sound: the temple bell made in your browser (our own). No freely licensed chant found yet.</li>'
+      return `<section><h2><a href="/temple/${t.id}/">${escapeHtml(t.shortName)}</a></h2><ul class="credits">${photoLines}\n${chantLine}</ul></section>`
+    })
+    .join('\n')
+  return `${head({ title: 'Photo and sound credits | Darshan Slot', description: 'Authors, licences and sources of every temple photo and recording on Darshan Slot. All are freely licensed files from Wikimedia Commons.', canonical: `${SITE_URL}/credits/` })}
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><p class="kicker">Darshan Slot · independent temple quota guide</p><p><a href="/">Home</a> · <a href="/temples/">All temple guides</a></p></header>
+<main id="main">
+<h1>Photo and sound credits</h1>
+<p>Every photo and recording here is a freely licensed file on Wikimedia Commons, shown under its licence with its author's name. Photos show temple buildings from outside only, never the deity or the inner sanctum. Files load from Wikimedia's servers. Licences were read on each file's Commons page on ${escapeHtml(checkedOn)}.</p>
+<p>The temple trusts did not make or approve these files, and Darshan Slot is not affiliated with any temple. If you made one of these files and want a change, the Commons page of the file shows how to reach you.</p>
+${rows}
+</main>
+<footer><p>Darshan Slot — A Shenick Jain Product · <a href="/">${SITE_HOST}</a></p></footer>
 </body>
 </html>
 `
@@ -627,7 +676,8 @@ export function renderHomeFallback(temples, { lastReviewedLabel } = {}) {
 </div>`
 }
 
-export const TEMPLE_CSS = `:root{--ivory:#FAF7EF;--paper:#FFFDF8;--ink:#111C30;--muted:#5A5F6E;--maroon:#792F39;--gold:#C6A15B;--gold-ink:#7C5E22;--tulsi:#355E4B;--line:#E7DFCD;--display:"Cormorant Garamond","Tiro Devanagari Hindi",Georgia,serif;--body:"Mukta","Noto Sans Tamil","Noto Sans Telugu","Noto Sans Devanagari","Noto Sans Kannada","Noto Sans Bengali",system-ui,sans-serif;color-scheme:light}
+export const TEMPLE_CSS = `.photos{display:grid;gap:10px;margin:12px 0}.photos.two{grid-template-columns:1fr 1fr}.photos figure{margin:0}.photos img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;object-position:center 35%;border-radius:12px;background:var(--line)}.photos.two img{aspect-ratio:4/3}.photos figcaption{font-size:.78rem;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}ul.credits{list-style:none;padding:0}ul.credits li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0;overflow-wrap:anywhere}ul.credits img{border-radius:6px;object-fit:cover;background:var(--line)}
+:root{--ivory:#FAF7EF;--paper:#FFFDF8;--ink:#111C30;--muted:#5A5F6E;--maroon:#792F39;--gold:#C6A15B;--gold-ink:#7C5E22;--tulsi:#355E4B;--line:#E7DFCD;--display:"Cormorant Garamond","Tiro Devanagari Hindi",Georgia,serif;--body:"Mukta","Noto Sans Tamil","Noto Sans Telugu","Noto Sans Devanagari","Noto Sans Kannada","Noto Sans Bengali",system-ui,sans-serif;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ivory:#0B1322;--paper:#111C30;--ink:#F3EEE2;--muted:#B5B9C6;--maroon:#E7B7BE;--gold:#D9B977;--gold-ink:#D9B977;--line:#24314A;color-scheme:dark}}
 :root[data-theme="dark"]{--ivory:#0B1322;--paper:#111C30;--ink:#F3EEE2;--muted:#B5B9C6;--maroon:#E7B7BE;--gold:#D9B977;--gold-ink:#D9B977;--line:#24314A;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--ivory);color:var(--ink);font-family:var(--body);line-height:1.65;font-size:17px}
@@ -704,6 +754,23 @@ async function main() {
   const extraSources = [...DRESS_RULES, ...PUBLISHED_HOURS, ...VISIT_RULES].map((entry) => ({ templeId: entry.templeId, source: entry.source }))
   const { en: enDict } = await import(pathToFileURL(join(root, 'src/i18n/en.ts')).href)
   const builtAt = new Date()
+  const { TEMPLE_MEDIA, CHANTS, MEDIA_CHECKED_ON } = await import(pathToFileURL(join(root, 'src/data/media.ts')).href)
+  const ML = await import(pathToFileURL(join(root, 'src/lib/media.ts')).href)
+  const photosFor = (id) =>
+    (TEMPLE_MEDIA[id]?.photos ?? []).map((p) => ({
+      file: p.file.replaceAll('_', ' '),
+      src: ML.commonsThumb(p, 500),
+      thumb: ML.commonsThumb(p, 250),
+      srcset: ML.commonsSrcSet(p),
+      page: ML.commonsPage(p),
+      author: p.author,
+      licence: ML.licenceLabel(p),
+      licenceUrl: ML.licenceUrl(p),
+    }))
+  const chantFor = (id) => {
+    const c = CHANTS[TEMPLE_MEDIA[id]?.chant]
+    return c ? { ...c, file: c.file.replaceAll('_', ' '), page: ML.commonsPage(c), licence: ML.licenceLabel(c), licenceUrl: ML.licenceUrl(c) } : undefined
+  }
 
   // Localized static guides: /<lang>/temple/<id>/ + /<lang>/temples/ for
   // ta/te/hi/kn/mr/bn, fully translated prose + chrome, hreflang alternates.
@@ -736,6 +803,7 @@ async function main() {
           ...data,
           dressRule: DRESS_RULES.find((rule) => rule.templeId === temple.id),
           sources: TEMPLE_SOURCES[temple.id],
+          media: { photos: photosFor(temple.id) },
           guide: GUIDES.find((g) => g.templeId === temple.id),
           walkthrough: WALKTHROUGHS.find((w) => w.templeId === temple.id),
           updates: templeUpdates(officialLog, temple.id, officialPagesFor(temple, TEMPLE_SOURCES[temple.id], extraSources), builtAt),
@@ -782,6 +850,8 @@ async function main() {
   }
 
   await writeFile(join(dist, 'temple.css'), TEMPLE_CSS)
+  await mkdir(join(dist, 'credits'), { recursive: true })
+  await writeFile(join(dist, 'credits', 'index.html'), renderCreditsPage(TEMPLES, { photosFor, chantFor, checkedOn: MEDIA_CHECKED_ON }))
   await writeFile(join(dist, 'sitemap.xml'), renderSitemap(TEMPLES, DATA_LAST_REVIEWED))
 
   const indexPath = join(dist, 'index.html')
