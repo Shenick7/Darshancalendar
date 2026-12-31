@@ -13,6 +13,7 @@
  * They never print a computed "next opening" date, which would go stale
  * in cached HTML and could be mistaken for an official announcement.
  */
+import { citation, correctionNotice, correctionUrl, evidence } from '../src/lib/guideEvidence.ts'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -241,50 +242,53 @@ export const GUIDE_SECTION_TITLES = {
   faq: 'Questions pilgrims ask',
 }
 
-const GUIDE_KIND_EN = { temple: 'temple site', government: 'government site', listed: 'site we list, not confirmed as the trust’s own' }
+function evidenceDetails(summary, sources) {
+  const rows = sources.map(ref =>
+    `<p><a href="${escapeHtml(ref.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ref.label)} ↗</a><br>${ref.publisher} · ${escapeHtml(ref.host)} · Reviewed <time datetime="${ref.checkedOn}">${ref.reviewed}</time></p>`
+  ).join('')
+  return `<details class="guide-evidence"><summary>${escapeHtml(summary)}</summary>${rows}</details>`
+}
+
+function guideEntry(section, item, text) {
+  const info = evidence(section, item)
+  if (!info) return '<p>Under review. Confirm directly with the temple.</p>'
+  return `<p>${escapeHtml(text)}</p>${evidenceDetails(info.summary, info.sources)}`
+}
 
 /**
  * The full pilgrim guide for one temple: a contents list, then one section per topic.
- * Every section ends with the official pages it rests on. Only official kinds render;
- * anything else is dropped here as a second guard (tests also refuse it).
+ * Preserve the original source indices and show evidence beside each claim.
  */
 export function renderGuide(guide, temple, { walkthrough } = {}) {
   if (!guide?.sections?.length) return ''
-  // Only verified source types belong in a guide.
-  const official = (src) =>
-    /^https:\/\//.test(src.url) &&
-    (src.kind === 'temple' || src.kind === 'government')
-  const sections = guide.sections
-    .map((sec) => ({ ...sec, sources: (sec.sources ?? []).filter(official) }))
-    .filter((sec) => sec.sources.length && GUIDE_SECTION_TITLES[sec.id])
+  const sections = guide.sections.filter(sec => GUIDE_SECTION_TITLES[sec.id] && sec.sources?.some(citation))
   if (!sections.length) return ''
   const toc = sections
     .map((sec) => `<li><a href="#guide-${sec.id}">${escapeHtml(GUIDE_SECTION_TITLES[sec.id])}</a></li>`)
     .join('')
   const body = sections
     .map((sec) => {
-      const paras = (sec.paras ?? []).map((item) => `<p>${escapeHtml(item.text)}</p>`).join('\n')
-      const points = sec.points?.length ? `<ul>${sec.points.map((item) => `<li>${escapeHtml(item.text)}</li>`).join('')}</ul>` : ''
+      const paras = (sec.paras ?? []).map((item) => guideEntry(sec, item, item.text)).join('\n')
+      const points = sec.points?.length ? `<ul>${sec.points.map((item) => `<li>${guideEntry(sec, item, item.text)}</li>`).join('')}</ul>` : ''
       const faq = (sec.faq ?? [])
-        .map((item) => `<details><summary>${escapeHtml(item.q)}</summary><p>${escapeHtml(item.a)}</p></details>`)
+        .map((item) => `<details><summary>${escapeHtml(item.q)}</summary>${guideEntry(sec, item, item.a)}</details>`)
         .join('\n')
       const steps =
         sec.id === 'tips' && walkthrough?.steps?.length
           ? `<h4>Step by step on the day</h4>\n<ol class="guide-steps">${walkthrough.steps.map((step) => `<li>${escapeHtml(step.text)}</li>`).join('')}</ol>`
           : ''
-      const srcs = [...sec.sources, ...(steps ? (walkthrough.sources ?? []).map((w) => ({ ...w, kind: 'temple' })) : [])]
-        .filter(official)
-        .filter((src, i, all) => all.findIndex((o) => o.url === src.url) === i)
-      const srcLine = srcs
-        .map((src) => `<a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(src.label)} ↗</a> <span class="guide-kind">(${GUIDE_KIND_EN[src.kind]})</span>`)
-        .join(' · ')
+      const walkRefs = steps ? walkthrough.sources.map(w => citation({ ...w, kind: 'temple' })).filter(Boolean) : []
+      const correction = correctionUrl(SITE_URL, temple.id, sec.id)
       return `<section class="guide-sec${sec.id === 'know' ? ' guide-know' : ''}" id="guide-${sec.id}" aria-labelledby="guide-${sec.id}-h">
 <h3 id="guide-${sec.id}-h">${escapeHtml(GUIDE_SECTION_TITLES[sec.id])}</h3>
 ${paras}
 ${points}
 ${faq}
 ${steps}
-<p class="guide-src"><strong>From:</strong> ${srcLine}</p>
+${walkRefs.length ? evidenceDetails('Sources for the walkthrough', walkRefs) : ''}
+<details class="guide-evidence"><summary>Suggest a correction</summary>
+<p>${escapeHtml(correctionNotice)}</p>
+<a href="${escapeHtml(correction)}" target="_blank" rel="noopener noreferrer">Open a draft on GitHub ↗</a></details>
 </section>`
     })
     .join('\n')
@@ -845,10 +849,15 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 .guide-sec h3{font-family:var(--display);font-weight:600;font-size:1.6rem;color:var(--ink)}
 .guide-sec h4{margin:16px 0 4px}
 .guide-know{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:4px 16px 8px}
-.guide-sec details{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:0 14px}
-.guide-sec summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
-.guide-src{font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:12px}
-.guide-src a{font-weight:600}.guide-kind{font-size:13px}
+.guide-sec details:not(.guide-evidence){background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:0 14px}
+.guide-sec details:not(.guide-evidence)>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+
+details.guide-evidence { color: var(--muted); overflow-wrap: anywhere; font-size: 14px; }
+details.guide-evidence > summary { display: list-item; min-height: 44px; padding: 10px 0; cursor: pointer; font-size: 14px; font-weight: 600; line-height: 1.5; }
+details.guide-evidence > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+details.guide-evidence a { text-decoration: underline; text-underline-offset: 3px; }
+details.guide-evidence p { margin: 0 0 10px; }
+
 .family{margin-top:32px}.fvs-count{font-weight:600}.fvs-lang{color:var(--muted);font-size:15px}
 .fvs-grid{display:grid;gap:12px;grid-template-columns:1fr}@media (min-width:720px){.fvs-grid{grid-template-columns:1fr 1fr}}
 .fvs-topic{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px 16px 8px}
@@ -857,7 +866,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 .fvs-empty{background:transparent;border-style:dashed}.fvs-none{color:var(--muted);margin:4px 0 8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 header{border-bottom:1px solid var(--line)}header::after{content:"";display:block;width:56px;height:2px;margin-top:12px;background:var(--gold)}
-.quota,.fest,.note,.guide-toc,.guide-know,.guide-sec details{box-shadow:0 1px 2px rgba(17,28,48,.05),0 6px 18px rgba(17,28,48,.05)}
+.quota,.fest,.note,.guide-toc,.guide-know,.guide-sec details:not(.guide-evidence){box-shadow:0 1px 2px rgba(17,28,48,.05),0 6px 18px rgba(17,28,48,.05)}
 
 .hill-alerts{margin:24px 0;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--maroon);border-radius:14px;background:var(--paper)}.hill-alerts h2{margin-top:0}.hill-alerts h3{margin:12px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.ha-list{list-style:none;margin:0;padding:0}.ha-list li{padding:4px 0}.ha-list a{font-weight:600;overflow-wrap:anywhere}
 .official-updates{margin:24px 0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}.official-updates h2{margin-top:0}.ou-list{list-style:none;margin:10px 0 0;padding:0}.ou-list li{border-top:1px solid var(--line);padding:10px 0}.ou-list li:first-child{border-top:0;padding-top:0}.ou-head{margin:0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.ou-head time{font-weight:700;color:var(--maroon)}.ou-head a{overflow-wrap:anywhere}.ou-kind{margin:8px 0 2px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.official-updates blockquote{margin:4px 0;padding:2px 0 2px 10px;border-left:3px solid var(--gold);overflow-wrap:anywhere}.official-updates blockquote p{margin:0}.ou-removed blockquote{border-left-color:var(--line);color:var(--muted);text-decoration:line-through}`
