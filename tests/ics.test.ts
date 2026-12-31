@@ -57,7 +57,7 @@ describe('ICS reminder generator', () => {
     const now = istWallTimeToUtc(2026, 12, 25, 20, 0)
     const quota = upcomingForTemple(getTemple('tirumala')!, now).find((item) => item.ruleId === 'ttd-sed')
     const unfolded = buildQuotaIcs(quota!, now).replace(/\r\n /g, '')
-    expect(unfolded).toContain('Source: https://www.thehansindia.com/')
+    expect(unfolded).toContain('Source: https://news.tirumala.org/')
   })
 
   it('folds lines by UTF-8 bytes without splitting characters', () => {
