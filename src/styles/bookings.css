@@ -1,0 +1,52 @@
+/* My bookings (MyBookings) and the "today / tomorrow" line (BookingDueBanner).
+   Sanctum look: paper cards, gold hairlines, indigo ink; works in Dawn and Midnight. */
+.bookings { margin: 14px 0; padding: 18px 16px 14px; }
+.bk-privacy { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0 14px; padding: 10px 12px; border-radius: var(--r-md); background: var(--badge-bg); color: var(--badge-ink); font-size: var(--t-sm); line-height: 1.45; }
+.bk-privacy svg { flex: none; margin-top: 2px; }
+.bk-add { width: 100%; }
+.bk-notice { margin: 10px 0 0; }
+.bk-empty { margin: 12px 0 0; }
+.bk-subhead { font-family: var(--display); font-weight: 600; font-size: var(--t-lg); margin: 20px 0 2px; color: var(--ink); }
+
+.bk-form { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--line-gold); border-radius: var(--r-md); background: var(--ivory); }
+.bk-field { display: grid; gap: 4px; min-width: 0; }
+.bk-field label { font-size: var(--t-sm); font-weight: 600; color: var(--ink); }
+.bk-field input, .bk-field select, .bk-field textarea {
+  width: 100%; min-height: 48px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm);
+  background: var(--paper); color: var(--ink); font: inherit; font-size: 16px; box-sizing: border-box;
+}
+.bk-field textarea { min-height: 72px; resize: vertical; }
+.bk-field input::placeholder, .bk-field textarea::placeholder { color: var(--muted); opacity: 1; }
+.bk-field [aria-invalid="true"] { border-color: var(--maroon); box-shadow: 0 0 0 2px var(--urgent-bg); }
+.bk-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 360px) { .bk-pair { grid-template-columns: 1fr; } }
+.bk-error { margin: 0; padding: 8px 12px; border-radius: var(--r-sm); background: var(--urgent-bg); color: var(--urgent-ink); font-size: var(--t-sm); font-weight: 600; }
+.bk-form-actions { gap: 10px; }
+
+.bk-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 12px; }
+.bk-card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px 14px 10px; box-shadow: var(--shadow-1); }
+.bk-soon { border-color: var(--gold); box-shadow: 0 0 0 1px var(--line-gold), var(--shadow-1); }
+.bk-past { opacity: 0.92; }
+.bk-card-head { display: flex; align-items: center; gap: 12px; }
+.bk-card-head > div { flex: 1; min-width: 0; }
+.bk-sketch { width: 56px; height: 40px; flex: none; color: var(--gold-ink); }
+.bk-name { margin: 0; font-family: var(--display); font-weight: 600; font-size: var(--t-lg); line-height: 1.15; color: var(--ink); }
+.bk-kind { margin: 2px 0 0; font-size: var(--t-sm); color: var(--muted); }
+.bk-when { flex: none; padding: 4px 10px; border-radius: var(--r-pill); background: var(--flagship-bg); color: var(--flagship-ink); font-size: var(--t-xs); font-weight: 700; letter-spacing: 0.02em; }
+.bk-date { margin: 10px 0 2px; color: var(--ink); }
+.bk-meta { margin: 0; font-size: var(--t-sm); color: var(--muted); }
+.bk-ref { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; color: var(--ink); letter-spacing: 0.02em; word-break: break-all; }
+.bk-note { margin: 6px 0 0; font-size: var(--t-sm); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.bk-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.bk-actions .btn { min-height: 44px; padding: 0 16px; font-size: var(--t-sm); display: inline-flex; align-items: center; }
+.bk-manage { display: flex; gap: 4px; justify-content: flex-end; margin-top: 6px; border-top: 1px solid var(--line); padding-top: 4px; }
+.bk-link { min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; background: none; color: var(--maroon); font: inherit; font-size: var(--t-sm); font-weight: 600; cursor: pointer; border-radius: var(--r-sm); }
+.bk-link.bk-danger { background: var(--urgent-bg); color: var(--urgent-ink); }
+.bk-past-list, .bk-move { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 6px; }
+.bk-past-list > summary, .bk-move > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--ink); }
+.bk-move .row { gap: 10px; }
+
+/* The line shown on Home and My Yatra when a booking is today or tomorrow */
+.bk-due { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; margin: 6px 0 14px; padding: 12px 14px; border: 1px solid var(--gold); border-radius: var(--r-md); background: var(--flagship-bg); color: var(--flagship-ink); }
+.bk-due ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-weight: 600; }
+.bk-due-link { min-height: 44px; display: inline-flex; align-items: center; color: var(--flagship-ink); font-weight: 700; }

@@ -67,6 +67,7 @@ import { ReleaseCalendar } from './components/ReleaseCalendar'
 import { DarshanJournal } from './components/DarshanJournal'
 import { SacredCollections } from './components/SacredCollections'
 import { AppNav } from './components/AppNav'
+import { BookingDueBanner } from './components/BookingDueBanner'
 import { viewFromHash, type View } from './lib/views'
 
 /** Only needed when someone prints. Fetched when a temple panel opens, so it is cached for offline use. */
@@ -77,6 +78,7 @@ function VisitSheetUnavailable({ onDone }: VisitSheetProps) {
   useEffect(() => onDone(), [onDone])
   return null
 }
+const MyBookings = lazy(() => import('./components/MyBookings').then((module) => ({ default: module.MyBookings })))
 const VisitSheet = lazy(() =>
   loadVisitSheet()
     .then((module): { default: (props: VisitSheetProps) => ReactNode } => ({ default: module.VisitSheet }))
@@ -1308,6 +1310,7 @@ export default function App() {
 
       {view === 'home' ? (
         <>
+          <BookingDueBanner now={now} locale={locale} t={t} />
           <HomeFinder onOpenTemple={setActiveId} locale={locale} t={t} />
           <NextOpenings quotas={allUpcoming} now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
           {favourites.length > 0 || recent.length > 0 ? (
@@ -1335,6 +1338,10 @@ export default function App() {
 
       {view === 'yatra' ? (
         <>
+          <BookingDueBanner now={now} showLink={false} locale={locale} t={t} />
+          <Suspense fallback={null}>
+            <MyBookings now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
+          </Suspense>
           <MyTemples
             favourites={favourites}
             recent={recent}
