@@ -32,7 +32,7 @@ export const TEMPLE_MEDIA: Record<string, TempleMedia> = {
   "kamakhya": { photos: [{ file: "Kamakhya_Temple_-_DEV_8829.jpg", hash: "48", author: "Devkmaravi", licence: "CC BY-SA 4.0", width: 6016 }], chant: "kamakhya-bhajan" },
   "khatu-shyam": { photos: [{ file: "Khatu_Shyam_Ji_-_panoramio.jpg", hash: "9d", author: "Indrapal Jangid", licence: "CC BY-SA 3.0", width: 2048 }], chant: "purusha-suktam" },
   "dwarka": { photos: [{ file: "Dwarakadheesh_Temple,_2014.jpg", hash: "0c", author: "Vishnupranay.k", licence: "CC BY-SA 4.0", width: 1024 }], chant: "purusha-suktam" },
-  "banke-bihari": { photos: [{ file: "Banke_Bihari_Vrindavan.jpg", hash: "e3", author: "Kridha20", licence: "CC BY-SA 4.0", width: 1856 }], chant: "purusha-suktam" },
+  "banke-bihari": { photos: [{ file: "Banke_Bihari_Temple,_Vrindavan,_Mathura,_Uttar_Pradesh,_India_(2010).jpg", hash: "0d", author: "Guptaele", licence: "CC BY-SA 4.0", width: 4000 }], chant: "purusha-suktam" },
   "srisailam": { photos: [{ file: "Srisailam-temple-entrance.jpg", hash: "b0", author: "Chintohere", licence: "Public domain", width: 2304 }], chant: "mrityunjaya" },
   "omkareshwar": { photos: [{ file: "Omkareswar_Jyotirlinga.jpg", hash: "01", author: "Deveshc92", licence: "CC BY 4.0", width: 2560 }], chant: "mrityunjaya" },
   "amarnath": { photos: [{ file: "Cave_Temple_of_Lord_Amarnath.jpg", hash: "66", author: "Gktambe (English Wikipedia)", licence: "Public domain", width: 1600 }], chant: "mrityunjaya" },
