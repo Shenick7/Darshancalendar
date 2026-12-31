@@ -1368,6 +1368,7 @@ export default function App() {
         ? createPortal(
             <footer className="footer">
         <p>{t('footerReviewed', { date: DATA_LAST_REVIEWED_LABEL })}</p>
+        <p>FS-BUILD-MARK-2</p>
         <p>
           <a href={locale === 'en' ? '/festivals/' : `/${locale}/festivals/`}>{t('navFestivals')}</a> ·{' '}
           <a href={locale === 'en' ? '/temples/' : `/${locale}/temples/`}>{t('allGuides')}</a> ·{' '}
