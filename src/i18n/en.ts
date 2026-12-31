@@ -7,8 +7,7 @@
  */
 export const en = {
   metaTitle: 'Darshan Slot — Temple Darshan Quota Calendar & Official Portal Links',
-  metaDescription:
-    'Free independent India temple darshan calendar: expected quota opening patterns in IST, crowd planner, dress code and ID rules, and verified official trust or government portal links only. Not a government or temple platform.',
+  metaDescription: 'Expected booking dates for Tirumala in IST. Independent and free. We do not sell tickets. Confirm dates and payment details directly with the temple.',
   detailsLabel: 'Details ▾',
   hideLabel: 'Hide ▴',
   skipToMain: 'Skip to main content',
@@ -20,10 +19,8 @@ export const en = {
   liveIst: 'Live IST',
   heroTitle: 'Closer to the Divine.',
   heroTagline: 'Less searching. More devotion.',
-  heroSub:
-    'Expected quota dates in IST, what to wear and what to carry, for {count} temples.',
-  heroDisclaimer:
-    'DarshanSlot is an independent, free planning aid — not a government or temple-trust platform, and it does not sell tickets. Booking happens only on the official portal linked on each card.',
+  heroSub: 'Visit guides for {count} temples. Expected booking dates for Tirumala in IST.',
+  heroDisclaimer: 'Independent and free. We do not sell tickets. Confirm dates and payment details directly with the temple.',
   navPlan: 'My Tirumala plan',
   navQuotas: 'Tirumala quotas',
   navTrip: 'Trip planner',
@@ -170,11 +167,10 @@ export const en = {
   checkerAria: 'Paste booking URL or domain to verify',
   clear: 'Clear',
   tryLabel: 'Try:',
-  verifiedTitle: 'VERIFIED OFFICIAL PORTAL — {name}',
-  verifiedBody:
-    '{host} matches the official trust/government domain for {name} ({place}).',
+  verifiedTitle: 'Known domain — {name}',
+  verifiedBody: '{host} · {name} ({place}). Only the domain matches. We have not checked this page or any payment request.',
   verifiedInsecure: ' Always switch http:// to https:// before signing in.',
-  openSafePortal: 'Open safe HTTPS portal',
+  openSafePortal: 'Open saved website',
   unverifiedTitle: 'NOT IN OFFICIAL TRUST LIST — POSSIBLE BROKER OR SCAM',
   unverifiedBody:
     '{host} is not one of our verified official temple or government portals. Do not pay via UPI or WhatsApp on unverified sites.',

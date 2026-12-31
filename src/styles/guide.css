@@ -43,6 +43,7 @@
   background: var(--paper); border-top: 1px solid var(--line);
   box-shadow: 0 -6px 18px rgba(17, 28, 48, 0.08);
 }
+.sheet-actionbar [role="note"] { margin: 0; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
 .sheet-actionbar .btn { min-height: 48px; }
 .sheet-actionbar .btn.primary { flex: 1 1 auto; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .temple-sound { white-space: nowrap; }

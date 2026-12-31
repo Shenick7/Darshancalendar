@@ -16,7 +16,6 @@ const GIRNAR = src('Gujarat Tourism: Girnar Hill', 'https://gujarattourism.com/s
 const PATAN_STAY = src('Patan District Administration: accommodation list', 'https://patan.nic.in/accommodation/', 'government')
 const MAHUDI = src('Gujarat Tourism: Mahudi Jain Temple', 'https://gujarattourism.com/central-zone/gandhinagar/mahudi-jain-temple.html', 'government')
 const RANAKPUR_II = src('Incredible India (Ministry of Tourism): Ranakpur Jain Temple', 'https://www.incredibleindia.gov.in/en/rajasthan/udaipur/must-visit-ranakpur-jain-temple', 'government')
-const DILWARA = src('kppedhi.org (names Seth Kalyanji Parmanandji Pedhi, Sirohi): Dilwara Jain Temple', 'https://kppedhi.org/dilwara-jain-temple-mount-abu-sirohi/')
 const DILWARA_II = src('Incredible India (Ministry of Tourism): Dilwara Jain Temples', 'https://www.incredibleindia.gov.in/en/rajasthan/mount-abu/dilwara-jain-temples', 'government')
 const NAKODA_FAQ = src('Nakoda Parshwanath Tirth trust: FAQ (rooms, bhojanshala, groups)', 'https://www.nakodatirth.org/faq.html')
 const LODURVA = src('Devasthan Department, Govt of Rajasthan: Sahasrafana Chintamani Parshwanath, Ludharva', 'https://devasthan.rajasthan.gov.in/images/Jaisalmer/sahasrafanachintamani.htm', 'government')
@@ -26,14 +25,10 @@ const MAHAVIRJI_REFUND = src('Shree Mahaveerji Trust: refund and cancellation ru
 const MAHAVIRJI_FOOD = src('Shree Mahaveerji Trust: food facility', 'https://www.shreemahaveerji.com/foodFacility')
 const SHIKHARJI = src('Shree Digamber Jain Shaswat Teerathraj Sammed Shikhar Trust: home page', 'https://www.shikharjishaswat.org/')
 const SHIKHARJI_PIB = src('PIB, Ministry of Environment: Sammed Shikharji Parvat Kshetra, 5 Jan 2023', 'https://pib.gov.in/PressReleasePage.aspx?PRID=1888910', 'government')
-const PAWAPURI_PLAN = src('Shree Jain Swetamber Bhandar Tirth Pawapuri: plan your visit', 'https://www.pawapuritirth.org/plan-your-visit.html')
-const PAWAPURI_ROOMS = src('Shree Jain Swetamber Bhandar Tirth Pawapuri: room booking', 'https://www.pawapuritirth.org/room-booking.html')
 const KUNDALPUR_BIHAR = src('Bihar Tourism: Jain Mandir Kundalpur', 'https://tourism.bihar.gov.in/en/destinations/nalanda/jain-mandir-kundalpur', 'government')
 const VEERAYATAN = src('Veerayatan: Rajgir centre page', 'https://veerayatan.org/rajgir/')
 const HASTINAPUR = src('Shri Hastinapur Jain Shwetambar Tirth Trust: campus and facilities', 'https://hastinapurjainshwetambertirth.in/english/mandir-parisar-vyavstha-kendr.php')
 const UP_HASTINAPUR = src('UP Tourism (Govt of UP): Hastinapur', 'https://uptourism.gov.in/en/article/hastinapur', 'government')
-const SBG_HOME = src('SDJMIMC Trust: Shri Kshetra Shravanabelagola home page', 'https://shravanabelagola.org/')
-const SBG_STAY = src('Shri Kshetra Shravanabelagola: accommodation', 'https://shravanabelagola.org/accommodation')
 const KT_SBG = src('Karnataka Tourism: Gomateshwara statue, Shravanabelagola', 'https://karnatakatourism.org/en/attractions/gommateshwara-monolith/', 'government')
 const KT_MOODBIDRI = src('Karnataka Tourism: Thousand Pillar Jain Basadi, Moodbidri', 'https://karnatakatourism.org/en/attractions/thousand-piller-jain-basadi-moodbidre/', 'government')
 const TG_KOLANUPAKA = src('Telangana Tourism: Kolanupaka heritage page', 'https://telanganatourism.gov.in/partials/destinations/heritage-spots/nalgonda/kolanupaka.html', 'government')
@@ -46,7 +41,6 @@ const KHAJURAHO_PORTAL = src(
 )
 const MP_KHAJURAHO_JAIN = src('Madhya Pradesh Tourism: Jain Temples of Khajuraho', 'https://www.mptourism.com/jain-temples-of-khajuraho-madhya-pradesh-india.html', 'government')
 const BAWANGAJA = src('Barwani District Administration: Bawangaja', 'https://barwani.nic.in/en/tourist-place/bawangaja/', 'government')
-const MUKTAGIRI = src('Muktagiri Trust: visitor guide', 'https://muktagiri.org/en/pilgrim-guide')
 
 export const JAIN_STAY_DRESS: TempleStayDress[] = [
   {
@@ -120,19 +114,11 @@ export const JAIN_STAY_DRESS: TempleStayDress[] = [
   },
   {
     templeId: 'dilwara',
-    stays: [
-      {
-        name: 'Dharamshala inside the Dilwara compound',
-        runBy: 'trust',
-        detail: 'About 36 AC and non-AC rooms, double rooms and cottages, booked by phone on the numbers the temple page gives. Bhojanshala dinner runs from 4:30 PM until sunset.',
-        source: DILWARA,
-      },
-    ],
-    staysNote: 'No online booking is mentioned.',
+    stays: [],
+    staysNote: 'Accommodation details are under review. Confirm directly with the temple before arranging a stay.',
     carry: [
       { topic: 'clothes', text: 'Wear modest clothes that cover your shoulders and knees.', source: DILWARA_II },
       { topic: 'phones', text: 'No cameras or mobile phones inside.', source: DILWARA_II },
-      { topic: 'phones', text: 'No photography inside the temple complex.', source: DILWARA },
       { topic: 'leather', text: 'No leather items inside.', source: DILWARA_II },
     ],
     unpublished: ['bags', 'footwear'],
@@ -201,24 +187,10 @@ export const JAIN_STAY_DRESS: TempleStayDress[] = [
   },
   {
     templeId: 'pavapuri',
-    stays: [
-      {
-        name: 'Trust dharamshalas and rasoda (bhojanshala)',
-        runBy: 'trust',
-        detail: 'Old and new dharamshalas inside the Gaon Mandir and Samosaran premises, with pure Jain food. Sanghs should tell the office in advance.',
-        bookUrl: 'https://www.pawapuritirth.org/room-booking.html',
-        source: PAWAPURI_PLAN,
-        moreSources: [PAWAPURI_ROOMS],
-      },
-    ],
-    staysNote: 'The booking page lists no rates and the trust gives no meal timings.',
-    carry: [
-      { topic: 'footwear', text: 'Take off footwear before you enter the temple premises.', source: PAWAPURI_PLAN },
-      { topic: 'leather', text: 'No leather items such as belts, wallets or bags inside the temple.', source: PAWAPURI_PLAN },
-      { topic: 'phones', text: 'Keep your phone on silent, and ask permission before photographing inside the sanctum.', source: PAWAPURI_PLAN },
-      { topic: 'other', text: 'Do not eat, drink or chew anything inside the temple.', source: PAWAPURI_PLAN },
-    ],
-    unpublished: ['clothes', 'bags'],
+    stays: [],
+    staysNote: 'Accommodation details are under review. Confirm directly with the temple before arranging a stay.',
+    carry: [],
+    unpublished: ['clothes', 'phones', 'bags', 'footwear', 'leather'],
   },
   {
     templeId: 'rajgir-kundalpur',
@@ -257,22 +229,12 @@ export const JAIN_STAY_DRESS: TempleStayDress[] = [
   },
   {
     templeId: 'shravanabelagola',
-    stays: [
-      {
-        name: 'Vidyanand Nilaya and trust dharamshalas',
-        runBy: 'trust',
-        detail: 'Send a request with dates, guests and room type; the office confirms by phone or email. Desk: 9353667645. The bhojanalaya serves 8:30 AM to 2 PM and 4 to 6 PM.',
-        bookUrl: 'https://shravanabelagola.org/accommodation',
-        source: SBG_STAY,
-        moreSources: [SBG_HOME],
-      },
-    ],
+    stays: [],
+    staysNote: 'Accommodation details are under review. Confirm directly with the temple before arranging a stay.',
     carry: [
-      { topic: 'clothes', text: 'Modest, traditional clothes. Short dresses are not allowed.', source: SBG_HOME },
       { topic: 'footwear', text: 'No footwear on the hill.', source: KT_SBG },
-      { topic: 'bags', text: 'No plastic. Deposit it at the office or throw it away before you climb.', source: SBG_HOME },
     ],
-    unpublished: ['phones', 'leather'],
+    unpublished: ['clothes', 'phones', 'bags', 'leather'],
   },
   {
     templeId: 'moodbidri',
@@ -342,20 +304,9 @@ export const JAIN_STAY_DRESS: TempleStayDress[] = [
   },
   {
     templeId: 'muktagiri',
-    stays: [
-      {
-        name: 'Trust dharamshala, cottages and bhojanshala',
-        runBy: 'trust',
-        detail:
-          'AC and non-AC rooms, cottages and group halls. Sattvic Jain food: lunch 11 AM to 1:30 PM and an evening meal before sunset. No booking method is published, so email the office first.',
-        source: MUKTAGIRI,
-      },
-    ],
-    carry: [
-      { topic: 'clothes', text: 'Wear modest, decent clothing.', source: MUKTAGIRI },
-      { topic: 'leather', text: 'Leather items, tobacco, gutkha and intoxicants are banned on the hill and in the temples.', source: MUKTAGIRI },
-      { topic: 'bags', text: 'Put plastic only in the marked dustbins.', source: MUKTAGIRI },
-    ],
-    unpublished: ['phones', 'footwear'],
+    stays: [],
+    staysNote: 'Accommodation details are under review. Confirm directly with the temple before arranging a stay.',
+    carry: [],
+    unpublished: ['clothes', 'phones', 'bags', 'footwear', 'leather'],
   },
 ]

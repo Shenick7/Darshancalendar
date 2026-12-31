@@ -291,9 +291,9 @@ function BookingCard({
         <button className="btn secondary" type="button" onClick={() => onOpenTemple(temple.id)}>
           {t('bkOpenTemple')}
         </button>
-        <a className="btn secondary" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
+        {temple.domainUnconfirmed ? t('checkerUnconfirmedTitle') : <a className="btn secondary" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
           {t('bkOfficial')}
-        </a>
+        </a>}
       </div>
       <div className="bk-manage">
         <button className="bk-link" type="button" onClick={onEdit} aria-label={`${t('bkEdit')}: ${names.short}, ${bookingDateLabel(booking, locale)}`}>

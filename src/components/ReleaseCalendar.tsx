@@ -298,9 +298,9 @@ export function ReleaseCalendar({ now, onOpenTemple, locale, t }: { now: Date; o
                     {sources.map((url) => (
                       <SourceLink key={url} url={url} t={t} bare />
                     ))}
-                    <a href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
+                    {temple.domainUnconfirmed ? t('checkerUnconfirmedTitle') : <a href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
                       {t('calCheckDomain', { domain: temple.officialDomain })}
-                    </a>
+                    </a>}
                   </p>
                 </li>
               )
@@ -317,9 +317,9 @@ export function ReleaseCalendar({ now, onOpenTemple, locale, t }: { now: Date; o
             {win.noFixedDate.map((item) => (
               <li key={item.ruleId}>
                 <strong>{displayTempleName(locale, item.temple).short}:</strong> {quotaTitle(locale, item.ruleId) ?? item.title}.{' '}
-                <a href={item.temple.officialUrl} target="_blank" rel="noopener noreferrer">
+                {item.temple.domainUnconfirmed ? t('checkerUnconfirmedTitle') : <a href={item.temple.officialUrl} target="_blank" rel="noopener noreferrer">
                   {t('calCheckDomain', { domain: item.temple.officialDomain })}
-                </a>
+                </a>}
               </li>
             ))}
           </ul>

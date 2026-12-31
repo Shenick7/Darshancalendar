@@ -26,13 +26,6 @@ export const rajgirKundalpurGuide: TempleGuide = {
           ]
         },
         {
-          "text": "Kundalpur is held sacred in two ways: Digambars believe Bhagwan Mahavir was born here; the Shwetambar trust marks it as Gautam Swami's birthplace.",
-          "src": [
-            2,
-            3
-          ]
-        },
-        {
           "text": "At Kundalpur the Jina images are kept in a separate building from the newer main temple, per Bihar Tourism.",
           "src": [
             2
@@ -41,8 +34,8 @@ export const rajgirKundalpurGuide: TempleGuide = {
         {
           "text": "Official Kundalpur hours differ: 9 AM to 5 PM on one Bihar Tourism page, 8 AM to 6 PM in its ready reckoner. Arrive mid-morning to be safe.",
           "src": [
-            5,
-            4
+            4,
+            3
           ]
         }
       ],
@@ -66,12 +59,6 @@ export const rajgirKundalpurGuide: TempleGuide = {
           "checkedOn": "2026-12-31"
         },
         {
-          "label": "Shree Jain Swetamber Bhandar Tirth Pawapuri, Kundalpur page",
-          "url": "https://www.pawapuritirth.org/kundalpur-temple.html",
-          "kind": "temple",
-          "checkedOn": "2026-12-31"
-        },
-        {
           "label": "Bihar Tourism, ready reckoner of sites (PDF)",
           "url": "https://tourism.bihar.gov.in/content/dam/bihar-tourism/catalogue/ready-reckoner-2.pdf",
           "kind": "government",
@@ -87,62 +74,16 @@ export const rajgirKundalpurGuide: TempleGuide = {
     },
     {
       "id": "why",
-      "paras": [
-        {
-          "text": "Rajgir, the ancient Rajgriha, is where Bhagwan Mahavir spent many chaturmas and preached often, according to the Pawapuri Shwetambar trust. Incredible India also notes his many monsoons here, which is why Jain pilgrims link Rajgir with Pawapuri and Kundalpur.",
-          "src": [
-            0,
-            1
-          ]
-        },
-        {
-          "text": "Kundalpur, near the Nalanda ruins, is believed in Digambar tradition to be Bhagwan Mahavir's birthplace, to King Siddhartha and Queen Trishala. Shwetambar tradition, as the Pawapuri trust gives it, honours it as the birthplace of Gautam Swami and his brothers Agnibhuti and Vayubhuti, three of the eleven Gandhars.",
-          "src": [
-            2,
-            3,
-            4
-          ]
-        }
-      ],
+      "paras": [],
       "points": [
         {
           "text": "Incredible India describes the yearly Kundalpur Mahotsav, held in March or April, honouring the Digambar tradition here.",
           "src": [
-            5
+            0
           ]
         }
       ],
       "sources": [
-        {
-          "label": "Shree Jain Swetamber Bhandar Tirth Pawapuri, temples and nearby tirths",
-          "url": "https://www.pawapuritirth.org/temples.html",
-          "kind": "temple",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Incredible India, spiritual sites in Nalanda",
-          "url": "https://www.incredibleindia.gov.in/en/bihar/nalanda/must-visit-spiritual-sites-in-nalanda",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Bihar Tourism, Jain Mandir Kundalpur page",
-          "url": "https://tourism.bihar.gov.in/en/destinations/nalanda/jain-mandir-kundalpur",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Bihar Tourism, Kundalpur Jain Mandir page (Hindi)",
-          "url": "https://tourism.bihar.gov.in/hi/destinations/nalanda/jain-mandir-kundalpur",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Shree Jain Swetamber Bhandar Tirth Pawapuri, Kundalpur page",
-          "url": "https://www.pawapuritirth.org/kundalpur-temple.html",
-          "kind": "temple",
-          "checkedOn": "2026-12-31"
-        },
         {
           "label": "Incredible India, Kundalpur Mahotsav page",
           "url": "https://www.incredibleindia.gov.in/en/festivals-and-events/bihar/kundalpur-mahotsav",
@@ -159,13 +100,6 @@ export const rajgirKundalpurGuide: TempleGuide = {
           "src": [
             0,
             1
-          ]
-        },
-        {
-          "text": "At Kundalpur, Bihar Tourism describes a recently built temple to Bhagwan Mahavir with images of 72 Jinas. The Shwetambar Gautam Swami Mandir keeps a black Charan Paduka of Gautam Swami, about 25 cm long, with a Digambar temple close by.",
-          "src": [
-            4,
-            5
           ]
         }
       ],
@@ -186,13 +120,13 @@ export const rajgirKundalpurGuide: TempleGuide = {
         {
           "text": "Incredible India names the Nandyavarta Mahal at Kundalpur, linked to the start of Bhagwan Mahavir's life.",
           "src": [
-            6
+            4
           ]
         },
         {
           "text": "Veerayatan's Rajgir campus has the Shri Veerayatan Parshva Jinalay (2017) and the Shri Brahmi Kala Mandiram museum on the Tirthankars' lives.",
           "src": [
-            7
+            5
           ]
         }
       ],
@@ -219,18 +153,6 @@ export const rajgirKundalpurGuide: TempleGuide = {
           "label": "Bihar Tourism, Maniar Matth page",
           "url": "https://tourism.bihar.gov.in/en/destinations/nalanda/maniar-matth",
           "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Bihar Tourism, Jain Mandir Kundalpur page",
-          "url": "https://tourism.bihar.gov.in/en/destinations/nalanda/jain-mandir-kundalpur",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Shree Jain Swetamber Bhandar Tirth Pawapuri, Kundalpur page",
-          "url": "https://www.pawapuritirth.org/kundalpur-temple.html",
-          "kind": "temple",
           "checkedOn": "2026-12-31"
         },
         {
@@ -485,15 +407,9 @@ export const rajgirKundalpurGuide: TempleGuide = {
           ]
         },
         {
-          "text": "The Pawapuri trust gives Kundalpur as 3.5 km from Nalanda station, 16 km via Rajgir and Nalanda, and 29 km from Pawapuri via Bihar Sharif.",
-          "src": [
-            2
-          ]
-        },
-        {
           "text": "Autos and taxis run to Kundalpur from Nalanda town.",
           "src": [
-            3
+            2
           ]
         }
       ],
@@ -508,12 +424,6 @@ export const rajgirKundalpurGuide: TempleGuide = {
           "label": "Bihar Tourism, ready reckoner of sites (PDF)",
           "url": "https://tourism.bihar.gov.in/content/dam/bihar-tourism/catalogue/ready-reckoner-2.pdf",
           "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Shree Jain Swetamber Bhandar Tirth Pawapuri, Kundalpur page",
-          "url": "https://www.pawapuritirth.org/kundalpur-temple.html",
-          "kind": "temple",
           "checkedOn": "2026-12-31"
         },
         {
@@ -544,12 +454,6 @@ export const rajgirKundalpurGuide: TempleGuide = {
           "src": [
             1
           ]
-        },
-        {
-          "text": "The Shwetambar trust notes a dharamshala near the Gautam Swami Mandir at Kundalpur.",
-          "src": [
-            2
-          ]
         }
       ],
       "sources": [
@@ -563,12 +467,6 @@ export const rajgirKundalpurGuide: TempleGuide = {
           "label": "Bihar Tourism, Jain Mandir Kundalpur page",
           "url": "https://tourism.bihar.gov.in/en/destinations/nalanda/jain-mandir-kundalpur",
           "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Shree Jain Swetamber Bhandar Tirth Pawapuri, Kundalpur page",
-          "url": "https://www.pawapuritirth.org/kundalpur-temple.html",
-          "kind": "temple",
           "checkedOn": "2026-12-31"
         }
       ]
@@ -672,21 +570,15 @@ export const rajgirKundalpurGuide: TempleGuide = {
           ]
         },
         {
-          "text": "Gunayaji, where Gautam Swami attained Keval Gyan, about 20 km from Pawapuri.",
+          "text": "Veerayatan, Rajgir: Jain institute with a temple and the Brahmi Kala Mandiram gallery.",
           "src": [
             2
           ]
         },
         {
-          "text": "Veerayatan, Rajgir: Jain institute with a temple and the Brahmi Kala Mandiram gallery.",
-          "src": [
-            3
-          ]
-        },
-        {
           "text": "Maniar Matth, Rajgir: ancient site where Jains also worshipped.",
           "src": [
-            4
+            3
           ]
         }
       ],
@@ -701,12 +593,6 @@ export const rajgirKundalpurGuide: TempleGuide = {
           "label": "Bihar Tourism, Jain Circuit page",
           "url": "https://tourism.bihar.gov.in/en/circuits/jain-circuit",
           "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Shree Jain Swetamber Bhandar Tirth Pawapuri, temples and nearby tirths",
-          "url": "https://www.pawapuritirth.org/temples.html",
-          "kind": "temple",
           "checkedOn": "2026-12-31"
         },
         {
@@ -783,64 +669,44 @@ export const rajgirKundalpurGuide: TempleGuide = {
       "id": "faq",
       "faq": [
         {
-          "q": "Is Kundalpur in Bihar Bhagwan Mahavir's birthplace?",
-          "a": "Digambar tradition holds that it is, per Bihar Tourism. The Shwetambar Pawapuri trust honours it as the birthplace of Gautam Swami.",
-          "src": [
-            0,
-            1
-          ]
-        },
-        {
           "q": "Is there an entry fee at Kundalpur?",
           "a": "No. Bihar Tourism lists entry as free.",
           "src": [
-            2
+            0
           ]
         },
         {
           "q": "What are Kundalpur's timings?",
           "a": "9 AM to 5 PM on Bihar Tourism's circuit page; 8 AM to 6 PM in its ready reckoner.",
           "src": [
-            2,
-            3
+            0,
+            1
           ]
         },
         {
           "q": "Which are Rajgir's five hills?",
           "a": "Vipulachal, Vaibhargiri, Sonagiri and Udaygiri, around Ratnagiri.",
           "src": [
-            5
+            3
           ]
         },
         {
           "q": "Does the ropeway take me to the Jain temples?",
           "a": "It goes up Ratnagiri to the Vishwa Shanti Stupa. Official pages do not say it serves the Jain temples.",
           "src": [
-            5,
-            4
+            3,
+            2
           ]
         },
         {
           "q": "Where can I stay with Jain-friendly food?",
           "a": "Veerayatan's guest house in Rajgir has a vegetarian bhojanshala; book via its own page.",
           "src": [
-            6
+            4
           ]
         }
       ],
       "sources": [
-        {
-          "label": "Bihar Tourism, Jain Mandir Kundalpur page",
-          "url": "https://tourism.bihar.gov.in/en/destinations/nalanda/jain-mandir-kundalpur",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Shree Jain Swetamber Bhandar Tirth Pawapuri, Kundalpur page",
-          "url": "https://www.pawapuritirth.org/kundalpur-temple.html",
-          "kind": "temple",
-          "checkedOn": "2026-12-31"
-        },
         {
           "label": "Bihar Tourism, Jain Circuit page",
           "url": "https://tourism.bihar.gov.in/en/circuits/jain-circuit",

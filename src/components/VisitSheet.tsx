@@ -71,7 +71,7 @@ export function VisitSheetBody({ temple, quotas, now, locale, t }: { temple: Tem
         </div>
         <TempleSketch templeId={temple.id} className="vs-sketch" />
       </header>
-      <p className="vs-unofficial">{t('visitSheetUnofficial', { domain: temple.officialDomain })}</p>
+      <p className="vs-unofficial">{(temple.domainUnconfirmed ? t('checkerUnconfirmedTitle') : t('visitSheetUnofficial', { domain: temple.officialDomain }))}</p>
 
       <div className="vs-cols">
         <div>
@@ -87,7 +87,7 @@ export function VisitSheetBody({ temple, quotas, now, locale, t }: { temple: Tem
               ))}
             </ul>
           ) : (
-            <p>{t('awaitingNote', { domain: temple.officialDomain })}</p>
+            <p>{(temple.domainUnconfirmed ? t('checkerUnconfirmedTitle') : t('awaitingNote', { domain: temple.officialDomain }))}</p>
           )}
 
           <h2>{t('darshanTimings')}</h2>
@@ -142,7 +142,7 @@ export function VisitSheetBody({ temple, quotas, now, locale, t }: { temple: Tem
       </div>
 
       <footer className="vs-foot">
-        <p>{t('visitSheetPrinted', { date: printedOn, domain: temple.officialDomain })}</p>
+        <p>{(temple.domainUnconfirmed ? t('checkerUnconfirmedTitle') : t('visitSheetPrinted', { date: printedOn, domain: temple.officialDomain }))}</p>
         <p>Darshan Slot · A Shenick Jain Product · {site}</p>
       </footer>
     </section>

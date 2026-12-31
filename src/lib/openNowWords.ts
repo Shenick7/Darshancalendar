@@ -8,6 +8,7 @@ export type Glance = { line: string; cls: 'glance-open' | 'glance-closed' | 'gla
 
 /** The words of the "open now" line and the next aarti, shared by the page and Read aloud. */
 export function openNowWords(temple: Temple, now: Date, locale: Locale, t: I18nProps['t']): Glance {
+  if (temple.domainUnconfirmed) return { line: t('checkerUnconfirmedTitle'), cls: 'glance-unknown', icon: '○' }
   const hours = hoursFor(temple.id)
   const domain = temple.officialDomain
   if (!hours) {

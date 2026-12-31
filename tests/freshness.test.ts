@@ -27,7 +27,7 @@ describe('temple sources', () => {
       }
     }
     const khatu = sourcesFor('khatu-shyam')
-    expect(khatu.find((s) => s.url.includes('shrishyammandir.com'))?.kind).toBe('listed')
+    expect(khatu.some((s) => s.url.includes('shrishyammandir.com'))).toBe(false)
     expect(khatu.some((s) => s.kind === 'temple')).toBe(false)
   })
 

@@ -54,7 +54,7 @@ export function buildFamilyChecklist(temple: Temple, members: FamilyMember[], lo
   const people = members.map((member, index) => {
     const items: string[] = []
     if (isChild(member.kind)) {
-      items.push(t('fcIdChild', { domain }))
+      items.push((temple.domainUnconfirmed ? t('checkerUnconfirmedTitle') : t('fcIdChild', { domain })))
       items.push(t('fcDressChild'))
       items.push(t('fcChildNote'))
     } else {
@@ -62,7 +62,7 @@ export function buildFamilyChecklist(temple: Temple, members: FamilyMember[], lo
       if (dress && locale === 'en') items.push(`${t(member.kind === 'man' ? 'dressMen' : 'dressWomen')}: ${member.kind === 'man' ? dress.men.wear : dress.women.wear}.`)
       else items.push(generalDress)
       if (member.senior) {
-        items.push(hasSeniorQuota(temple) ? t('fcSeniorQuota') : t('fcSeniorAsk', { domain }))
+        items.push(hasSeniorQuota(temple) ? t('fcSeniorQuota') : (temple.domainUnconfirmed ? t('checkerUnconfirmedTitle') : t('fcSeniorAsk', { domain })))
         items.push(t('fcSeniorMeds'))
       }
     }

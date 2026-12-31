@@ -152,10 +152,11 @@ export function buildItinerary(input: PilgrimageInput, temples: Temple[], now: D
       const temple = byId.get(stop.templeId)!
       const { year, month, day } = parseIsoDate(stop.date)
       const crowd = crowdForDay(temple, year, month, day)
+      const contact = temple.domainUnconfirmed ? 'the temple office' : temple.officialDomain
       const booking = temple.quotas.map((rule) => bookingForVisit(rule, stop.date, now))
       const documents = [
         `${people > 0 ? `${people} × ` : ''}${temple.idProof}`,
-        ...(input.children > 0 ? [`Children (${input.children}): ID rules for children vary; check ${temple.officialDomain} before booking.`] : []),
+        ...(input.children > 0 ? [`Children (${input.children}): ID rules for children vary; check ${contact} before booking.`] : []),
         'Booking confirmation for every ticket, printed or on phone.',
       ]
       const travel =
@@ -170,19 +171,19 @@ export function buildItinerary(input: PilgrimageInput, temples: Temple[], now: D
         notes.push(
           seniorRule
             ? `Senior citizens: ${seniorRule.title} — see the booking step above.`
-            : `Senior citizens: Darshan Slot has no verified senior-citizen facility details for this temple. Ask ${temple.officialDomain} before travel.`,
+            : `Senior citizens: Darshan Slot has no verified senior-citizen facility details for this temple. Ask ${contact} before travel.`,
         )
       }
       if (input.accessibility) {
         notes.push(
-          `Accessibility: no verified accessibility information yet. Contact the temple authority via ${temple.officialDomain} before travel.`,
+          `Accessibility: no verified accessibility information yet. Contact the temple authority via ${contact} before travel.`,
         )
       }
       if (input.needsStay) {
         const stayRule = temple.quotas.find((rule) => STAY_HINT.test(rule.title))
         notes.push(
           stayRule
-            ? `Stay: ${stayRule.title} — book only on ${temple.officialDomain}.`
+            ? `Stay: ${stayRule.title} — book only on ${contact}.`
             : 'Stay: Darshan Slot does not list accommodation for this temple. Use the official authority or a reputable provider.',
         )
       }

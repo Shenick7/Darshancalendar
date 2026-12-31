@@ -321,13 +321,6 @@ export const lodurvaGuide: TempleGuide = {
           "src": [
             2
           ]
-        },
-        {
-          "text": "Jaisalmer's three-day Desert Festival falls around January-February and fills the town.",
-          "src": [
-            3,
-            0
-          ]
         }
       ],
       "sources": [
@@ -346,12 +339,6 @@ export const lodurvaGuide: TempleGuide = {
         {
           "label": "Devasthan Department, Government of Rajasthan: Shri Sahasrafana Chintamani Parshwanath, Ludharva",
           "url": "https://devasthan.rajasthan.gov.in/images/Jaisalmer/sahasrafanachintamani.htm",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Utsav portal (Ministry of Tourism): Desert Festival, Jaisalmer",
-          "url": "https://utsav.gov.in/view-event/desert-festival",
           "kind": "government",
           "checkedOn": "2026-12-31"
         }

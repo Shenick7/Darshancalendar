@@ -44,7 +44,7 @@ function extractUrl(raw: string): { host: string; protocol: string } | null {
 }
 
 /** URL and TLD words that would otherwise match a temple's keywords (e.g. "com" in shrishyammandir.com). */
-export const SUGGESTION_STOP_TOKENS = new Set(['com', 'www', 'org', 'gov', 'net', 'app', 'online', 'site', 'booking'])
+export const SUGGESTION_STOP_TOKENS = new Set(['com', 'www', 'org', 'gov', 'nic', 'net', 'app', 'online', 'site', 'booking'])
 
 /** Every address we accept for a temple, without www. */
 export function officialHostsFor(temple: Temple): string[] {
