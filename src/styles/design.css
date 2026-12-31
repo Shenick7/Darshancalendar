@@ -100,3 +100,7 @@ body { font-size: var(--t-md); }
 
 .footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 @media print { .hero-art, .app-nav, .theme-toggle { display: none; } }
+/* On wide screens the scene keeps its shape: a framed panorama, not a cropped strip. */
+@media (min-width: 720px) {
+  .hero-art { height: auto; aspect-ratio: 360 / 200; max-width: 720px; margin: 8px auto 0; border-radius: var(--r-lg, 20px); }
+}
