@@ -1,7 +1,9 @@
 import type { LocaleProse } from './index'
+import { jainProseTe } from './prose-jain-te.ts'
 
 export const proseTe: LocaleProse = {
   temples: {
+    ...jainProseTe,
     tirumala: {
       officialNote:
         'TTD కోటా నోటీసులు చెప్పినట్లుగా, ttdevasthanams.ap.gov.inలో మాత్రమే బుక్ చేయండి. దర్శనం లేదా గదులు ఇప్పిస్తామని వాగ్దానం చేసే దళారుల గురించి TTD హెచ్చరిస్తుంది.',

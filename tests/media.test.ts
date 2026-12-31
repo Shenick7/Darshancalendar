@@ -4,7 +4,7 @@ import { CHANTS, TEMPLE_MEDIA, chantFor } from '../src/data/media'
 import { TEMPLES } from '../src/data/temples'
 import { commonsMp3, commonsOriginal, commonsSrcSet, commonsThumb, licenceUrl } from '../src/lib/media'
 
-const FREE = new Set(['CC0', 'Public domain', 'CC BY 3.0', 'CC BY 4.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0', 'FAL', 'GODL-India'])
+const FREE = new Set(['CC0', 'Public domain', 'CC BY 2.0', 'CC BY 3.0', 'CC BY 4.0', 'CC BY-SA 3.0', 'CC BY-SA 4.0', 'FAL', 'GODL-India'])
 const ids = new Set(TEMPLES.map((t) => t.id))
 
 describe('temple photos and chants', () => {

@@ -1,113 +1,70 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Translator } from '../i18n'
-import { playTempleSound } from '../lib/templeSound'
-import { commonsMp3, commonsOriginal } from '../lib/media'
-import { readSoundChoice, SOUND_CHOICE_EVENT } from '../lib/soundChoice'
-import { chantFor } from '../data/media'
-
-interface Playing {
-  stop: () => void
-}
-
-function canPlayOgg(): boolean {
-  if (typeof document === 'undefined') return false
-  return document.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"') !== ''
-}
+import { chantAudioSrc, templeChantFor } from '../data/templeChants'
 
 /**
- * Tap to hear the temple's chant (a freely licensed Commons recording) or, where there is none
- * or the visitor chose it, the bell made in the browser. Never plays by itself; nothing is
- * downloaded before the tap; stops when the sheet closes or another temple opens.
+ * Tap to play this temple's own chant. Never plays by itself. The files stay
+ * unloaded until the tap (preload="none"). Loops until paused, and stops when
+ * the temple sheet closes or another temple opens. Golden Temple has no clip,
+ * so this renders nothing there.
  */
 export function TempleSound({ templeId, t }: { templeId: string; t: Translator }) {
-  const [playing, setPlaying] = useState<'chant' | 'bell' | null>(null)
-  const handle = useRef<Playing | null>(null)
-  const chant = chantFor(templeId)
-  const [choice, setChoice] = useState(readSoundChoice)
+  const chant = templeChantFor(templeId)
+  const src = chantAudioSrc(templeId)
+  const audioRef = useRef<HTMLAudioElement | null>(null)
+  const [playing, setPlaying] = useState(false)
 
-  useEffect(
-    () => () => {
-      handle.current?.stop()
-      handle.current = null
-    },
-    [templeId],
-  )
-
-  // The choice is made in the Overview tab; keep the button's label in step with it.
   useEffect(() => {
-    const onChange = () => setChoice(readSoundChoice())
-    window.addEventListener(SOUND_CHOICE_EVENT, onChange)
-    return () => window.removeEventListener(SOUND_CHOICE_EVENT, onChange)
-  }, [])
-
-  const done = () => {
-    handle.current = null
-    setPlaying(null)
-  }
-
-  const playBell = () => {
-    const h = playTempleSound(templeId, done)
-    if (h) {
-      handle.current = h
-      setPlaying('bell')
+    const audio = audioRef.current
+    const stop = (updateUi: boolean) => {
+      if (!audio) return
+      audio.pause()
+      audio.currentTime = 0
+      if (updateUi) setPlaying(false)
     }
-  }
+    const onLeave = () => stop(true)
+    window.addEventListener('pagehide', onLeave)
+    return () => {
+      window.removeEventListener('pagehide', onLeave)
+      stop(false)
+    }
+  }, [templeId])
 
-  const playChant = () => {
-    if (!chant) return playBell()
-    const sources = canPlayOgg() ? [commonsOriginal(chant), commonsMp3(chant)] : [commonsMp3(chant)]
-    const audio = new Audio()
-    audio.preload = 'auto'
-    let next = 0
-    const tryNext = () => {
-      if (next >= sources.length) {
-        // Commons could not be reached: fall back to the bell rather than stay silent.
-        done()
-        playBell()
-        return
-      }
-      audio.src = sources[next++]
-      // A file that will not load fires 'error', which moves on; only a blocked play stops here.
-      audio.play().catch((e: unknown) => {
-        if (e instanceof DOMException && e.name === 'NotAllowedError') done()
-      })
-    }
-    audio.addEventListener('ended', done)
-    audio.addEventListener('error', tryNext)
-    handle.current = {
-      stop: () => {
-        audio.pause()
-        audio.removeAttribute('src')
-        audio.load()
-      },
-    }
-    setPlaying('chant')
-    tryNext()
-  }
+  if (!chant || !src) return null
 
   const toggle = () => {
-    if (handle.current) {
-      handle.current.stop()
-      done()
+    const audio = audioRef.current
+    if (!audio) return
+    if (!audio.paused) {
+      audio.pause()
+      setPlaying(false)
       return
     }
-    const current = readSoundChoice()
-    setChoice(current)
-    if (chant && current === 'chant') playChant()
-    else playBell()
+    void audio.play().then(
+      () => setPlaying(true),
+      () => setPlaying(false),
+    )
   }
 
-  const willChant = Boolean(chant) && choice === 'chant'
-  const label = playing
-    ? playing === 'chant'
-      ? t('chantStop')
-      : t('soundStop')
-    : willChant
-      ? t('chantPlay')
-      : t('soundPlay')
   return (
-    <button type="button" className="btn secondary temple-sound" aria-pressed={playing !== null} onClick={toggle}>
-      <span aria-hidden="true">{playing ? '■' : willChant ? 'ॐ' : '🔔'}</span> {label}
-    </button>
+    <div className="temple-chant">
+      <button
+        type="button"
+        className="btn secondary temple-sound"
+        aria-pressed={playing}
+        onClick={toggle}
+      >
+        <span aria-hidden="true">{playing ? '❚❚' : '▶'}</span> {playing ? t('chantPause') : t('chantPlay')}
+      </button>
+      <audio ref={audioRef} preload="none" loop playsInline>
+        <source src={src.webm} type='audio/webm; codecs="opus"' />
+        <source src={src.m4a} type="audio/mp4" />
+      </audio>
+      <p className="chant-native" lang={chant.lang}>
+        {chant.chantNative}
+      </p>
+      <p className="chant-roman">{chant.chant}</p>
+      <p className="muted small chant-note">{t('chantNote')}</p>
+    </div>
   )
 }

@@ -1,4 +1,5 @@
 import type { SourceRef } from './devotee'
+import { JAIN_TIRTH_SOURCES } from './jainSources.ts'
 
 /**
  * Where each temple's facts on this site come from, and the day each page was last read.
@@ -161,6 +162,7 @@ export const TEMPLE_SOURCES: Record<string, SourceRef[]> = {
     { label: 'Shrine Board, how to reach', url: 'https://jksasb.nic.in/how_to_reach.html', kind: 'government', checkedOn: C },
     { label: 'Shri Amarnathji Shrine Board', url: 'https://jksasb.nic.in', kind: 'government', checkedOn: D },
   ],
+  ...JAIN_TIRTH_SOURCES,
 }
 
 export function sourcesFor(templeId: string): SourceRef[] {

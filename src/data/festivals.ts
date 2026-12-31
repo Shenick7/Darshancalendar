@@ -82,6 +82,7 @@ export type FestivalId =
   | 'ganeshChaturthi'
   | 'navratri'
   | 'vijayadashami'
+  | 'mahavirJayanti'
   | 'diwali'
   | 'guruNanak'
 
@@ -100,6 +101,8 @@ export const FESTIVALS: Festival[] = [
   { id: 'vaisakhi', name: 'Vaisakhi', templeIds: ['golden-temple'], start: '2027-04-14', trust: 'expected', sourceId: 'dopt2027' },
   // DoPT Annexure I: "Ram Navami April 15"
   { id: 'ramNavami', name: 'Ram Navami', templeIds: ['ayodhya', 'shirdi'], start: '2027-04-15', trust: 'expected', sourceId: 'dopt2027' },
+  // DoPT Annexure I: "Mahavir Jayanti April 19". Tirths whose official pages name the day.
+  { id: 'mahavirJayanti', name: 'Mahavir Jayanti', templeIds: ['shri-mahavirji', 'pavapuri', 'rajgir-kundalpur', 'moodbidri'], start: '2027-04-19', trust: 'expected', sourceId: 'dopt2027' },
   // DoPT RH: "Rath Yatra July 05"
   { id: 'rathYatra', name: 'Rath Yatra', templeIds: ['jagannath'], start: '2027-07-05', trust: 'expected', sourceId: 'dopt2027' },
   // DoPT Annexure I: "Janmashtami (Vaishnav) August 25"
@@ -111,7 +114,7 @@ export const FESTIVALS: Festival[] = [
   // DoPT Annexure I: "Dussehra (Vijaya Dashmi) October 09"
   { id: 'vijayadashami', name: 'Vijayadashami (Dussehra)', templeIds: ['shirdi'], start: '2027-10-09', trust: 'expected', sourceId: 'dopt2027' },
   // DoPT Annexure I: "Diwali (Deepavali) October 29"
-  { id: 'diwali', name: 'Diwali', templeIds: ['ayodhya', 'golden-temple'], start: '2027-10-29', trust: 'expected', sourceId: 'dopt2027' },
+  { id: 'diwali', name: 'Diwali', templeIds: ['ayodhya', 'golden-temple', 'pavapuri'], start: '2027-10-29', trust: 'expected', sourceId: 'dopt2027' },
   // DoPT Annexure I: "Guru Nanak's Birthday November 14"
   { id: 'guruNanak', name: 'Guru Nanak Gurpurab', templeIds: ['golden-temple'], start: '2027-11-14', trust: 'expected', sourceId: 'dopt2027' },
 ]
@@ -128,6 +131,7 @@ export type AwaitingFestivalId =
   | 'khatuPhalgunMela'
   | 'ayodhyaPratishtha'
   | 'painkuni'
+  | 'palitanaKartikPurnima'
 
 export interface AwaitingFestival {
   id: AwaitingFestivalId
@@ -148,4 +152,6 @@ export const FESTIVALS_AWAITING: AwaitingFestival[] = [
   { id: 'khatuPhalgunMela', name: 'Phalgun Lakkhi Mela 2027', templeId: 'khatu-shyam' },
   { id: 'ayodhyaPratishtha', name: 'Pran Pratishtha anniversary 2027', templeId: 'ayodhya' },
   { id: 'painkuni', name: 'Painkuni Utsavam 2027', templeId: 'padmanabhaswamy' },
+  // The pedhi gives the tithi (Kartik Sud 15), not a calendar date.
+  { id: 'palitanaKartikPurnima', name: 'Kartik Purnima yatra at Shatrunjaya 2027', templeId: 'palitana' },
 ]

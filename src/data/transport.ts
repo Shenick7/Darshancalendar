@@ -116,8 +116,9 @@ export const STATE_BUS: Partial<Record<string, OfficialLink>> = {
 /**
  * States with temples on the site whose bus corporation site we could not confirm on a
  * government page yet. For Madhya Pradesh we found no state bus corporation site at all.
+ * Karnataka, Telangana, Bihar and Jharkhand came with the Jain tirths and are not checked yet.
  */
-export const STATE_BUS_UNCONFIRMED = ['Tamil Nadu', 'Gujarat', 'Uttar Pradesh', 'Madhya Pradesh']
+export const STATE_BUS_UNCONFIRMED = ['Tamil Nadu', 'Gujarat', 'Uttar Pradesh', 'Madhya Pradesh', 'Karnataka', 'Telangana', 'Bihar', 'Jharkhand']
 
 /** Shrine-specific services that the shrine board or a state body runs, by temple id. */
 export const SHRINE_TRANSPORT: Partial<Record<string, OfficialLink[]>> = {

@@ -15,7 +15,7 @@ import { hasGuide } from './lib/guides'
 import { TempleSound } from './components/TempleSound'
 import { ReadAloud } from './components/ReadAloud'
 import { overviewReadParts } from './lib/overviewRead'
-import { ChantCredit, TemplePhotos } from './components/TempleMedia'
+import { TemplePhotos } from './components/TempleMedia'
 import { TEMPLE_MEDIA } from './data/media'
 import { BeforeYouGo, DressCodeCard, HomeFinder, NextOpenings, TodayAtGlance } from './components/Devotee'
 import { dressRuleFor } from './data/devotee'
@@ -71,16 +71,22 @@ import { ThemeToggle } from './components/ThemeToggle'
 import { TempleBelongs } from './components/TempleBelongs'
 import { OfficialUpdates } from './components/OfficialUpdates'
 import { HillAlerts } from './components/HillAlerts'
+import { LiveNow } from './components/LiveNow'
 import { ReleaseCalendar } from './components/ReleaseCalendar'
 import { DarshanJournal } from './components/DarshanJournal'
 import { SacredCollections } from './components/SacredCollections'
 import { AppNav } from './components/AppNav'
 import { BookingDueBanner } from './components/BookingDueBanner'
 import { MyBookings } from './components/MyBookings'
+import { OfflineComputedNote, OfflinePackCard, OfflineSheetNote, SavedPacksList } from './components/OfflinePack'
+import { useOfflinePacks, useOnline } from './lib/useOfflinePacks'
+import { browserDeps, offlineSupported, refreshIfOutdated } from './lib/offlinePack'
 import { viewFromHash, type View } from './lib/views'
 
 /** Only needed when someone prints. Fetched when a temple panel opens, so it is cached for offline use. */
 const loadVisitSheet = () => import('./components/VisitSheet')
+// Trust stays and what-to-carry rules: only fetched when the Visit tab opens.
+const StayAndDress = lazy(() => import('./components/StayAndDress').then((m) => ({ default: m.StayAndDress })))
 type VisitSheetProps = Parameters<typeof import('./components/VisitSheet').VisitSheet>[0]
 function VisitSheetUnavailable({ onDone }: VisitSheetProps) {
   // Offline and never fetched: close quietly instead of breaking the page.
@@ -160,6 +166,8 @@ function useNow(intervalMs = 1000): Date {
   return now
 }
 
+const SECT_KEY = { shwetambar: 'sectShwetambar', digambar: 'sectDigambar', both: 'sectBoth' } as const
+
 function motifLabel(t: Translator, tradition: Temple['tradition']): string {
   return t(
     tradition === 'vishnu'
@@ -178,7 +186,9 @@ function motifLabel(t: Translator, tradition: Temple['tradition']): string {
                   ? 'motifAyyappa'
                   : tradition === 'ganesha'
                     ? 'motifGanesha'
-                    : 'motifRama',
+                    : tradition === 'jain'
+                      ? 'motifJain'
+                      : 'motifRama',
   )
 }
 
@@ -600,6 +610,9 @@ function TempleSheet({
   const quotas = upcomingForTemple(temple, now)
   const checks = portalChecks(temple)
   const dressRule = dressRuleFor(temple.id)
+  // Photos load from Wikimedia, so offline the drawn sketch stands in for them.
+  const online = useOnline()
+  const offlineSaved = Boolean(useOfflinePacks().packs[temple.id])
   const sheetRef = useRef<HTMLElement>(null)
   const onCloseRef = useRef(onClose)
   const [copied, setCopied] = useState(false)
@@ -687,14 +700,16 @@ function TempleSheet({
           </button>
         </div>
         <SheetTabs current={tab} onChange={changeTab} t={t} />
+        <OfflineSheetNote temple={temple} now={now} locale={locale} t={t} />
 
         {tab === 'overview' ? (
           <div role="tabpanel" id="sheet-panel-overview" aria-labelledby="sheet-tab-overview" className="sheet-panel">
-            {TEMPLE_MEDIA[temple.id]?.photos.length ? (
+            {online && TEMPLE_MEDIA[temple.id]?.photos.length ? (
               <TemplePhotos templeId={temple.id} name={native.name} t={t} />
             ) : (
               <TempleSketch templeId={temple.id} className="sheet-sketch" />
             )}
+            <TempleSound templeId={temple.id} t={t} />
             <p className="brand-kicker">{native.place}</p>
             <div className="title-with-motif">
               <TraditionMotif tradition={temple.tradition} label={motifLabel(t, temple.tradition)} />
@@ -708,6 +723,7 @@ function TempleSheet({
                   : t('officialDomainOnly', { domain: temple.officialDomain })}
               </span>
               {temple.flagship ? <span className="badge flagship">{t('flagshipShowcase')}</span> : null}
+              {temple.sect ? <span className="badge">{t(SECT_KEY[temple.sect])}</span> : null}
             </div>
             <TempleBelongs temple={temple} t={t} />
             <p>{templeProse(locale, temple, 'summary')}</p>
@@ -723,8 +739,9 @@ function TempleSheet({
                 {t('guideCardOpen')} ›
               </button>
             ) : null}
-            <ChantCredit templeId={temple.id} t={t} />
             <TodayAtGlance temple={temple} now={now} locale={locale} t={t} />
+            <OfflineComputedNote t={t} />
+            <LiveNow temple={temple} now={now} locale={locale} t={t} />
             <div className="quick-facts">
               <div className="check">
                 <h4>{t('darshanTimings')}</h4>
@@ -753,7 +770,7 @@ function TempleSheet({
             <p className="muted">{templeProse(locale, temple, 'officialNote')}</p>
             <div className="row">
               <a className="btn" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
-                {temple.domainUnconfirmed ? t('openListedSite') : t('openOfficialPortal')}
+                {temple.domainUnconfirmed ? t('openListedSite') : temple.tradition === 'jain' ? t('jainOpenOfficialPage') : t('openOfficialPortal')}
               </a>
               <a className="btn secondary" href={whatsappShareUrl(temple, quotas[0], now, locale)} target="_blank" rel="noopener noreferrer">
                 {t('whatsappShare')}
@@ -767,6 +784,10 @@ function TempleSheet({
               <a className="btn secondary" href={locale === 'en' ? `/temple/${temple.id}/` : `/${locale}/temple/${temple.id}/`}>
                 {t('templeGuidePage')}
               </a>
+              <button className="btn secondary" type="button" onClick={() => changeTab('visit')}>
+                <span className="btn-icon" aria-hidden="true">{offlineSaved ? '✓' : '📥'}</span>
+                {offlineSaved ? t('opOverviewSaved') : t('opOverviewSave')}
+              </button>
               <button className="btn secondary" type="button" onClick={() => setPrinting(true)} aria-describedby="print-hint">
                 <span className="btn-icon" aria-hidden="true">🖨</span>
                 {t('printVisitSheet')}
@@ -818,7 +839,7 @@ function TempleSheet({
                 ))}
               </div>
             ) : (
-              <p className="note">{t('awaitingNote', { domain: temple.officialDomain })}</p>
+              <p className="note">{temple.tradition === 'jain' ? t('jainNoQuota') : t('awaitingNote', { domain: temple.officialDomain })}</p>
             )}
             {temple.flagship ? (
               <>
@@ -853,12 +874,16 @@ function TempleSheet({
 
         {tab === 'visit' ? (
           <div role="tabpanel" id="sheet-panel-visit" aria-labelledby="sheet-tab-visit" className="sheet-panel">
+            <OfflinePackCard temple={temple} now={now} locale={locale} t={t} />
             {dressRule ? (
               <>
                 <h3 className="section-title">{t('whatToWearTitle')}</h3>
                 <DressCodeCard rule={dressRule} temple={temple} locale={locale} t={t} />
               </>
             ) : null}
+            <Suspense fallback={null}>
+              <StayAndDress temple={temple} locale={locale} t={t} />
+            </Suspense>
             <FirstVisit temple={temple} locale={locale} t={t} />
             <BeforeYouGo temple={temple} now={now} locale={locale} t={t} />
             <FamilyChecklist key={`fc-${temple.id}`} temple={temple} locale={locale} t={t} />
@@ -883,11 +908,11 @@ function TempleSheet({
         ) : null}
 
         {locale !== 'en' ? <p className="muted">{t('detailsEnglishNote')}</p> : null}
-        <p className="note">{t('verifyFinalNote', { domain: temple.officialDomain })}</p>
+        {/* Jain tirths book no darshan online, so there is no release notice to verify and nothing to "book". */}
+        {temple.tradition === 'jain' ? null : <p className="note">{t('verifyFinalNote', { domain: temple.officialDomain })}</p>}
         <div className="sheet-actionbar">
-          <TempleSound templeId={temple.id} t={t} />
           <a className="btn primary" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
-            {t('bookOn', { domain: temple.officialDomain })} ↗
+            {temple.tradition === 'jain' ? t('jainOfficialPage', { domain: temple.officialDomain }) : `${t('bookOn', { domain: temple.officialDomain })} ↗`}
           </a>
         </div>
       </aside>
@@ -1213,6 +1238,16 @@ export default function App() {
       window.removeEventListener('offline', update)
     }
   }, [])
+  // Saved offline packs follow the site: on an online visit after a deploy, refresh them quietly.
+  useEffect(() => {
+    if (!isOnline || !offlineSupported()) return
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData
+    if (saveData) return
+    const timer = window.setTimeout(() => {
+      void refreshIfOutdated(browserDeps()).catch(() => undefined)
+    }, 5000)
+    return () => window.clearTimeout(timer)
+  }, [isOnline])
   const [activeId, setActiveIdState] = useState<string | null>(templeFromUrl)
   const [view, setView] = useState<View>(() => viewFromHash(window.location.hash))
   useEffect(() => {
@@ -1362,6 +1397,7 @@ export default function App() {
         <>
           <MyBookings now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
           <PilgrimagePlanner now={now} locale={locale} t={t} />
+          <SavedPacksList now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
           <MyTemples
             favourites={favourites}
             recent={recent}

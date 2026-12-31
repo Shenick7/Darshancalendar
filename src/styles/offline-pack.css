@@ -1,0 +1,30 @@
+/* Offline yatra pack: save one temple to the phone for weak-signal shrines. On-device only. */
+.offline-pack {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--tulsi);
+  border-radius: var(--r-md, 12px);
+  background: var(--paper);
+}
+.offline-pack .section-title.compact { margin: 0 0 4px; }
+.offline-pack > p { margin: 6px 0; }
+.op-saved { margin: 8px 0; padding: 8px 10px; border-radius: var(--r-sm, 8px); background: var(--source-bg); }
+.op-saved p { margin: 2px 0; }
+.op-saved-line { font-weight: 600; color: var(--ink); }
+.op-stale { font-weight: 600; color: var(--maroon); }
+.op-status:empty { display: none; }
+.op-status { font-weight: 600; color: var(--ink); }
+.op-emergency a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--ink); text-underline-offset: 3px; }
+.op-banner strong { font-weight: 600; }
+.op-computed { margin: 4px 0 0; }
+.offline-packs .op-list { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 10px; }
+.offline-packs .op-list li {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+  padding: 10px 0; border-bottom: 1px solid var(--line);
+}
+.offline-packs .op-list li > div:first-child { display: grid; gap: 2px; min-width: 0; }
+.offline-packs .op-when { overflow-wrap: anywhere; }
+.offline-packs { margin: 14px 0; padding: 16px 16px 12px; }
+.offline-packs .op-list li:last-child { border-bottom: 0; }
+@media print { .offline-pack, .offline-packs { display: none; } }

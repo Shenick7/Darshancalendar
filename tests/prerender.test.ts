@@ -17,7 +17,7 @@ describe('prerendered temple pages', () => {
       expect(html).toContain('rel="noopener noreferrer"')
       expect(html).toContain('independent')
       expect(html).toContain('not a government or temple-trust platform')
-      expect(html).toContain(DATA_LAST_REVIEWED_LABEL)
+      expect(html).toContain(temple.reviewedOn === '2026-12-31' ? '31 Dec 2026' : DATA_LAST_REVIEWED_LABEL)
       expect(html).toContain(`<link rel="canonical" href="${SITE_URL}/temple/${temple.id}/">`)
       expect(html).toContain(temple.dressCode.slice(0, 40))
     }

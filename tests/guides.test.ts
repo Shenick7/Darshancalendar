@@ -35,8 +35,15 @@ describe('pilgrim guides', () => {
     for (const g of GUIDES) {
       for (const sec of g.sections) {
         expect(sec.sources.length, `${g.templeId}/${sec.id}`).toBeGreaterThan(0)
+        const temple = TEMPLES.find((t) => t.id === g.templeId)!
         for (const src of sec.sources) {
-          expect(['temple', 'government'], `${g.templeId}/${sec.id} ${src.url}`).toContain(src.kind)
+          if (src.kind === 'listed') {
+            // Only a tirth whose own-looking site we could not confirm, and only that site, shown as such.
+            expect(temple.domainUnconfirmed, `${g.templeId} listed source`).toBe(true)
+            expect(new URL(src.url).hostname.replace(/^www\./, ''), `${g.templeId}/${sec.id}`).toBe(temple.officialDomain.replace(/^www\./, ''))
+          } else {
+            expect(['temple', 'government'], `${g.templeId}/${sec.id} ${src.url}`).toContain(src.kind)
+          }
           expect(src.url).toMatch(/^https:\/\//)
           expect(src.url, `${g.templeId}/${sec.id}`).not.toMatch(NOT_OFFICIAL)
           expect(src.checkedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/)

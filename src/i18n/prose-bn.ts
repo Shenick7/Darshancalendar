@@ -1,6 +1,8 @@
 import type { LocaleProse } from './index'
+import { jainProseBn } from './prose-jain-bn.ts'
 export const proseBn: LocaleProse = {
   temples: {
+    ...jainProseBn,
     tirumala: {
       officialNote: 'শুধুমাত্র ttdevasthanams.ap.gov.in-এ বুক করুন, যেমন TTD-র কোটা বিজ্ঞপ্তিতে বলা আছে। দর্শন বা ঘরের প্রতিশ্রুতি দেওয়া দালালদের বিষয়ে TTD সতর্ক করে।',
       summary: 'প্রধান মাসিক কোটা ক্যালেন্ডার। TTD সাধারণত প্রায় তিন মাস আগে দর্শন, সেবা ও ঘর প্রকাশ করে। সাম্প্রতিক অফিসিয়াল বিজ্ঞপ্তিতে মাসের 18 থেকে 24 তারিখ ব্যবহার হয়েছে; তারিখ এক-দুই দিন এদিক-ওদিক হয়, তাই প্রতি মাসের বিজ্ঞপ্তি অফিসিয়াল পোর্টালে নিশ্চিত করুন।',
