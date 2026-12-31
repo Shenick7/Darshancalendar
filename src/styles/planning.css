@@ -1,0 +1,52 @@
+.planning.panel {
+  padding: 0 16px;
+  margin-block: 18px;
+  overflow-wrap: anywhere;
+}
+.planning details + details,
+.planning article {
+  border-top: 1px solid var(--line);
+}
+.planning summary {
+  padding: 14px 0;
+  color: var(--maroon-deep);
+  cursor: pointer;
+  font-weight: 700;
+}
+.planning details[open],
+.planning article {
+  padding-bottom: 14px;
+}
+.planning article {
+  margin-top: 12px;
+  padding-top: 12px;
+}
+.planning article button {
+  display: block;
+  margin-top: 8px;
+}
+.planning-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.planning :is(select, input[type='number'], input[type='date']) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 8px;
+  border: 1px solid var(--line-gold);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+}
+.planning output {
+  font-weight: 700;
+}
+@media (max-width: 540px) {
+  .planning-grid {
+    grid-template-columns: 1fr;
+  }
+}

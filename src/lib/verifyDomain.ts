@@ -22,6 +22,9 @@ function stripWww(host: string): string {
 function extractUrl(raw: string): { host: string; protocol: string } | null {
   const trimmed = raw.trim()
   if (!trimmed) return null
+  // Never give a single verdict for a forward containing several destinations.
+  if (trimmed.split(/\s+/).filter(word => /[a-z0-9-]\.[a-z]{2,}/i.test(word)).length > 1 ||
+      (trimmed.match(/https?:\/\//gi)?.length ?? 0) > 1) return null
   const urlTokenMatch = trimmed.match(/https?:\/\/[^\s<>"]+/i)
   const candidate = urlTokenMatch ? urlTokenMatch[0] : trimmed.split(/\s+/)[0]
   const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(candidate)
@@ -29,6 +32,7 @@ function extractUrl(raw: string): { host: string; protocol: string } | null {
   try {
     const parsed = new URL(withScheme)
     if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null
+    if (parsed.username || parsed.password || parsed.port || candidate.includes('\\')) return null
     const host = parsed.hostname.toLowerCase().replace(/\.$/, '')
     if (!host || !host.includes('.') || /\s/.test(host) || host.startsWith('.') || host.includes('..')) {
       return null
