@@ -78,6 +78,8 @@ function calendarFeeds(): Plugin {
 
 export default defineConfig({
   plugins: [react(), siteUrlHtml(), calendarFeeds()],
+  // scripts/prerender.mjs reads this to list the files behind "Save for offline", then deletes it.
+  build: { manifest: true },
   server: {
     host: '127.0.0.1',
     port: 5173,
