@@ -9,7 +9,7 @@ body { font-size: var(--t-md); }
 .app { padding: 10px 18px 32px; }
 
 /* Header: quiet wordmark */
-.topbar { padding: 6px 0 14px; align-items: center; }
+.topbar { flex-direction: row; flex-wrap: wrap; padding: 6px 0 10px; align-items: center; }
 .brand-kicker { display: none; }
 .brand h1 { font-family: var(--display); font-weight: 600; font-size: 30px; color: var(--ink); display: flex; align-items: center; gap: 10px; letter-spacing: 0.01em; }
 .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
@@ -22,11 +22,11 @@ body { font-size: var(--t-md); }
 .theme-toggle svg path:only-child { fill: currentColor; stroke: none; }
 #shell-lang { margin: -6px 0 10px; }
 .lang-picker { justify-content: flex-end; }
-.lang-select { border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--paper); color: var(--ink); min-height: 40px; padding: 0 14px; }
+.lang-select { border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--paper); color: var(--ink); min-height: 44px; padding: 0 14px; }
 
 /* Hero: the shrine at first light */
 .hero { border: 0; background: none; box-shadow: none; padding: 0; text-align: center; }
-.hero-art { position: relative; height: 260px; margin: 0 -18px; overflow: hidden; }
+.hero-art { position: relative; width: min(100%, 210px); aspect-ratio: 360 / 200; margin: 0 auto 10px; border-radius: var(--r-lg, 20px); overflow: hidden; }
 .hero-art::after { /* a shaft of morning light */
   content: ""; position: absolute; inset: -20% 30% 0; pointer-events: none;
   background: linear-gradient(180deg, rgba(255, 246, 223, 0.85), rgba(255, 246, 223, 0)); filter: blur(18px);
@@ -34,7 +34,7 @@ body { font-size: var(--t-md); }
 }
 .hero-art::before { content: ""; position: absolute; inset: auto 0 0; height: 70px; z-index: 1; background: linear-gradient(180deg, transparent, var(--ivory)); }
 @keyframes sanctum-light { from { opacity: 0; transform: scaleY(0.4) rotate(8deg); } to { opacity: 1; transform: none; } }
-.hero .hero-title { margin: 6px 0 0; font-family: var(--display); font-weight: 500; font-size: var(--t-3xl); line-height: 1; color: var(--ink); letter-spacing: -0.015em; animation: sanctum-rise 0.9s var(--ease) 0.15s both; }
+.hero .hero-title { margin: 6px 0 0; font-family: var(--display); font-weight: 500; font-size: clamp(2rem, 4vw, 3.5rem); line-height: 1.1; color: var(--ink); letter-spacing: -0.015em; animation: sanctum-rise 0.9s var(--ease) 0.15s both; }
 .hero .hero-tagline { margin: 12px 0 0; font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold-ink); animation: sanctum-rise 0.9s var(--ease) 0.3s both; }
 .hero .hero-tagline::before, .hero-tagline::after { content: ""; display: inline-block; width: 28px; height: 1px; background: var(--gold); vertical-align: middle; margin: 0 10px; }
 @keyframes sanctum-rise { from { opacity: 0; transform: translateY(12px); } }
@@ -100,9 +100,15 @@ body { font-size: var(--t-md); }
 
 .footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 @media print { .hero-art, .app-nav, .theme-toggle { display: none; } }
-/* On wide screens the scene keeps its shape: a framed panorama, not a cropped strip. */
-@media (min-width: 720px) {
-  .hero-art { height: auto; aspect-ratio: 360 / 200; max-width: 720px; margin: 8px auto 0; border-radius: var(--r-lg, 20px); }
+/* Keep the finder close to the introduction, including in translated views. */
+@media (min-width: 900px) {
+  .hero { display: grid; grid-template-columns: 40% 1fr; column-gap: 3%; }
+  .hero-art { grid-row: 1 / 5; width: 100%; margin: auto; }
+  .hero > :is(h2, p) { grid-column: 2; align-self: center; }
+}
+@media (max-width: 420px) {
+  .hero .hero-tagline { letter-spacing: 0.12em; }
+  .hero .hero-tagline::before, .hero .hero-tagline::after { display: none; }
 }
 
 /* Sacred Midnight: the older dark theme fills every .btn with maroon, which turned the quieter
