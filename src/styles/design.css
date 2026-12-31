@@ -1,0 +1,93 @@
+/* Direction 3 — "Kolam": the threshold drawing made at dawn. A dot lattice is the ground,
+   one continuous line leads the eye, and the arch window frames the shrine.
+   Gotu headings (Ek Type), Mukta for reading. */
+:root {
+  --display: "Gotu", "Tiro Devanagari Hindi", Georgia, serif;
+  --body: "Mukta", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Bengali", system-ui, sans-serif;
+  --dot: rgba(121, 47, 57, 0.14);
+  font-family: var(--body);
+}
+:root[data-theme="dark"] { --dot: rgba(198, 161, 91, 0.14); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --dot: rgba(198, 161, 91, 0.14); } }
+body { background-image: radial-gradient(circle at 20px 20px, var(--dot) 1.5px, transparent 2px); background-size: 40px 40px; }
+.app { padding: 12px 14px 32px; }
+.topbar { align-items: center; padding: 4px 0 12px; }
+.brand-kicker { display: none; }
+.brand h1 { font-family: var(--display); font-weight: 400; font-size: 30px; color: var(--maroon); display: flex; gap: 10px; align-items: center; }
+.brand-mark { width: 38px; height: 38px; border-radius: 12px; }
+.credit { margin: 0 0 0 48px; font-size: 11.5px; color: var(--muted); }
+.top-actions { display: flex; align-items: center; gap: 8px; }
+.clock { display: none; }
+.theme-toggle { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper); color: var(--maroon); display: grid; place-items: center; cursor: pointer; box-shadow: var(--shadow-1); }
+.theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+.theme-toggle svg path:only-child { fill: currentColor; stroke: none; }
+#shell-lang { margin: -4px 0 10px; }
+.lang-select { border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--paper); color: var(--ink); min-height: 40px; }
+
+/* Hero: arch window over a kolam threshold */
+.hero { position: relative; padding: 0 0 20px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--paper); box-shadow: var(--shadow-2); overflow: hidden; }
+.hero-art { height: 220px; margin: 12px 12px 0; border-radius: 170px 170px 0 0 / 130px 130px 0 0; overflow: hidden; }
+.hero-art .ha-disc, .hero-art .ha-glow { animation: kolam-rise 1.6s var(--ease) both; }
+@keyframes kolam-rise { from { transform: translateY(24px); opacity: 0; } }
+.hero-art .ha-flame { transform-box: fill-box; transform-origin: 50% 100%; animation: kolam-flicker 2.8s ease-in-out infinite; }
+@keyframes kolam-flicker { 50% { transform: scale(0.93, 1.07); } }
+.hero::after { content: ""; display: block; height: 14px; margin: 0 12px; background: radial-gradient(circle, var(--gold) 1.8px, transparent 2.2px) 0 50% / 14px 14px repeat-x; }
+.hero-title { order: 2; margin: 22px 18px 0; font-family: var(--display); font-weight: 400; font-size: clamp(34px, 9.6vw, 56px); line-height: 1.08; color: var(--maroon); }
+.hero-tagline { margin: 8px 18px 0; font-size: 18px; color: var(--ink); }
+.hero > p:not(.hero-tagline) { margin: 10px 18px 0; color: var(--muted); font-size: 15px; }
+.hero > p.muted { font-size: 12.5px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: var(--r-md); background: var(--ivory); }
+
+.panel, .card, .tool-panel, .next-card, .push-box, .feed-panel, .planner, .ttd-timeline, .trust-strip, .banner {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-2); position: relative; overflow: hidden;
+}
+.next-card::before, .panel.finder::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: linear-gradient(90deg, var(--gold), var(--maroon)); }
+.section-title, .card h3, .sheet h2, .plan-date, .finder-title, .circuits-title, .next-name { font-family: var(--display); font-weight: 400; }
+.section-title { font-size: var(--t-2xl); color: var(--maroon); display: flex; align-items: center; gap: 10px; margin: 34px 0 14px; }
+.section-title::before { content: ""; flex: none; width: 20px; height: 20px;
+  background: radial-gradient(circle, var(--gold) 2px, transparent 2.4px) 50% 0 / 7px 7px no-repeat, radial-gradient(circle, var(--gold) 2px, transparent 2.4px) 0 50% / 7px 7px no-repeat,
+  radial-gradient(circle, var(--gold) 2px, transparent 2.4px) 100% 50% / 7px 7px no-repeat, radial-gradient(circle, var(--gold) 2px, transparent 2.4px) 50% 100% / 7px 7px no-repeat,
+  radial-gradient(circle, var(--maroon) 2.8px, transparent 3.2px) 50% 50% / 9px 9px no-repeat; }
+.section-title.compact { font-size: var(--t-xl); margin: 8px 0 12px; }
+
+.finder-home { margin-top: 14px; padding: 20px 16px 16px; }
+.finder-title { font-size: var(--t-xl); color: var(--maroon); }
+.finder-input { min-height: 56px; border-radius: var(--r-md); border: 1.5px solid var(--line); background: var(--ivory); color: var(--ink); font-size: 17px; padding: 0 16px; width: 100%; }
+.finder-input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(198, 161, 91, 0.25); }
+.finder-results { gap: 10px; }
+.finder-btn { border: 1px solid var(--line); border-radius: var(--r-md); background: linear-gradient(180deg, var(--sand) 0 62px, var(--paper) 62px); padding: 0 12px 12px; overflow: hidden; text-align: left; transition: transform var(--d-base) var(--ease), box-shadow var(--d-base); }
+.finder-btn:active { transform: scale(0.97); }
+@media (hover: hover) { .finder-btn:hover { box-shadow: var(--shadow-3); transform: translateY(-2px); } }
+.finder-sketch { display: block; width: calc(100% + 24px); height: 62px; margin: 0 -12px 8px; padding: 8px 16px 0; }
+.finder-btn strong { font-size: 16.5px; color: var(--ink); }
+.finder-all, .see-all { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; color: var(--maroon); font-weight: 700; text-decoration: none; }
+
+.next-card { padding: 18px 16px 14px; }
+.next-name { font-size: 22px; color: var(--maroon); background: none; border: 0; padding: 0; }
+
+.btn { border-radius: var(--r-pill); min-height: 48px; padding: 0 20px; background: var(--maroon); color: var(--on-accent); border: 0; font-weight: 700; box-shadow: 0 8px 18px -10px rgba(121, 47, 57, 0.8); transition: transform var(--d-fast) var(--ease); }
+.btn:active { transform: scale(0.97); }
+.btn.secondary { background: var(--sand); color: var(--ink); box-shadow: none; }
+.pill { border-radius: var(--r-pill); background: var(--sand); color: var(--ink); border: 0; min-height: 40px; }
+.pill.active { background: var(--pill-active-bg); color: var(--pill-active-ink); }
+
+.sheet-backdrop { background: rgba(17, 28, 48, 0.45); backdrop-filter: blur(5px); animation: kolam-fade var(--d-base) both; }
+@keyframes kolam-fade { from { opacity: 0; } }
+.sheet { border-radius: 26px 26px 0 0; border: 0; animation: kolam-up var(--d-slow) var(--ease) both; }
+@keyframes kolam-up { from { transform: translateY(32px); opacity: 0; } }
+.sheet h2 { font-size: var(--t-2xl); color: var(--maroon); }
+.sheet .sheet-sketch { max-width: 100%; height: 110px; padding: 12px 18px 0; border-radius: 90px 90px var(--r-md) var(--r-md) / 60px 60px var(--r-md) var(--r-md); background: linear-gradient(180deg, var(--art-sky1), var(--art-sky2)); }
+.sheet-tabs { border-radius: var(--r-pill); background: var(--sand); padding: 4px; }
+.sheet-tab { border-radius: var(--r-pill); }
+.sheet-tab[aria-selected="true"] { background: var(--paper); color: var(--maroon); box-shadow: var(--shadow-1); }
+.belongs-list { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.belongs-list a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: var(--r-pill); background: var(--flagship-bg); color: var(--flagship-ink); text-decoration: none; font-weight: 600; font-size: 14px; }
+.belongs-visit { display: flex; gap: 10px; align-items: center; min-height: 44px; }
+.belongs-visit input { width: 22px; height: 22px; accent-color: var(--tulsi); }
+
+.app-nav { left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); padding: 4px; border-radius: 22px; border: 1px solid var(--line); background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(14px); box-shadow: var(--shadow-3); }
+.app-nav-item { position: relative; }
+.app-nav-item[aria-current="page"] { color: var(--maroon); background: var(--sand); }
+@media (min-width: 900px) { .app-nav { position: sticky; left: auto; right: auto; } }
+.footer { position: relative; padding-top: 24px; color: var(--muted); font-size: 13px; border: 0; }
+.footer::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 14px; background: radial-gradient(circle, var(--gold) 1.8px, transparent 2.2px) 0 50% / 14px 14px repeat-x; }
+@media print { body { background-image: none; } .hero-art, .app-nav, .theme-toggle { display: none; } }
