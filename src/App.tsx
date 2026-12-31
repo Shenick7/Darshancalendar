@@ -14,7 +14,7 @@ import { hasGuide } from './lib/guides'
 import { TempleSound } from './components/TempleSound'
 import { ReadAloud } from './components/ReadAloud'
 import { overviewReadParts } from './lib/overviewRead'
-import { ChantCredit, TemplePhotos } from './components/TempleMedia'
+import { TemplePhotos } from './components/TempleMedia'
 import { TEMPLE_MEDIA } from './data/media'
 import { BeforeYouGo, DressCodeCard, HomeFinder, NextOpenings, TodayAtGlance } from './components/Devotee'
 import { dressRuleFor } from './data/devotee'
@@ -698,6 +698,7 @@ function TempleSheet({
             ) : (
               <TempleSketch templeId={temple.id} className="sheet-sketch" />
             )}
+            <TempleSound templeId={temple.id} t={t} />
             <p className="brand-kicker">{native.place}</p>
             <div className="title-with-motif">
               <TraditionMotif tradition={temple.tradition} label={motifLabel(t, temple.tradition)} />
@@ -727,7 +728,6 @@ function TempleSheet({
                 {t('guideCardOpen')} ›
               </button>
             ) : null}
-            <ChantCredit templeId={temple.id} t={t} />
             <TodayAtGlance temple={temple} now={now} locale={locale} t={t} />
             <div className="quick-facts">
               <div className="check">
@@ -890,7 +890,6 @@ function TempleSheet({
         {/* Jain tirths book no darshan online, so there is no release notice to verify and nothing to "book". */}
         {temple.tradition === 'jain' ? null : <p className="note">{t('verifyFinalNote', { domain: temple.officialDomain })}</p>}
         <div className="sheet-actionbar">
-          <TempleSound templeId={temple.id} t={t} />
           <a className="btn primary" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
             {temple.tradition === 'jain' ? t('jainOfficialPage', { domain: temple.officialDomain }) : `${t('bookOn', { domain: temple.officialDomain })} ↗`}
           </a>

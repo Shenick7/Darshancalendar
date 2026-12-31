@@ -371,7 +371,7 @@ ${groups}
 </section>`
 }
 
-export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new Date(), locale = 'en', dict, names, prose, dressRule, sources, guide, walkthrough, media, updates, hillAlerts, alertsCheckedOn, enDict } = {}) {
+export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new Date(), locale = 'en', dict, names, prose, dressRule, sources, guide, walkthrough, media, updates, hillAlerts, alertsCheckedOn, enDict, chant } = {}) {
   const tpl = (key, vars, english) => fill(prose?.templates?.[key] ?? english, vars)
   const d = (key, english) => dict?.[key] ?? english
   const native = names?.temples?.[temple.id]
@@ -446,6 +446,7 @@ ${rule.source ? `<p class="source"><strong>${escapeHtml(tpl('guideSource', {}, '
 ${locale !== 'en' ? `<p class="orig-name" lang="en">${escapeHtml(temple.name)}</p>` : ''}
 <p class="meta">${escapeHtml(place)} · ${escapeHtml(deity)}</p>
 ${photoFigures(media, displayName, d)}
+${chantBlock(chant, d)}
 <p>${escapeHtml(field('summary'))}</p>
 ${guide ? (locale === 'en' ? `<p class="guide-jump"><a href="#guide">Read the full pilgrim guide: timings, darshan, stay, access and more ↓</a></p>` : `<p class="guide-jump" lang="en"><a href="${templePath('en', temple.id)}#guide">Full pilgrim guide (in English) →</a></p>`) : ''}
 <p class="official"><a class="btn" href="${escapeHtml(temple.officialUrl)}" target="_blank" rel="noopener noreferrer">${temple.tradition === 'jain' && !temple.domainUnconfirmed ? escapeHtml(d('jainOfficialPage', 'Official page: {domain} ↗').split('{domain}').join(temple.officialDomain)) : escapeHtml(tpl(temple.domainUnconfirmed ? 'guideListedSite' : 'guideBookOnly', { domain: temple.officialDomain }, `${temple.domainUnconfirmed ? 'Listed site, not confirmed as official' : 'Book only on the official portal'}: ${temple.officialDomain} ↗`))}</a></p>
@@ -488,6 +489,7 @@ ${templeNav(temples, temple.id, locale, names, tpl('guideAll', {}, `All ${temple
 </footer>
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 <script src="/guide-live.js" defer></script>
+${chant ? '<script src="/temple-chant.js" defer></script>' : ''}
 </body>
 </html>
 `
@@ -508,7 +510,25 @@ function photoFigures(media, name, d) {
     .join('\n')}</div>`
 }
 
-/** /credits/: every photo and recording the site shows, with author, licence and source. */
+/** Play-chant block for a static temple page. The button stays hidden until temple-chant.js runs. */
+function chantBlock(chant, d) {
+  if (!chant) return ''
+  const play = d('chantPlay', 'Play chant')
+  const pause = d('chantPause', 'Pause chant')
+  const note = d('chantNote', 'A short generated chant for this temple, not a recording from the shrine.')
+  return `<section class="temple-chant" data-temple-chant>
+<button type="button" class="chant-btn" data-chant-toggle hidden aria-pressed="false" data-play="${escapeHtml(play)}" data-pause="${escapeHtml(pause)}">${escapeHtml(play)}</button>
+<audio preload="none" loop playsinline>
+<source src="/audio/${escapeHtml(chant.id)}.webm" type="audio/webm; codecs=opus">
+<source src="/audio/${escapeHtml(chant.id)}.m4a" type="audio/mp4">
+</audio>
+<p class="chant-native" lang="${escapeHtml(chant.lang)}">${escapeHtml(chant.chantNative)}</p>
+<p class="chant-roman">${escapeHtml(chant.chant)}</p>
+<p class="chant-note">${escapeHtml(note)}</p>
+</section>`
+}
+
+/** /credits/: every photo the site shows, with author, licence and source. */
 export function renderCreditsPage(temples, { photosFor, chantFor, checkedOn }) {
   const rows = temples
     .map((t) => {
@@ -520,19 +540,20 @@ export function renderCreditsPage(temples, { photosFor, chantFor, checkedOn }) {
             .join('\n')
         : '<li>No freely licensed photo yet.</li>'
       const chantLine = chant
-        ? `<li>Sound: ${escapeHtml(chant.title)}, recorded by ${escapeHtml(chant.author)} · <a href="${escapeHtml(chant.licenceUrl)}" rel="license noopener noreferrer" target="_blank">${escapeHtml(chant.licence)}</a> · <a href="${escapeHtml(chant.page)}" rel="noopener noreferrer" target="_blank">${escapeHtml(chant.file)}</a>. ${chant.templeRecording ? 'Recorded at this temple.' : 'A general recording, not made at this temple.'}</li>`
-        : '<li>Sound: the temple bell made in your browser (our own). No freely licensed chant found yet.</li>'
+        ? `<li>Sound: a short generated chant for this temple (${escapeHtml(chant.chant)}). Not a recording from the shrine.</li>`
+        : '<li>Sound: none. This page has no chant button.</li>'
       return `<section><h2><a href="/temple/${t.id}/">${escapeHtml(t.shortName)}</a></h2><ul class="credits">${photoLines}\n${chantLine}</ul></section>`
     })
     .join('\n')
-  return `${head({ title: 'Photo and sound credits | Darshan Slot', description: 'Authors, licences and sources of every temple photo and recording on Darshan Slot. All are freely licensed files from Wikimedia Commons.', canonical: `${SITE_URL}/credits/` })}
+  return `${head({ title: 'Photo and sound credits | Darshan Slot', description: 'Authors, licences and sources of every temple photo on Darshan Slot, and a note on the generated temple chants.', canonical: `${SITE_URL}/credits/` })}
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><p class="kicker">Darshan Slot · independent temple quota guide</p><p><a href="/">Home</a> · <a href="/temples/">All temple guides</a></p></header>
 <main id="main">
 <h1>Photo and sound credits</h1>
-<p>Every photo and recording here is a freely licensed file on Wikimedia Commons, shown under its licence with its author's name. Photos show temple buildings from outside only, never the deity or the inner sanctum. Files load from Wikimedia's servers. Licences were read on each file's Commons page on ${escapeHtml(checkedOn)}.</p>
-<p>The temple trusts did not make or approve these files, and Darshan Slot is not affiliated with any temple. If you made one of these files and want a change, the Commons page of the file shows how to reach you.</p>
+<p>Every photo here is a freely licensed file on Wikimedia Commons, shown under its licence with its author's name. Photos show temple buildings from outside only, never the deity or the inner sanctum. Files load from Wikimedia's servers. Licences were read on each file's Commons page on ${escapeHtml(checkedOn)}.</p>
+<p>Where a temple page offers Play chant, the clip is a short generated chant made for Darshan Slot. It is not a recording from the shrine, and the temple trusts did not make or approve it. The Golden Temple page has no chant.</p>
+<p>The temple trusts did not make or approve the photos, and Darshan Slot is not affiliated with any temple. If you made one of these files and want a change, the Commons page of the file shows how to reach you.</p>
 ${rows}
 </main>
 <footer><p>Darshan Slot — A Shenick Jain Product · <a href="/">${SITE_HOST}</a></p></footer>
@@ -733,6 +754,12 @@ a{color:var(--maroon);font-weight:600}a:focus-visible{outline:3px solid var(--go
 .kicker{text-transform:uppercase;letter-spacing:.08em;font-size:13px;color:var(--muted);font-weight:700}
 .meta,.reviewed,.source{color:var(--muted)}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;background:var(--maroon);color:var(--paper);border-radius:999px;text-decoration:none}
+.temple-chant{margin:14px 0 8px;padding:12px 14px;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+.chant-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:9.5rem;padding:10px 18px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.chant-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.chant-btn[aria-pressed="true"]{border-color:var(--gold);background:var(--ivory)}
+.chant-native{margin:10px 0 0;font-size:1.15rem}
+.chant-roman,.chant-note{margin:4px 0 0;color:var(--muted);font-size:.95rem}
 .quota{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
 .status{margin:4px 0}
 dt{font-weight:700;margin-top:14px}dd{margin:2px 0 0}
@@ -802,7 +829,8 @@ async function main() {
   const extraSources = [...DRESS_RULES, ...PUBLISHED_HOURS, ...VISIT_RULES].map((entry) => ({ templeId: entry.templeId, source: entry.source }))
   const { en: enDict } = await import(pathToFileURL(join(root, 'src/i18n/en.ts')).href)
   const builtAt = new Date()
-  const { TEMPLE_MEDIA, CHANTS, MEDIA_CHECKED_ON } = await import(pathToFileURL(join(root, 'src/data/media.ts')).href)
+  const { TEMPLE_MEDIA, MEDIA_CHECKED_ON } = await import(pathToFileURL(join(root, 'src/data/media.ts')).href)
+  const { templeChantFor } = await import(pathToFileURL(join(root, 'src/data/templeChants.ts')).href)
   const ML = await import(pathToFileURL(join(root, 'src/lib/media.ts')).href)
   const photosFor = (id) =>
     (TEMPLE_MEDIA[id]?.photos ?? []).map((p) => ({
@@ -815,10 +843,7 @@ async function main() {
       licence: ML.licenceLabel(p),
       licenceUrl: ML.licenceUrl(p),
     }))
-  const chantFor = (id) => {
-    const c = CHANTS[TEMPLE_MEDIA[id]?.chant]
-    return c ? { ...c, file: c.file.replaceAll('_', ' '), page: ML.commonsPage(c), licence: ML.licenceLabel(c), licenceUrl: ML.licenceUrl(c) } : undefined
-  }
+  const chantFor = (id) => templeChantFor(id)
 
   // Localized static guides: /<lang>/temple/<id>/ + /<lang>/temples/ for
   // ta/te/hi/kn/mr/bn, fully translated prose + chrome, hreflang alternates.
@@ -852,6 +877,7 @@ async function main() {
           dressRule: DRESS_RULES.find((rule) => rule.templeId === temple.id),
           sources: TEMPLE_SOURCES[temple.id],
           media: { photos: photosFor(temple.id) },
+          chant: templeChantFor(temple.id),
           guide: GUIDES.find((g) => g.templeId === temple.id),
           walkthrough: WALKTHROUGHS.find((w) => w.templeId === temple.id),
           updates: templeUpdates(officialLog, temple.id, officialPagesFor(temple, TEMPLE_SOURCES[temple.id], extraSources), builtAt),
@@ -928,7 +954,7 @@ async function main() {
 
   const swPath = join(dist, 'sw.js')
   const sw = await readFile(swPath, 'utf8')
-  const precache = ['/', '/theme-init.js', '/temples/', '/festivals/', '/festivals.js', '/temple.css', '/guide-live.js', ...TEMPLES.map((t) => `/temple/${t.id}/`)]
+  const precache = ['/', '/theme-init.js', '/temples/', '/festivals/', '/festivals.js', '/temple.css', '/guide-live.js', '/temple-chant.js', ...TEMPLES.map((t) => `/temple/${t.id}/`)]
   if (!sw.includes('/*__PRECACHE__*/[]')) throw new Error('dist/sw.js precache placeholder not found')
   await writeFile(swPath, sw.replace('/*__PRECACHE__*/[]', JSON.stringify(precache)))
 
