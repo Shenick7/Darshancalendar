@@ -1176,6 +1176,25 @@ main:focus { outline: none; }
 .awaiting summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; gap: 6px; }
 .awaiting ul { padding-left: 18px; }
 .awaiting li { margin: 6px 0; overflow-wrap: anywhere; }
+/* One opening calendar: 30 days, confirmed dates only on a day. */
+.opening-summary { list-style: none; margin: 10px 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.opening-chip { border: 1px solid var(--line); border-radius: var(--r-pill); padding: 6px 12px; font-size: 0.9rem; color: var(--ink); background: var(--paper); }
+.opening-chip.confirmed { border-color: var(--maroon); }
+.opening-chip strong { font-size: 1rem; }
+.opening-filter { max-width: 360px; margin-bottom: 10px; }
+.opening-caption { caption-side: top; text-align: left; font-size: 0.85rem; color: var(--muted); padding-bottom: 6px; }
+.opening-grid .day-plain, .opening-grid .day-btn { font-size: 0.85rem; }
+.opening-heading { font-size: 1.05rem; margin: 18px 0 6px; color: var(--maroon); }
+.opening-calendar .release-day h4 { font-size: 1rem; margin: 0 0 6px; color: var(--maroon); }
+.opening-actions { flex-wrap: wrap; gap: 8px; }
+.opening-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.opening-list > li { border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 12px; background: var(--paper); overflow-wrap: anywhere; }
+.opening-list p { margin: 0 0 4px; }
+.opening-list a { display: inline-flex; align-items: center; min-height: 44px; }
+.opening-items { list-style: none; margin: 4px 0 6px; padding: 0; display: grid; gap: 8px; }
+.opening-items li { display: grid; gap: 2px; padding-left: 10px; border-left: 2px solid var(--line); }
+.opening-item-title { font-weight: 600; }
+.opening-links { flex-wrap: wrap; gap: 4px 16px; margin: 0; }
 .fest-list { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 8px; }
 .fest-row {
   display: grid;
@@ -1439,6 +1458,16 @@ h4.dress-name { cursor: default; }
 .glance-open .glance-line { color: var(--calm); }
 .glance-closed .glance-line { color: var(--maroon); }
 p.glance { color: var(--muted); font-size: 15px; }
+.glance .glance-next { margin-top: 4px; font-size: 15px; }
+.glance-today { margin-top: 8px; font-size: 15px; }
+.glance-today summary { cursor: pointer; min-height: 24px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.glance-today ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.glance-time { display: inline-block; min-width: 9.5em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.glance .small { margin-top: 6px; }
+
+.read-aloud { margin: 8px 0 12px; }
+.read-aloud .row { margin: 0; }
+.read-aloud p { margin: 4px 0 0; }
 
 .before-go .own-rules { margin-bottom: 10px; }
 .before-go .own-rules ul { margin: 6px 0 8px; padding-left: 20px; }
@@ -1740,8 +1769,13 @@ p.glance { color: var(--muted); font-size: 15px; }
 }
 .temple-photos.two .temple-photo img { aspect-ratio: 4 / 3; }
 .temple-photo figcaption { font-size: 0.72rem; line-height: 1.35; color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
-.temple-photo figcaption a, .chant-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
-.chant-credit { margin: 6px 0 10px; }
-.chant-credit p { margin: 4px 0; }
-.sound-choice { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; min-height: 44px; cursor: pointer; }
-.sound-choice input { width: 20px; height: 20px; accent-color: var(--gold, currentColor); }
+.temple-photo figcaption a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.temple-chant {
+  margin: 10px 0 12px; padding: 12px 14px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+}
+.temple-chant .temple-sound { min-height: 48px; width: 100%; justify-content: center; }
+.temple-chant audio { display: none; }
+.temple-chant .chant-native { margin: 10px 0 0; font-size: 1.1rem; }
+.temple-chant .chant-roman, .temple-chant .chant-note { margin: 4px 0 0; }
+.temple-chant .temple-sound[aria-pressed="true"] { border-color: var(--gold); }

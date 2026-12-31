@@ -51,3 +51,16 @@ If a Vercel redirect from `darshanslot.vercel.app` to Pages was added, remove th
 This rollback needs Vercel to still be serving the project. Do not pause or delete the Vercel project until the owner is sure Pages is the home.
 
 The push-alert Worker (`worker/darshancalendar-push.js`) is out of scope here. The deployed Worker differs from the repo copy and is handled separately. It must allow the Pages origin before push reminders work on the new host.
+
+## Live figures function (`functions/`)
+
+`functions/api/live/tirumala.ts` is a Cloudflare Pages Function, deployed by Pages from the same
+Git build (no separate Worker, no settings, no secrets). It reads TTD's token counter on
+tirumala.org and TTD's daily bulletin on news.tirumala.org, and answers `/api/live/tirumala` as JSON.
+Answers are cached at the edge for 5 minutes (1 minute when TTD cannot be read), so TTD sees a few
+requests an hour from us. Free plan: Pages Functions share the Workers free allowance of 100,000
+requests a day; past it, `/api/*` fails and the temple page shows links to TTD's pages instead.
+The service worker never caches `/api/`.
+
+Rollback: delete the `functions/` folder (or revert its merge) and Pages stops serving the function.
+It touches no other Worker and never the push worker or its KV data.

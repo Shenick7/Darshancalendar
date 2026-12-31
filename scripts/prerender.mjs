@@ -203,9 +203,11 @@ function officialDress(rule, locale) {
 
 const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 /** "2026-12-27" -> "27 Dec 2026" */
-export function checkedLabel(iso) {
+export function checkedLabel(iso, locale = 'en') {
   const [y, m, d] = String(iso).split('-').map(Number)
-  return y && m && d ? `${d} ${MONTHS_SHORT[m - 1]} ${y}` : String(iso)
+  if (!(y && m && d)) return String(iso)
+  if (locale === 'en') return `${d} ${MONTHS_SHORT[m - 1]} ${y}`
+  return new Intl.DateTimeFormat(`${locale}-IN`, { timeZone: 'UTC', numberingSystem: 'latn', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(Date.UTC(y, m - 1, d)))
 }
 
 const SOURCE_KIND_EN = { temple: 'temple site', government: 'government site', press: 'press report', listed: 'listed site, not confirmed' }
@@ -228,6 +230,7 @@ export const GUIDE_SECTION_TITLES = {
   inside: 'What you will see',
   day: 'Daily timings and rituals',
   darshan: 'How darshan works',
+  yatra: 'The climb and yatra route',
   rules: 'Dress and temple rules',
   reach: 'Getting there',
   stay: 'Where to stay and eat',
@@ -238,7 +241,7 @@ export const GUIDE_SECTION_TITLES = {
   faq: 'Questions pilgrims ask',
 }
 
-const GUIDE_KIND_EN = { temple: 'temple site', government: 'government site' }
+const GUIDE_KIND_EN = { temple: 'temple site', government: 'government site', listed: 'site we list, not confirmed as the trust’s own' }
 
 /**
  * The full pilgrim guide for one temple: a contents list, then one section per topic.
@@ -247,7 +250,10 @@ const GUIDE_KIND_EN = { temple: 'temple site', government: 'government site' }
  */
 export function renderGuide(guide, temple, { walkthrough } = {}) {
   if (!guide?.sections?.length) return ''
-  const official = (src) => /^https:\/\//.test(src.url) && (src.kind === 'temple' || src.kind === 'government')
+  // 'listed' is the tirth's own-looking site we could not confirm: shown only when the page says so (domainUnconfirmed).
+  const official = (src) =>
+    /^https:\/\//.test(src.url) &&
+    (src.kind === 'temple' || src.kind === 'government' || (src.kind === 'listed' && temple.domainUnconfirmed && new URL(src.url).hostname.replace(/^www\./, '') === temple.officialDomain.replace(/^www\./, '')))
   const sections = guide.sections
     .map((sec) => ({ ...sec, sources: (sec.sources ?? []).filter(official) }))
     .filter((sec) => sec.sources.length && GUIDE_SECTION_TITLES[sec.id])
@@ -388,7 +394,43 @@ ${topics}
 </section>`
 }
 
-export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new Date(), locale = 'en', dict, names, prose, dressRule, sources, guide, walkthrough, media, updates, enDict, family } = {}) {
+/**
+ * Weather and route alerts for hill shrines (src/data/hillAlerts.ts): links to official pages
+ * only (IMD, NDMA, state, shrine board). No forecast or warning text of our own.
+ */
+export function renderHillAlerts(alerts, { t, checkedOn, locale = 'en' }) {
+  if (!alerts || !alerts.links?.length) return ''
+  const tag = locale === 'en' ? 'en-IN' : `${locale}-IN`
+  const noteKey = { season: 'haNoteSeason', pdf: 'haNotePdf', nowcast: 'haNoteNowcast' }
+  const groups = [
+    ['weather', 'haWeather'],
+    ['route', 'haRoute'],
+    ['all', 'haAll'],
+  ]
+    .map(([kind, title]) => {
+      const links = alerts.links.filter((link) => link.kind === kind && /^https:\/\//.test(link.url))
+      if (!links.length) return ''
+      const items = links
+        .map((link) => {
+          const notes = (link.notes ?? []).map((n) => t(noteKey[n])).filter(Boolean).join(' ')
+          return `<li><a href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer" lang="en">${escapeHtml(link.label)} ↗</a>${notes ? `<br><span class="meta">${escapeHtml(notes)}</span>` : ''}</li>`
+        })
+        .join('')
+      return `<h3>${escapeHtml(t(title))}</h3><ul class="ha-list">${items}</ul>`
+    })
+    .join('')
+  const date = new Intl.DateTimeFormat(tag, { numberingSystem: 'latn', timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${checkedOn}T00:00:00Z`))
+  return `<section class="hill-alerts" id="weather-alerts" aria-labelledby="weather-alerts-h">
+<h2 id="weather-alerts-h">${escapeHtml(t('haTitle'))}</h2>
+<p class="meta">${escapeHtml(t('haIntro'))}</p>
+<p><strong>${escapeHtml(fill(t('haArea'), { area: alerts.area }))}</strong></p>
+${groups}
+<p><strong>${escapeHtml(t('haEmergency'))}</strong></p>
+<p class="meta">${escapeHtml(fill(t('haFoot'), { date }))}</p>
+</section>`
+}
+
+export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new Date(), locale = 'en', dict, names, prose, dressRule, sources, guide, walkthrough, media, updates, hillAlerts, alertsCheckedOn, enDict, chant, family } = {}) {
   const tpl = (key, vars, english) => fill(prose?.templates?.[key] ?? english, vars)
   const d = (key, english) => dict?.[key] ?? english
   const native = names?.temples?.[temple.id]
@@ -463,16 +505,18 @@ ${rule.source ? `<p class="source"><strong>${escapeHtml(tpl('guideSource', {}, '
 ${locale !== 'en' ? `<p class="orig-name" lang="en">${escapeHtml(temple.name)}</p>` : ''}
 <p class="meta">${escapeHtml(place)} · ${escapeHtml(deity)}</p>
 ${photoFigures(media, displayName, d)}
+${chantBlock(chant, d)}
 <p>${escapeHtml(field('summary'))}</p>
 ${guide ? (locale === 'en' ? `<p class="guide-jump"><a href="#guide">Read the full pilgrim guide: timings, darshan, stay, access and more ↓</a></p>` : `<p class="guide-jump" lang="en"><a href="${templePath('en', temple.id)}#guide">Full pilgrim guide (in English) →</a></p>`) : ''}
-<p class="official"><a class="btn" href="${escapeHtml(temple.officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(tpl(temple.domainUnconfirmed ? 'guideListedSite' : 'guideBookOnly', { domain: temple.officialDomain }, `${temple.domainUnconfirmed ? 'Listed site, not confirmed as official' : 'Book only on the official portal'}: ${temple.officialDomain} ↗`))}</a></p>
+<p class="official"><a class="btn" href="${escapeHtml(temple.officialUrl)}" target="_blank" rel="noopener noreferrer">${temple.tradition === 'jain' && !temple.domainUnconfirmed ? escapeHtml(d('jainOfficialPage', 'Official page: {domain} ↗').split('{domain}').join(temple.officialDomain)) : escapeHtml(tpl(temple.domainUnconfirmed ? 'guideListedSite' : 'guideBookOnly', { domain: temple.officialDomain }, `${temple.domainUnconfirmed ? 'Listed site, not confirmed as official' : 'Book only on the official portal'}: ${temple.officialDomain} ↗`))}</a></p>
 <p>${escapeHtml(field('officialNote'))}</p>
-<p class="reviewed">${escapeHtml(tpl('guideReviewed', { date: temple.reviewedOn ? checkedLabel(temple.reviewedOn) : lastReviewedLabel }, `Last checked ${temple.reviewedOn ? checkedLabel(temple.reviewedOn) : lastReviewedLabel}. Book only on the official portal above.`))}</p>
+<p class="reviewed">${escapeHtml(tpl('guideReviewed', { date: temple.reviewedOn ? checkedLabel(temple.reviewedOn, locale) : lastReviewedLabel }, `Last checked ${temple.reviewedOn ? checkedLabel(temple.reviewedOn) : lastReviewedLabel}. Book only on the official portal above.`))}</p>
 ${sourceList(sources, d)}
 
 <h2>${escapeHtml(tpl('guideQuotaStatus', {}, 'Darshan quota status'))}</h2>
-${quotas}
+${quotas || (temple.tradition === 'jain' ? `<p>${escapeHtml(d('jainNoQuota', 'No official page we read lists an online darshan quota for this tirth. Rooms and puja are arranged with the tirth, as the notes below say.'))}</p>` : '')}
 
+${renderHillAlerts(hillAlerts, { t: (key) => dict?.[key] ?? enDict?.[key] ?? key, checkedOn: alertsCheckedOn, locale })}
 ${renderOfficialUpdates(updates, { t: (key) => dict?.[key] ?? enDict?.[key] ?? key, locale })}
 
 <h2>${escapeHtml(tpl('guideBeforeYouGo', {}, 'Before you go'))}</h2>
@@ -505,6 +549,7 @@ ${templeNav(temples, temple.id, locale, names, tpl('guideAll', {}, `All ${temple
 </footer>
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 <script src="/guide-live.js" defer></script>
+${chant ? '<script src="/temple-chant.js" defer></script>' : ''}
 </body>
 </html>
 `
@@ -525,7 +570,25 @@ function photoFigures(media, name, d) {
     .join('\n')}</div>`
 }
 
-/** /credits/: every photo and recording the site shows, with author, licence and source. */
+/** Play-chant block for a static temple page. The button stays hidden until temple-chant.js runs. */
+function chantBlock(chant, d) {
+  if (!chant) return ''
+  const play = d('chantPlay', 'Play chant')
+  const pause = d('chantPause', 'Pause chant')
+  const note = d('chantNote', 'A short generated chant for this temple, not a recording from the shrine.')
+  return `<section class="temple-chant" data-temple-chant>
+<button type="button" class="chant-btn" data-chant-toggle hidden aria-pressed="false" data-play="${escapeHtml(play)}" data-pause="${escapeHtml(pause)}">${escapeHtml(play)}</button>
+<audio preload="none" loop playsinline>
+<source src="/audio/${escapeHtml(chant.id)}.webm" type="audio/webm; codecs=opus">
+<source src="/audio/${escapeHtml(chant.id)}.m4a" type="audio/mp4">
+</audio>
+<p class="chant-native" lang="${escapeHtml(chant.lang)}">${escapeHtml(chant.chantNative)}</p>
+<p class="chant-roman">${escapeHtml(chant.chant)}</p>
+<p class="chant-note">${escapeHtml(note)}</p>
+</section>`
+}
+
+/** /credits/: every photo the site shows, with author, licence and source. */
 export function renderCreditsPage(temples, { photosFor, chantFor, checkedOn }) {
   const rows = temples
     .map((t) => {
@@ -537,19 +600,20 @@ export function renderCreditsPage(temples, { photosFor, chantFor, checkedOn }) {
             .join('\n')
         : '<li>No freely licensed photo yet.</li>'
       const chantLine = chant
-        ? `<li>Sound: ${escapeHtml(chant.title)}, recorded by ${escapeHtml(chant.author)} · <a href="${escapeHtml(chant.licenceUrl)}" rel="license noopener noreferrer" target="_blank">${escapeHtml(chant.licence)}</a> · <a href="${escapeHtml(chant.page)}" rel="noopener noreferrer" target="_blank">${escapeHtml(chant.file)}</a>. ${chant.templeRecording ? 'Recorded at this temple.' : 'A general recording, not made at this temple.'}</li>`
-        : '<li>Sound: the temple bell made in your browser (our own). No freely licensed chant found yet.</li>'
+        ? `<li>Sound: a short generated chant for this temple (${escapeHtml(chant.chant)}). Not a recording from the shrine.</li>`
+        : '<li>Sound: none. This page has no chant button.</li>'
       return `<section><h2><a href="/temple/${t.id}/">${escapeHtml(t.shortName)}</a></h2><ul class="credits">${photoLines}\n${chantLine}</ul></section>`
     })
     .join('\n')
-  return `${head({ title: 'Photo and sound credits | Darshan Slot', description: 'Authors, licences and sources of every temple photo and recording on Darshan Slot. All are freely licensed files from Wikimedia Commons.', canonical: `${SITE_URL}/credits/` })}
+  return `${head({ title: 'Photo and sound credits | Darshan Slot', description: 'Authors, licences and sources of every temple photo on Darshan Slot, and a note on the generated temple chants.', canonical: `${SITE_URL}/credits/` })}
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header><p class="kicker">Darshan Slot · independent temple quota guide</p><p><a href="/">Home</a> · <a href="/temples/">All temple guides</a></p></header>
 <main id="main">
 <h1>Photo and sound credits</h1>
-<p>Every photo and recording here is a freely licensed file on Wikimedia Commons, shown under its licence with its author's name. Photos show temple buildings from outside only, never the deity or the inner sanctum. Files load from Wikimedia's servers. Licences were read on each file's Commons page on ${escapeHtml(checkedOn)}.</p>
-<p>The temple trusts did not make or approve these files, and Darshan Slot is not affiliated with any temple. If you made one of these files and want a change, the Commons page of the file shows how to reach you.</p>
+<p>Every photo here is a freely licensed file on Wikimedia Commons, shown under its licence with its author's name. Photos show temple buildings from outside only, never the deity or the inner sanctum. Files load from Wikimedia's servers. Licences were read on each file's Commons page on ${escapeHtml(checkedOn)}.</p>
+<p>Where a temple page offers Play chant, the clip is a short generated chant made for Darshan Slot. It is not a recording from the shrine, and the temple trusts did not make or approve it. The Golden Temple page has no chant.</p>
+<p>The temple trusts did not make or approve the photos, and Darshan Slot is not affiliated with any temple. If you made one of these files and want a change, the Commons page of the file shows how to reach you.</p>
 ${rows}
 </main>
 <footer><p>Darshan Slot — A Shenick Jain Product · <a href="/">${SITE_HOST}</a></p></footer>
@@ -563,11 +627,14 @@ export function renderTemplesIndex(temples, { lastReviewedLabel, locale = 'en', 
   const canonical = `${SITE_URL}${templesIndexPath(locale)}`
   const title = tpl('guideIndexTitle', { count: temples.length }, '{count} Temple Darshan Guides — Quota Status & Official Portals | Darshan Slot')
   const description = tpl('guideIndexBody', { date: lastReviewedLabel, count: temples.length }, 'Readable guides for {count} major Indian shrines: darshan quota status, dress code, ID rules and verified official booking portals. Independent; no agents, no ticket sales.')
-  const items = temples
-    .map(
-      (t) => `<li><a href="${templePath(locale, t.id)}"><strong>${escapeHtml(names?.temples?.[t.id]?.short ?? t.shortName)}</strong></a> — ${escapeHtml(names?.temples?.[t.id]?.place ?? `${t.city}, ${t.state}`)} · ${escapeHtml(t.officialDomain)}</li>`,
-    )
-    .join('\n')
+  const item = (t) =>
+    `<li><a href="${templePath(locale, t.id)}"><strong>${escapeHtml(names?.temples?.[t.id]?.short ?? t.shortName)}</strong></a> — ${escapeHtml(names?.temples?.[t.id]?.place ?? `${t.city}, ${t.state}`)} · ${escapeHtml(t.officialDomain)}</li>`
+  const items = temples.filter((t) => t.tradition !== 'jain').map(item).join('\n')
+  // Jain tirths get their own list, so the section is easy to find without JavaScript.
+  const jain = temples.filter((t) => t.tradition === 'jain')
+  const jainBlock = jain.length
+    ? `\n<h2 id="jain-tirths">${escapeHtml(dict?.jainTitle ?? 'Jain tirths')}</h2>\n<p>${escapeHtml(dict?.jainIntro ?? 'Popular Jain tirths and derasars, Shwetambar and Digambar. Every fact comes from the tirth’s own trust page or a government page.')}</p>\n<ul class="index-list">${jain.map(item).join('\n')}</ul>`
+    : ''
   return `${head({ title, description, canonical, locale, alternates: hreflangLinks((l) => templesIndexPath(l)) })}
 <body>
 <a class="skip" href="#main">${escapeHtml(dict?.skipToMain ?? 'Skip to content')}</a>
@@ -576,7 +643,7 @@ export function renderTemplesIndex(temples, { lastReviewedLabel, locale = 'en', 
 <main id="main">
 <h1>${escapeHtml(tpl('guideIndexHeading', {}, 'Temple darshan guides'))}</h1>
 <p>${escapeHtml(tpl('guideIndexBody', { date: lastReviewedLabel, count: temples.length }, `Quota status, dress code, ID rules and the verified official booking portal for ${temples.length} major Indian shrines. Rules last reviewed ${lastReviewedLabel}.`))}</p>
-<ul class="index-list">${items}</ul>
+<ul class="index-list">${items}</ul>${jainBlock}
 </main>
 <footer><p>${escapeHtml(tpl('guideDisclaimer', {}, DISCLAIMER))}</p></footer>
 </body>
@@ -747,6 +814,12 @@ a{color:var(--maroon);font-weight:600}a:focus-visible{outline:3px solid var(--go
 .kicker{text-transform:uppercase;letter-spacing:.08em;font-size:13px;color:var(--muted);font-weight:700}
 .meta,.reviewed,.source{color:var(--muted)}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;background:var(--maroon);color:var(--paper);border-radius:999px;text-decoration:none}
+.temple-chant{margin:14px 0 8px;padding:12px 14px;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+.chant-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;min-width:9.5rem;padding:10px 18px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.chant-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.chant-btn[aria-pressed="true"]{border-color:var(--gold);background:var(--ivory)}
+.chant-native{margin:10px 0 0;font-size:1.15rem}
+.chant-roman,.chant-note{margin:4px 0 0;color:var(--muted);font-size:.95rem}
 .quota{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
 .status{margin:4px 0}
 dt{font-weight:700;margin-top:14px}dd{margin:2px 0 0}
@@ -784,6 +857,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 header{border-bottom:1px solid var(--line)}header::after{content:"";display:block;width:56px;height:2px;margin-top:12px;background:var(--gold)}
 .quota,.fest,.note,.guide-toc,.guide-know,.guide-sec details{box-shadow:0 1px 2px rgba(17,28,48,.05),0 6px 18px rgba(17,28,48,.05)}
 
+.hill-alerts{margin:24px 0;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--maroon);border-radius:14px;background:var(--paper)}.hill-alerts h2{margin-top:0}.hill-alerts h3{margin:12px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.ha-list{list-style:none;margin:0;padding:0}.ha-list li{padding:4px 0}.ha-list a{font-weight:600;overflow-wrap:anywhere}
 .official-updates{margin:24px 0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}.official-updates h2{margin-top:0}.ou-list{list-style:none;margin:10px 0 0;padding:0}.ou-list li{border-top:1px solid var(--line);padding:10px 0}.ou-list li:first-child{border-top:0;padding-top:0}.ou-head{margin:0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.ou-head time{font-weight:700;color:var(--maroon)}.ou-head a{overflow-wrap:anywhere}.ou-kind{margin:8px 0 2px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.official-updates blockquote{margin:4px 0;padding:2px 0 2px 10px;border-left:3px solid var(--gold);overflow-wrap:anywhere}.official-updates blockquote p{margin:0}.ou-removed blockquote{border-left-color:var(--line);color:var(--muted);text-decoration:line-through}`
 
 /** The home page's schema.org ItemList, built from the dataset so it never drifts from TEMPLES. */
@@ -818,10 +892,12 @@ async function main() {
   const { PUBLISHED_HOURS, VISIT_RULES } = await import(pathToFileURL(join(root, 'src/data/devotee.ts')).href)
   const { officialPagesFor, templeUpdates } = await import(pathToFileURL(join(root, 'src/lib/officialUpdates.ts')).href)
   const officialLog = JSON.parse(await readFile(join(root, 'src/data/official-updates.json'), 'utf8'))
+  const { HILL_ALERTS, ALERTS_CHECKED_ON } = await import(pathToFileURL(join(root, 'src/data/hillAlerts.ts')).href)
   const extraSources = [...DRESS_RULES, ...PUBLISHED_HOURS, ...VISIT_RULES].map((entry) => ({ templeId: entry.templeId, source: entry.source }))
   const { en: enDict } = await import(pathToFileURL(join(root, 'src/i18n/en.ts')).href)
   const builtAt = new Date()
-  const { TEMPLE_MEDIA, CHANTS, MEDIA_CHECKED_ON } = await import(pathToFileURL(join(root, 'src/data/media.ts')).href)
+  const { TEMPLE_MEDIA, MEDIA_CHECKED_ON } = await import(pathToFileURL(join(root, 'src/data/media.ts')).href)
+  const { templeChantFor } = await import(pathToFileURL(join(root, 'src/data/templeChants.ts')).href)
   const ML = await import(pathToFileURL(join(root, 'src/lib/media.ts')).href)
   const photosFor = (id) =>
     (TEMPLE_MEDIA[id]?.photos ?? []).map((p) => ({
@@ -834,10 +910,7 @@ async function main() {
       licence: ML.licenceLabel(p),
       licenceUrl: ML.licenceUrl(p),
     }))
-  const chantFor = (id) => {
-    const c = CHANTS[TEMPLE_MEDIA[id]?.chant]
-    return c ? { ...c, file: c.file.replaceAll('_', ' '), page: ML.commonsPage(c), licence: ML.licenceLabel(c), licenceUrl: ML.licenceUrl(c) } : undefined
-  }
+  const chantFor = (id) => templeChantFor(id)
 
   // Localized static guides: /<lang>/temple/<id>/ + /<lang>/temples/ for
   // ta/te/hi/kn/mr/bn, fully translated prose + chrome, hreflang alternates.
@@ -865,16 +938,19 @@ async function main() {
       await writeFile(
         join(dir, 'index.html'),
         renderTemplePage(temple, TEMPLES, {
-          lastReviewedLabel: DATA_LAST_REVIEWED_LABEL,
+          lastReviewedLabel: locale === 'en' ? DATA_LAST_REVIEWED_LABEL : checkedLabel(DATA_LAST_REVIEWED, locale),
           locale,
           ...data,
           dressRule: DRESS_RULES.find((rule) => rule.templeId === temple.id),
           sources: TEMPLE_SOURCES[temple.id],
           media: { photos: photosFor(temple.id) },
+          chant: templeChantFor(temple.id),
           guide: GUIDES.find((g) => g.templeId === temple.id),
           family: FAMILY_SHEETS.find((f) => f.templeId === temple.id),
           walkthrough: WALKTHROUGHS.find((w) => w.templeId === temple.id),
           updates: templeUpdates(officialLog, temple.id, officialPagesFor(temple, TEMPLE_SOURCES[temple.id], extraSources), builtAt),
+          hillAlerts: HILL_ALERTS[temple.id],
+          alertsCheckedOn: ALERTS_CHECKED_ON,
           enDict,
         }),
       )
@@ -883,7 +959,7 @@ async function main() {
     await mkdir(indexDir, { recursive: true })
     await writeFile(
       join(indexDir, 'index.html'),
-      renderTemplesIndex(TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL, locale, ...data }),
+      renderTemplesIndex(TEMPLES, { lastReviewedLabel: locale === 'en' ? DATA_LAST_REVIEWED_LABEL : checkedLabel(DATA_LAST_REVIEWED, locale), locale, ...data }),
     )
   }
   // Festival calendar: /festivals/ per language plus one .ics per festival per language.
@@ -946,7 +1022,7 @@ async function main() {
 
   const swPath = join(dist, 'sw.js')
   const sw = await readFile(swPath, 'utf8')
-  const precache = ['/', '/theme-init.js', '/temples/', '/festivals/', '/festivals.js', '/temple.css', '/guide-live.js', ...TEMPLES.map((t) => `/temple/${t.id}/`)]
+  const precache = ['/', '/theme-init.js', '/temples/', '/festivals/', '/festivals.js', '/temple.css', '/guide-live.js', '/temple-chant.js', ...TEMPLES.map((t) => `/temple/${t.id}/`)]
   if (!sw.includes('/*__PRECACHE__*/[]')) throw new Error('dist/sw.js precache placeholder not found')
   await writeFile(swPath, sw.replace('/*__PRECACHE__*/[]', JSON.stringify(precache)))
 

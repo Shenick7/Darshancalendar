@@ -9,7 +9,7 @@ export type Region =
 
 export type CrowdLevel = 'calm' | 'moderate' | 'high' | 'extreme' | 'closed'
 
-export type TempleTradition = 'vishnu' | 'shiva' | 'devi' | 'krishna' | 'sikh' | 'sai' | 'ayyappa' | 'ganesha' | 'rama'
+export type TempleTradition = 'vishnu' | 'shiva' | 'devi' | 'krishna' | 'sikh' | 'sai' | 'ayyappa' | 'ganesha' | 'rama' | 'jain'
 
 export type QuotaCadence =
   | {
@@ -94,6 +94,8 @@ export interface Temple {
   state: string
   region: Region
   tradition: TempleTradition
+  /** Jain tirths only: the tradition an official page names. Left out where no official page says. */
+  sect?: 'shwetambar' | 'digambar' | 'both'
   flagship?: boolean
   /** Other names people search by, such as Tirupati or Balaji. */
   aliases?: string[]

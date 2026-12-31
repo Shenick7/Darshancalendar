@@ -33,6 +33,8 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // Live figures (Cloudflare Pages Functions): always from the network, never cached here.
+  if (url.pathname.startsWith('/api/')) return;
 
   // Pages: network-first so quota information is never silently stale;
   // the cached copy (with its "rules last reviewed" date) is the offline fallback.

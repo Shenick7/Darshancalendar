@@ -1,0 +1,21 @@
+/* Jain tirths: home entry and the grouped Explore view. */
+.jain-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+}
+.jain-entry > span:nth-child(2) { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.jain-entry strong { color: var(--maroon); }
+.jain-entry .motif { color: var(--gold); }
+@media (hover: hover) { .jain-entry:hover { border-color: var(--gold); } }
+.jain-intro { margin: 8px 0 4px; color: var(--muted); }
+.jain-group { margin-top: 18px; }
+.jain-state { margin: 0 0 8px; font-size: 15px; letter-spacing: 0.02em; color: var(--muted); text-transform: uppercase; }

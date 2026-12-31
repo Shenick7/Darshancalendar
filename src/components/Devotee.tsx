@@ -2,9 +2,10 @@ import { useMemo, useState } from 'react'
 import { TEMPLES } from '../data/temples'
 import { dressRuleFor, hoursFor, visitRulesFor, DRESS_RULES, type DressRule, type MenFigure, type WomenFigure } from '../data/devotee'
 import { matchTemples, nextThree } from '../lib/finder'
-import { formatHhmm, todayAtGlance } from '../lib/hours'
+import { openNow } from '../lib/hours'
+import { openNowWords } from '../lib/openNowWords'
 import { downloadQuotaIcs } from '../lib/ics'
-import { formatCountdown, formatIstDateTime } from '../lib/ist'
+import { formatCountdown, formatIstDateTime, formatIstTime } from '../lib/ist'
 import { countdownAllowed, templeReviewedOn, trustFromSourceKind } from '../lib/trust'
 import { STALE_AFTER_DAYS, daysSince, sourcesFor } from '../data/sources'
 import {
@@ -18,6 +19,9 @@ import {
 } from '../i18n'
 import type { Temple, UpcomingQuota } from '../types'
 import { TempleSketch } from './TempleSketch'
+import { TraditionMotif } from './Icons'
+import { JainTirthGroups } from './JainTirths'
+import { initialFinderFilter, jainTirthCount } from '../lib/jainTirths'
 import { TrustBadge } from './TrustBadge'
 import { SourceLink } from './SourceLink'
 import { COLLECTIONS } from '../data/collections'
@@ -206,49 +210,67 @@ export function WhatToWear({ locale, t, onOpenTemple }: { onOpenTemple: (id: str
 
 export function TodayAtGlance({ temple, now, locale, t }: { temple: Temple; now: Date } & I18nProps) {
   const hours = hoursFor(temple.id)
-  if (!hours && temple.seasonal) {
-    return (
-      <p className="glance glance-unknown">
-        <span aria-hidden="true">🗓 </span>
-        {t('todaySeasonal', { domain: temple.officialDomain })}
-      </p>
-    )
-  }
+  const glance = openNowWords(temple, now, locale, t)
   if (!hours) {
     return (
       <p className="glance glance-unknown">
-        <span aria-hidden="true">🕘 </span>
-        {t('todayUnknown', { domain: temple.officialDomain })}
+        <span aria-hidden="true">{glance.icon} </span>
+        {glance.line}
       </p>
     )
   }
-  const state = todayAtGlance(hours, now)
   const tag = intlTag(locale)
-  let line: string
-  let cls: string
-  let icon: string
-  if (state.kind === 'open') {
-    line = t('todayOpen', { time: formatHhmm(state.closes, tag) })
-    cls = 'glance-open'
-    icon = '●'
-  } else if (state.kind === 'closed') {
-    line = state.tomorrow
-      ? t('todayClosedTomorrow', { time: formatHhmm(state.opens, tag) })
-      : t('todayClosedLater', { time: formatHhmm(state.opens, tag) })
-    cls = 'glance-closed'
-    icon = '○'
-  } else {
-    line = t('todayOutOfSeason', { domain: temple.officialDomain })
-    cls = 'glance-unknown'
-    icon = '🕘'
-  }
+  const info = openNow(hours, now)
+  const today = info.today
+  const rows = today
+    ? [
+        ...today.sessions.map((s) => ({
+          at: s.open.getTime(),
+          label: t('todayListDarshan'),
+          time: `${formatIstTime(s.open, tag)} – ${formatIstTime(s.close, tag)}`,
+          lang: undefined as string | undefined,
+        })),
+        ...(today.startsAt
+          ? [{ at: today.startsAt.getTime(), label: t('todayListStarts'), time: formatIstTime(today.startsAt, tag), lang: undefined }]
+          : []),
+        ...today.events.map((e) => ({
+          at: e.at.getTime(),
+          label: e.name,
+          time: e.end ? `${formatIstTime(e.at, tag)} – ${formatIstTime(e.end, tag)}` : formatIstTime(e.at, tag),
+          lang: 'en',
+        })),
+      ].sort((a, b) => a.at - b.at)
+    : []
   return (
-    <div className={`glance ${cls}`}>
-      <p className="glance-line">
-        <span aria-hidden="true">{icon} </span>
-        <strong>{line}</strong>
+    <div className={`glance ${glance.cls}`}>
+      {/* Polite: the line changes when a window opens or closes, not every second. */}
+      <p className="glance-line" aria-live="polite">
+        <span aria-hidden="true">{glance.icon} </span>
+        <strong>{glance.line}</strong>
       </p>
-      {hours.note && locale === 'en' ? <p className="muted small">{hours.note}</p> : null}
+      {glance.extra ? (
+        <p className="glance-next">
+          <span>{glance.extra}</span>
+          {glance.countdown ? <span className="countdown"> · {glance.countdown}</span> : null}
+        </p>
+      ) : null}
+      {rows.length ? (
+        <details className="glance-today">
+          <summary>{t('todayListTitle')}</summary>
+          <ul>
+            {rows.map((row, i) => (
+              <li key={i}>
+                <span className="glance-time">{row.time}</span> <span lang={row.lang}>{row.label}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+      {hours.note ? (
+        <p className="muted small" lang="en">
+          {hours.note}
+        </p>
+      ) : null}
       <p className="source">
         <a href={hours.source.url} target="_blank" rel="noopener noreferrer">
           {t('todayFromTimetable', { source: hours.source.label, date: formatChecked(hours.source.checkedOn, locale) })}
@@ -355,7 +377,7 @@ export function CheckedSources({ temple, now, locale, t }: { temple: Temple; now
 const POPULAR_IDS = ['tirumala', 'sabarimala', 'shirdi', 'vaishno-devi', 'kashi', 'guruvayur']
 
 
-type FinderFilter = 'all' | 'jyotirlinga' | 'char-dham'
+export type FinderFilter = 'all' | 'jyotirlinga' | 'char-dham' | 'jain'
 
 /** Home: a search box over the six most visited temples. Explore: every temple, with filters. */
 export function HomeFinder({
@@ -365,21 +387,25 @@ export function HomeFinder({
   mode = 'home',
 }: { onOpenTemple: (id: string) => void; mode?: 'home' | 'explore' } & I18nProps) {
   const [query, setQuery] = useState('')
-  const [filter, setFilter] = useState<FinderFilter>('all')
+  const [filter, setFilter] = useState<FinderFilter>(() => (mode === 'explore' ? initialFinderFilter() : 'all'))
   const results = useMemo(() => matchTemples(query, locale), [query, locale])
   const popular = POPULAR_IDS.map((id) => TEMPLES.find((temple) => temple.id === id)).filter((temple): temple is Temple => Boolean(temple))
   const everyone = [...popular, ...TEMPLES.filter((temple) => !POPULAR_IDS.includes(temple.id))]
   const base = query.trim() ? results : mode === 'home' ? popular : everyone
-  const inFilter = (id: string) => {
+  const inFilter = (temple: Temple) => {
     if (filter === 'all') return true
+    if (filter === 'jain') return temple.tradition === 'jain'
     const collection = COLLECTIONS.find((c) => c.id === filter)
-    return Boolean(collection?.members.some((member) => member.templeId === id))
+    return Boolean(collection?.members.some((member) => member.templeId === temple.id))
   }
-  const shown = mode === 'explore' ? base.filter((temple) => inFilter(temple.id)) : query.trim() ? base.slice(0, 6) : base
+  const shown = mode === 'explore' ? base.filter(inFilter) : query.trim() ? base.slice(0, 6) : base
+  // The Jain tirths view groups the tirths by state when nothing is typed.
+  const grouped = mode === 'explore' && filter === 'jain' && !query.trim()
   const filters: Array<{ id: FinderFilter; label: string }> = [
     { id: 'all', label: t('regionAll') },
     { id: 'jyotirlinga', label: t('colJyotiTitle') },
     { id: 'char-dham', label: t('colCharDhamTitle') },
+    { id: 'jain', label: t('jainTitle') },
   ]
   const inputId = mode === 'home' ? 'finder-input' : 'explore-input'
   return (
@@ -418,6 +444,9 @@ export function HomeFinder({
         </div>
       ) : null}
       {query.trim() && shown.length === 0 ? <p className="note">{t('finderNoMatch')}</p> : null}
+      {mode === 'explore' && filter === 'jain' ? <p className="jain-intro">{t('jainIntro')}</p> : null}
+      {grouped ? <JainTirthGroups temples={shown} onOpenTemple={onOpenTemple} locale={locale} t={t} /> : null}
+      {grouped ? null : (
       <ul className="finder-results" aria-describedby={`${inputId}-hint`}>
         {shown.map((temple) => {
           const names = displayTempleName(locale, temple)
@@ -432,10 +461,21 @@ export function HomeFinder({
           )
         })}
       </ul>
+      )}
       {mode === 'home' && !query.trim() ? (
-        <a className="see-all finder-all" href="#/explore">
-          {t('seeAllTemples', { n: String(TEMPLES.length) })} ›
-        </a>
+        <>
+          <a className="see-all finder-all" href="#/explore">
+            {t('seeAllTemples', { n: String(TEMPLES.length) })} ›
+          </a>
+          <a className="jain-entry" href="#/explore?f=jain">
+            <TraditionMotif tradition="jain" label={t('motifJain')} />
+            <span>
+              <strong>{t('jainHomeLink', { n: String(jainTirthCount()) })}</strong>
+              <span className="muted small">{t('jainHomeSub')}</span>
+            </span>
+            <span aria-hidden="true">›</span>
+          </a>
+        </>
       ) : null}
     </section>
   )
