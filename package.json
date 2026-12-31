@@ -11,7 +11,8 @@
     "test": "vitest run",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "prerender": "node scripts/prerender.mjs",
-    "test:e2e": "node tests/e2e/smoke.mjs"
+    "test:e2e": "node tests/e2e/smoke.mjs",
+    "test:e2e:offline": "node tests/e2e/offline.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

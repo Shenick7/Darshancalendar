@@ -1,6 +1,10 @@
 /* Darshan Slot — Service Worker: offline temple guides + Web Push (₹0) */
 
 const CACHE = 'darshanslot-v2';
+/* "Save for offline" packs (src/lib/offlinePack.ts). Kept across updates; only the reader removes them. */
+const PACK_PREFIX = 'darshanslot-pack-';
+const PACK_SHELL = PACK_PREFIX + 'shell';
+const FRESH_PARAM = '__fresh';
 /* Replaced at build time by scripts/prerender.mjs with the temple page list. */
 const PRECACHE = /*__PRECACHE__*/[];
 
@@ -23,7 +27,9 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then((keys) =>
+        Promise.all(keys.filter((key) => key !== CACHE && !key.startsWith(PACK_PREFIX)).map((key) => caches.delete(key))),
+      )
       .then(() => self.clients.claim()),
   );
 });
@@ -35,6 +41,8 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   // Live figures (Cloudflare Pages Functions): always from the network, never cached here.
   if (url.pathname.startsWith('/api/')) return;
+  // A pack being saved: always the network, never an older copy.
+  if (url.searchParams.has(FRESH_PARAM)) return;
 
   // Pages: network-first so quota information is never silently stale;
   // the cached copy (with its "rules last reviewed" date) is the offline fallback.
@@ -46,7 +54,15 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE).then((cache) => cache.put(request, copy));
           return response;
         })
-        .catch(async () => (await caches.match(request)) || (await caches.match('/')) || Response.error()),
+        .catch(async () => {
+          // A saved pack's page comes with its own matching scripts, so prefer it to a page
+          // the main cache may hold from a newer deploy whose files were never downloaded.
+          if (url.pathname === '/' && (await caches.has(PACK_SHELL))) {
+            const packed = await (await caches.open(PACK_SHELL)).match('/');
+            if (packed) return packed;
+          }
+          return (await caches.match(request)) || (await caches.match('/')) || Response.error();
+        }),
     );
     return;
   }
