@@ -1769,8 +1769,13 @@ p.glance { color: var(--muted); font-size: 15px; }
 }
 .temple-photos.two .temple-photo img { aspect-ratio: 4 / 3; }
 .temple-photo figcaption { font-size: 0.72rem; line-height: 1.35; color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
-.temple-photo figcaption a, .chant-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
-.chant-credit { margin: 6px 0 10px; }
-.chant-credit p { margin: 4px 0; }
-.sound-choice { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; min-height: 44px; cursor: pointer; }
-.sound-choice input { width: 20px; height: 20px; accent-color: var(--gold, currentColor); }
+.temple-photo figcaption a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.temple-chant {
+  margin: 10px 0 12px; padding: 12px 14px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 14px;
+}
+.temple-chant .temple-sound { min-height: 48px; width: 100%; justify-content: center; }
+.temple-chant audio { display: none; }
+.temple-chant .chant-native { margin: 10px 0 0; font-size: 1.1rem; }
+.temple-chant .chant-roman, .temple-chant .chant-note { margin: 4px 0 0; }
+.temple-chant .temple-sound[aria-pressed="true"] { border-color: var(--gold); }
