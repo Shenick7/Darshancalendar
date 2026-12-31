@@ -643,6 +643,10 @@ export const en = {
   colShared: 'Kedarnath and Badrinath share one page and one journal stamp, so they are not in this count.',
   colJournalLink: 'Tick temples in my darshan journal',
   jnCardFoot: 'Keep yours free: {site}',
+  guideCardTitle: 'Full pilgrim guide',
+  guideCardBody: '{n} topics, each from the temple’s own pages or a government page: what to know first, how darshan works, where to stay and eat, help for seniors and more.',
+  guideCardOpen: 'Read the guide',
+  guideCardEnglish: 'The guide is in English for now.',
 } as const
 
 export type Dictionary = { [K in keyof typeof en]: string }

@@ -13,6 +13,7 @@ import { DarshanJournal } from './components/DarshanJournal'
 import { SacredCollections } from './components/SacredCollections'
 import { SourceLink } from './components/SourceLink'
 import { FirstVisit } from './components/FirstVisit'
+import { GuideLink } from './components/GuideLink'
 import { BeforeYouGo, DressCodeCard, HomeFinder, NextOpenings, TodayAtGlance, WhatToWear } from './components/Devotee'
 import { dressRuleFor } from './data/devotee'
 import { trustFromSourceKind } from './lib/trust'
@@ -684,6 +685,7 @@ function TempleSheet({
               {temple.flagship ? <span className="badge flagship">{t('flagshipShowcase')}</span> : null}
             </div>
             <p>{templeProse(locale, temple, 'summary')}</p>
+            <GuideLink temple={temple} locale={locale} t={t} />
             <TodayAtGlance temple={temple} now={now} locale={locale} t={t} />
             <div className="quick-facts">
               <div className="check">

@@ -216,7 +216,77 @@ function sourceList(sources, d) {
   return `<p class="reviewed">${escapeHtml(d('sourcesTitle', 'Where this comes from (official pages first):'))}</p>\n<ul class="sources">${items}</ul>`
 }
 
-export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new Date(), locale = 'en', dict, names, prose, dressRule, sources } = {}) {
+
+/** Headings for the pilgrim guide sections, in page order (mirrors src/data/guides/types.ts). */
+export const GUIDE_SECTION_TITLES = {
+  know: 'Good to know first',
+  why: 'Why pilgrims come',
+  inside: 'What you will see',
+  day: 'Daily timings and rituals',
+  darshan: 'How darshan works',
+  rules: 'Dress and temple rules',
+  reach: 'Getting there',
+  stay: 'Where to stay and eat',
+  when: 'When to go',
+  access: 'Seniors, wheelchairs and children',
+  nearby: 'Sacred places nearby',
+  tips: 'First-timer tips',
+  faq: 'Questions pilgrims ask',
+}
+
+const GUIDE_KIND_EN = { temple: 'temple site', government: 'government site' }
+
+/**
+ * The full pilgrim guide for one temple: a contents list, then one section per topic.
+ * Every section ends with the official pages it rests on. Only official kinds render;
+ * anything else is dropped here as a second guard (tests also refuse it).
+ */
+export function renderGuide(guide, temple, { walkthrough } = {}) {
+  if (!guide?.sections?.length) return ''
+  const official = (src) => /^https:\/\//.test(src.url) && (src.kind === 'temple' || src.kind === 'government')
+  const sections = guide.sections
+    .map((sec) => ({ ...sec, sources: (sec.sources ?? []).filter(official) }))
+    .filter((sec) => sec.sources.length && GUIDE_SECTION_TITLES[sec.id])
+  if (!sections.length) return ''
+  const toc = sections
+    .map((sec) => `<li><a href="#guide-${sec.id}">${escapeHtml(GUIDE_SECTION_TITLES[sec.id])}</a></li>`)
+    .join('')
+  const body = sections
+    .map((sec) => {
+      const paras = (sec.paras ?? []).map((item) => `<p>${escapeHtml(item.text)}</p>`).join('\n')
+      const points = sec.points?.length ? `<ul>${sec.points.map((item) => `<li>${escapeHtml(item.text)}</li>`).join('')}</ul>` : ''
+      const faq = (sec.faq ?? [])
+        .map((item) => `<details><summary>${escapeHtml(item.q)}</summary><p>${escapeHtml(item.a)}</p></details>`)
+        .join('\n')
+      const steps =
+        sec.id === 'tips' && walkthrough?.steps?.length
+          ? `<h4>Step by step on the day</h4>\n<ol class="guide-steps">${walkthrough.steps.map((step) => `<li>${escapeHtml(step.text)}</li>`).join('')}</ol>`
+          : ''
+      const srcs = [...sec.sources, ...(steps ? (walkthrough.sources ?? []).map((w) => ({ ...w, kind: 'temple' })) : [])]
+        .filter(official)
+        .filter((src, i, all) => all.findIndex((o) => o.url === src.url) === i)
+      const srcLine = srcs
+        .map((src) => `<a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(src.label)} ↗</a> <span class="guide-kind">(${GUIDE_KIND_EN[src.kind]})</span>`)
+        .join(' · ')
+      return `<section class="guide-sec${sec.id === 'know' ? ' guide-know' : ''}" id="guide-${sec.id}" aria-labelledby="guide-${sec.id}-h">
+<h3 id="guide-${sec.id}-h">${escapeHtml(GUIDE_SECTION_TITLES[sec.id])}</h3>
+${paras}
+${points}
+${faq}
+${steps}
+<p class="guide-src"><strong>From:</strong> ${srcLine}</p>
+</section>`
+    })
+    .join('\n')
+  return `<section class="guide" id="guide" aria-labelledby="guide-title">
+<h2 id="guide-title">Pilgrim guide to ${escapeHtml(temple.shortName)}</h2>
+<p class="guide-intro">Written in our own words from ${escapeHtml(temple.shortName)}’s own pages and government pages only, read on ${escapeHtml(checkedLabel(guide.checkedOn))}. No news reports, no blogs, no guesses. Rules change, so confirm on <a href="${escapeHtml(temple.officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(temple.officialDomain)} ↗</a> before you travel.</p>
+<nav class="guide-toc" aria-label="In this guide"><ol>${toc}</ol></nav>
+${body}
+</section>`
+}
+
+export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new Date(), locale = 'en', dict, names, prose, dressRule, sources, guide, walkthrough } = {}) {
   const tpl = (key, vars, english) => fill(prose?.templates?.[key] ?? english, vars)
   const d = (key, english) => dict?.[key] ?? english
   const native = names?.temples?.[temple.id]
@@ -282,6 +352,7 @@ ${rule.source ? `<p class="source"><strong>${escapeHtml(tpl('guideSource', {}, '
 ${locale !== 'en' ? `<p class="orig-name" lang="en">${escapeHtml(temple.name)}</p>` : ''}
 <p class="meta">${escapeHtml(place)} · ${escapeHtml(deity)}</p>
 <p>${escapeHtml(field('summary'))}</p>
+${guide ? (locale === 'en' ? `<p class="guide-jump"><a href="#guide">Read the full pilgrim guide: timings, darshan, stay, access and more ↓</a></p>` : `<p class="guide-jump" lang="en"><a href="${templePath('en', temple.id)}#guide">Full pilgrim guide (in English) →</a></p>`) : ''}
 <p class="official"><a class="btn" href="${escapeHtml(temple.officialUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(tpl(temple.domainUnconfirmed ? 'guideListedSite' : 'guideBookOnly', { domain: temple.officialDomain }, `${temple.domainUnconfirmed ? 'Listed site, not confirmed as official' : 'Book only on the official portal'}: ${temple.officialDomain} ↗`))}</a></p>
 <p>${escapeHtml(field('officialNote'))}</p>
 <p class="reviewed">${escapeHtml(tpl('guideReviewed', { date: temple.reviewedOn ? checkedLabel(temple.reviewedOn) : lastReviewedLabel }, `Last checked ${temple.reviewedOn ? checkedLabel(temple.reviewedOn) : lastReviewedLabel}. Book only on the official portal above.`))}</p>
@@ -307,6 +378,7 @@ ${festivals ? `<h2>${escapeHtml(tpl('guidePeakFestivals', {}, 'Peak festival win
 <ul>${festivals}</ul>
 <p>${escapeHtml(tpl('guideFestivalNote', {}, 'Festival windows are planning guidance from past patterns, not official announcements or live crowd levels. Confirm dates and restrictions on the official portal.'))}</p>
 ` : ''}
+${guide && locale === 'en' ? renderGuide(guide, temple, { walkthrough }) : ''}
 <h2>${escapeHtml(d('checklistTitle', 'Devotee checklist'))}</h2>
 <ul>${checklist}</ul>
 
@@ -523,6 +595,21 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 .fest h3{margin:0}.fest p{margin:4px 0}.fest a,.fest-undated a{display:inline-flex;align-items:center;min-height:44px}
 .orig-name{color:var(--muted);font-size:14px}
 .fest-filter select{min-height:44px;font:inherit;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.guide-jump a{display:inline-flex;align-items:center;min-height:44px}
+.guide{margin-top:40px;padding-top:4px;border-top:2px solid var(--line)}
+.guide-intro{color:var(--muted)}
+.guide-toc{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:8px 16px}
+.guide-toc ol{margin:0;padding-left:20px;columns:2;column-gap:24px}
+.guide-toc a{display:inline-flex;align-items:center;min-height:44px}
+@media (max-width:520px){.guide-toc ol{columns:1}}
+.guide-sec{scroll-margin-top:12px;margin-top:28px}
+.guide-sec h3{font-family:Georgia,serif;font-size:1.3rem;color:var(--maroon)}
+.guide-sec h4{margin:16px 0 4px}
+.guide-know{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--maroon);border-radius:14px;padding:4px 16px 8px}
+.guide-sec details{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:0 14px}
+.guide-sec summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.guide-src{font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:12px}
+.guide-src a{font-weight:600}.guide-kind{font-size:13px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 `
 
@@ -552,6 +639,8 @@ async function main() {
   if (!Array.isArray(TEMPLES) || TEMPLES.length === 0) throw new Error('No temples loaded for prerender')
   const { DRESS_RULES } = await import(pathToFileURL(join(root, 'src/data/devotee.ts')).href)
   const { TEMPLE_SOURCES } = await import(pathToFileURL(join(root, 'src/data/sources.ts')).href)
+  const { GUIDES } = await import(pathToFileURL(join(root, 'src/data/guides/index.ts')).href)
+  const { WALKTHROUGHS } = await import(pathToFileURL(join(root, 'src/data/walkthroughs.ts')).href)
 
   // Localized static guides: /<lang>/temple/<id>/ + /<lang>/temples/ for
   // ta/te/hi/kn/mr/bn, fully translated prose + chrome, hreflang alternates.
@@ -584,6 +673,8 @@ async function main() {
           ...data,
           dressRule: DRESS_RULES.find((rule) => rule.templeId === temple.id),
           sources: TEMPLE_SOURCES[temple.id],
+          guide: GUIDES.find((g) => g.templeId === temple.id),
+          walkthrough: WALKTHROUGHS.find((w) => w.templeId === temple.id),
         }),
       )
     }
