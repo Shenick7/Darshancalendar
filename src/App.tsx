@@ -7,6 +7,7 @@ import { TrustBadge } from './components/TrustBadge'
 import { TempleSketch } from './components/TempleSketch'
 import { YatraCardMaker } from './components/YatraCardMaker'
 import { FamilyChecklist } from './components/FamilyChecklist'
+import { FamilySheet } from './components/FamilySheet'
 import { SourceLink } from './components/SourceLink'
 import { FirstVisit } from './components/FirstVisit'
 import { GuidePanel } from './components/GuidePanel'
@@ -846,6 +847,7 @@ function TempleSheet({
                 <DressCodeCard rule={dressRule} temple={temple} locale={locale} t={t} />
               </>
             ) : null}
+            <FamilySheet key={`fs-${temple.id}`} temple={temple} locale={locale} t={t} />
             <FirstVisit temple={temple} locale={locale} t={t} />
             <BeforeYouGo temple={temple} now={now} locale={locale} t={t} />
             <FamilyChecklist key={`fc-${temple.id}`} temple={temple} locale={locale} t={t} />

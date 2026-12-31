@@ -1,0 +1,37 @@
+/* Family visit sheet on the Visit tab. Quick to scan on a phone: one card per topic,
+   official lines as a short list, sources as quiet links, unpublished topics muted. */
+.family-sheet { margin: 1.25rem 0 1.5rem; }
+.fs-lead { color: var(--muted); margin: 0.25rem 0 0.5rem; max-width: 40rem; }
+.fs-lang { font-size: 0.9rem; color: var(--muted); margin: 0 0 0.5rem; }
+.fs-count { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; font-size: 0.92rem; font-weight: 600; margin: 0.5rem 0 0.75rem; }
+.fs-meter { display: inline-flex; gap: 3px; }
+.fs-meter span { width: 14px; height: 6px; border-radius: 3px; background: var(--line); }
+.fs-meter span.on { background: var(--calm, #2f6f4e); }
+.fs-grid { display: grid; gap: 0.75rem; grid-template-columns: 1fr; }
+@media (min-width: 720px) { .fs-grid { grid-template-columns: 1fr 1fr; } }
+.fs-topic {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-2, 12px);
+  padding: 0.75rem 0.9rem 0.6rem;
+}
+.fs-topic h4 { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 0.35rem; font-size: 1rem; }
+.fs-icon { display: inline-flex; color: var(--maroon); flex: 0 0 auto; }
+.fs-topic ul { margin: 0; padding-left: 1.1rem; }
+.fs-topic li { line-height: 1.55; margin: 0.3rem 0; }
+.fs-refs { display: inline-flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; }
+.fs-refs a {
+  display: inline-block; font-size: 0.8rem; color: var(--muted); text-decoration: underline; text-underline-offset: 2px;
+  max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom;
+  padding: 0.35rem 0; /* larger tap target without changing the layout much */
+}
+.fs-refs a:focus-visible { outline: 3px solid var(--brass, #b0893e); outline-offset: 2px; }
+.fs-empty { background: transparent; border-style: dashed; }
+.fs-empty .fs-icon { color: var(--muted); }
+.fs-none { margin: 0; color: var(--muted); font-size: 0.92rem; }
+.fs-checked { font-size: 0.85rem; color: var(--muted); margin-top: 0.75rem; }
+.fs-skeleton { display: grid; gap: 0.6rem; margin: 1rem 0; }
+.fs-skeleton span { display: block; height: 0.9rem; border-radius: 6px; background: var(--sand); animation: fs-pulse 1.2s ease-in-out infinite; }
+.fs-skeleton span:nth-child(2) { width: 85%; }
+.fs-skeleton span:nth-child(3) { width: 60%; }
+@keyframes fs-pulse { 50% { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .fs-skeleton span { animation: none; } }
+@media print { .family-sheet { break-inside: avoid-page; } .fs-topic { break-inside: avoid; } }
