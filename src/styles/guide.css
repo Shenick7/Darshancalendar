@@ -18,11 +18,6 @@
 .guide-section p, .guide-section li { line-height: 1.65; }
 .guide-section ul { padding-left: 1.2rem; }
 .guide-section li { margin: 0.35rem 0; }
-.guide-refs { display: inline-flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; margin-left: 0.15rem; }
-.guide-refs a {
-  font-size: 0.78rem; color: var(--muted); text-decoration: underline; text-underline-offset: 2px;
-  max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: baseline;
-}
 .guide-faq { border: 1px solid var(--line); border-radius: var(--radius-2, 12px); padding: 0 0.9rem; margin: 0.5rem 0; background: var(--paper); }
 .guide-faq summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
 .guide-faq[open] summary { border-bottom: 1px solid var(--line); }
@@ -43,6 +38,14 @@
   background: var(--paper); border-top: 1px solid var(--line);
   box-shadow: 0 -6px 18px rgba(17, 28, 48, 0.08);
 }
+.sheet-actionbar [role="note"] { margin: 0; font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
 .sheet-actionbar .btn { min-height: 48px; }
 .sheet-actionbar .btn.primary { flex: 1 1 auto; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .temple-sound { white-space: nowrap; }
+
+details.guide-evidence { color: var(--muted); overflow-wrap: anywhere; font-size: 14px; }
+details.guide-evidence > summary { display: list-item; min-height: 44px; padding: 10px 0; cursor: pointer; font-size: 14px; font-weight: 600; line-height: 1.5; }
+details.guide-evidence > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+details.guide-evidence a { text-decoration: underline; text-underline-offset: 3px; }
+details.guide-evidence p { margin: 0 0 10px; }
+.guide-section li > p { margin-bottom: 0; }

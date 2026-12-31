@@ -122,17 +122,9 @@ export const kamakhyaGuide: TempleGuide = {
       "id": "inside",
       "paras": [
         {
-          "text": "There is no idol. The goddess is worshipped as a yoni-shaped stone in a cave-like sanctum reached by rock steps. The district administration notes a natural spring that keeps this chamber moist.",
-          "src": [
-            0,
-            1,
-            2
-          ]
-        },
-        {
           "text": "The temple has five chambers: garbhagriha, antarala, jagamohan, the five-domed bhogmandir and the natmandir, which Ahom king Rajeswar Singha added in 1759. Its Nilachala style blends a nagara plan with a rounded, sixteen-sided brick dome.",
           "src": [
-            3
+            0
           ]
         }
       ],
@@ -140,29 +132,11 @@ export const kamakhyaGuide: TempleGuide = {
         {
           "text": "Matangi and Kamala are worshipped in the main sanctum, east of the Yoni Mudra Peeth, and the Kameswar Shiva temple stands within the complex.",
           "src": [
-            4
+            1
           ]
         }
       ],
       "sources": [
-        {
-          "label": "Assam Tourism Development Corporation, Kamakhya Temple page",
-          "url": "https://assamtourism.gov.in/Kamakhya-Temple.php",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Directorate of Tourism, Government of Assam, Kamakhya Temple page",
-          "url": "https://tourism.assam.gov.in/node/92394",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Kamrup Metropolitan district administration, Kamakhya Temple page",
-          "url": "https://kamrupmetro.assam.gov.in/tourist-place-detail/218",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
         {
           "label": "Maa Kamakhya Devalaya, Architecture",
           "url": "https://maakamakhya.org/architecture",
@@ -311,54 +285,28 @@ export const kamakhyaGuide: TempleGuide = {
     },
     {
       "id": "reach",
-      "paras": [
-        {
-          "text": "The temple sits on Nilachal Hill in western Guwahati. The district administration puts it about 7 km from Guwahati, and the state tourism directorate about 8 km from Guwahati railway station.",
-          "src": [
-            0,
-            1
-          ]
-        }
-      ],
+      "paras": [],
       "points": [
         {
           "text": "Kamakhya railway station is the nearest to the Devalaya. Guwahati station is the main station with links across India.",
           "src": [
-            2
+            0
           ]
         },
         {
           "text": "Lokpriya Gopinath Bordoloi International Airport is about 20 km west of the city centre. Taxis and buses run into the city.",
           "src": [
-            2
+            0
           ]
         },
         {
           "text": "Long-distance buses use three hubs: Adabari, Paltan Bazar and ISBT Guwahati.",
           "src": [
-            2
-          ]
-        },
-        {
-          "text": "City buses run regularly to the temple from most parts of Guwahati, and auto-rickshaws also go there.",
-          "src": [
-            1
+            0
           ]
         }
       ],
       "sources": [
-        {
-          "label": "Kamrup Metropolitan district administration, Kamakhya Temple page",
-          "url": "https://kamrupmetro.assam.gov.in/tourist-place-detail/218",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Directorate of Tourism, Government of Assam, Kamakhya Temple page",
-          "url": "https://tourism.assam.gov.in/node/92394",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
         {
           "label": "Maa Kamakhya Devalaya, How to Reach",
           "url": "https://maakamakhya.org/reach",
@@ -377,15 +325,9 @@ export const kamakhyaGuide: TempleGuide = {
           ]
         },
         {
-          "text": "Assam Tourism Development Corporation runs Prashanti Tourist Lodge in Guwahati.",
-          "src": [
-            1
-          ]
-        },
-        {
           "text": "After the 1 PM bhog offering, the cooked bhog is shared among devotees, per the Devalaya.",
           "src": [
-            2
+            1
           ]
         }
       ],
@@ -394,12 +336,6 @@ export const kamakhyaGuide: TempleGuide = {
           "label": "Maa Kamakhya Devalaya, Contact us",
           "url": "https://maakamakhya.org/contact",
           "kind": "temple",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Assam Tourism Development Corporation, list of tourist lodges",
-          "url": "https://tourismcorporation.assam.gov.in/taxonomy/term/5602",
-          "kind": "government",
           "checkedOn": "2026-12-31"
         },
         {
@@ -443,12 +379,6 @@ export const kamakhyaGuide: TempleGuide = {
           "src": [
             0
           ]
-        },
-        {
-          "text": "Assam tourism says the temple can be visited any time of year.",
-          "src": [
-            2
-          ]
         }
       ],
       "sources": [
@@ -462,12 +392,6 @@ export const kamakhyaGuide: TempleGuide = {
           "label": "Maa Kamakhya Devalaya, official home page (timings and notices)",
           "url": "https://maakamakhya.org/index",
           "kind": "temple",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Directorate of Tourism, Government of Assam, Kamakhya Temple page",
-          "url": "https://tourism.assam.gov.in/node/92394",
-          "kind": "government",
           "checkedOn": "2026-12-31"
         }
       ]
@@ -537,23 +461,16 @@ export const kamakhyaGuide: TempleGuide = {
           ]
         },
         {
-          "text": "Allow about a day. Assam tourism says a pilgrimage here should include the Mahavidya shrines around the hill.",
+          "text": "Animal offerings are part of this temple's tradition, especially at Durga Puja. Know this before you go if it matters to you.",
           "src": [
             1,
             2
           ]
         },
         {
-          "text": "Animal offerings are part of this temple's tradition, especially at Durga Puja. Know this before you go if it matters to you.",
-          "src": [
-            3,
-            4
-          ]
-        },
-        {
           "text": "Keep the Doloi's office contacts handy: 0361-2734654, 0361-2734655, info@maakamakhyadevalaya.org.",
           "src": [
-            5
+            3
           ]
         }
       ],
@@ -562,18 +479,6 @@ export const kamakhyaGuide: TempleGuide = {
           "label": "Maa Kamakhya Devalaya, official home page (timings and notices)",
           "url": "https://maakamakhya.org/index",
           "kind": "temple",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Assam Tourism Development Corporation, Kamakhya Temple page",
-          "url": "https://assamtourism.gov.in/Kamakhya-Temple.php",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Directorate of Tourism, Government of Assam, Kamakhya Temple page",
-          "url": "https://tourism.assam.gov.in/node/92394",
-          "kind": "government",
           "checkedOn": "2026-12-31"
         },
         {

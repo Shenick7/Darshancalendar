@@ -63,6 +63,7 @@ import { quotaShareText, whatsappShareUrl, xShareUrl } from './lib/share'
 import { SITE_URL, templeUrl } from './lib/site'
 import { defaultTripMonthKey, planTirumalaTripMonth, tripMonthOptions } from './lib/tripPlanner'
 import { RELEASE_WINDOW_AFTER_MS, currentRelease, inReleaseWindow } from './lib/morning'
+import { PlanningTools } from './components/PlanningTools'
 import { verifyPortalInput } from './lib/verifyDomain'
 import type { CrowdLevel, DayCrowd, Temple, UpcomingQuota } from './types'
 import { MyTemples } from './components/MyTemples'
@@ -771,9 +772,9 @@ function TempleSheet({
             <OfficialUpdates temple={temple} now={now} locale={locale} t={t} />
             <p className="muted">{templeProse(locale, temple, 'officialNote')}</p>
             <div className="row">
-              <a className="btn" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
-                {temple.domainUnconfirmed ? t('openListedSite') : temple.tradition === 'jain' ? t('jainOpenOfficialPage') : t('openOfficialPortal')}
-              </a>
+              {temple.domainUnconfirmed ? null : <a className="btn" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
+                {temple.tradition === 'jain' ? t('jainOpenOfficialPage') : t('openOfficialPortal')}
+              </a>}
               <a className="btn secondary" href={whatsappShareUrl(temple, quotas[0], now, locale)} target="_blank" rel="noopener noreferrer">
                 {t('whatsappShare')}
               </a>
@@ -841,7 +842,7 @@ function TempleSheet({
                 ))}
               </div>
             ) : (
-              <p className="note">{temple.tradition === 'jain' ? t('jainNoQuota') : t('awaitingNote', { domain: temple.officialDomain })}</p>
+              <p className="note">{temple.domainUnconfirmed ? t('checkerUnconfirmedTitle') : temple.tradition === 'jain' ? t('jainNoQuota') : t('awaitingNote', { domain: temple.officialDomain })}</p>
             )}
             {temple.flagship ? (
               <>
@@ -869,7 +870,7 @@ function TempleSheet({
               <p>{templeProse(locale, temple, 'freeDarshan')}</p>
               <p>{templeProse(locale, temple, 'bookingNotes')}</p>
             </div>
-            <BookingRehearsal key={`rh-${temple.id}`} temple={temple} quotas={quotas} now={now} locale={locale} t={t} />
+            {!temple.domainUnconfirmed && <BookingRehearsal key={`rh-${temple.id}`} temple={temple} quotas={quotas} now={now} locale={locale} t={t} />}
             <GivingPanel temple={temple} templeName={native.short} t={t} />
             <FakeSiteChecker onOpenTemple={onOpenTemple} locale={locale} t={t} />
           </div>
@@ -913,11 +914,12 @@ function TempleSheet({
 
         {locale !== 'en' ? <p className="muted">{t('detailsEnglishNote')}</p> : null}
         {/* Jain tirths book no darshan online, so there is no release notice to verify and nothing to "book". */}
-        {temple.tradition === 'jain' ? null : <p className="note">{t('verifyFinalNote', { domain: temple.officialDomain })}</p>}
+        {temple.domainUnconfirmed || temple.tradition === 'jain' ? null : <p className="note">{t('verifyFinalNote', { domain: temple.officialDomain })}</p>}
         <div className="sheet-actionbar">
+          {temple.domainUnconfirmed ? <p role="note">{t('checkerUnconfirmedBody', { host: temple.officialDomain, name: native.short })}</p> :
           <a className="btn primary" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
             {temple.tradition === 'jain' ? t('jainOfficialPage', { domain: temple.officialDomain }) : `${t('bookOn', { domain: temple.officialDomain })} ↗`}
-          </a>
+          </a>}
         </div>
       </aside>
     </div>
@@ -1067,14 +1069,14 @@ function TripMonthPlanner({ tirumala, now, locale, t }: { tirumala: Temple; now:
   )
 }
 
-function FakeSiteChecker({ onOpenTemple, locale, t }: { onOpenTemple: (id: string) => void } & I18n) {
+function FakeSiteChecker({ onOpenTemple, locale, t, id = "verify-site" }: { id?: string; onOpenTemple: (id: string) => void } & I18n) {
   const [input, setInput] = useState('')
   const result = useMemo(() => verifyPortalInput(input, TEMPLES), [input])
 
   return (
-    <section className="panel tool-panel" id="verify-site" aria-labelledby="verify-site-title">
+    <section className="panel tool-panel" id={id} aria-labelledby={id + "-title"}>
       <p className="brand-kicker">{t('checkerKicker')}</p>
-      <h2 className="section-title compact" id="verify-site-title">
+      <h2 className="section-title compact" id={id + "-title"}>
         {t('checkerTitle')}
       </h2>
       <p className="muted">{t('checkerIntro')}</p>
@@ -1150,9 +1152,9 @@ function FakeSiteChecker({ onOpenTemple, locale, t }: { onOpenTemple: (id: strin
             })}
           </p>
           <div className="row">
-            <a className="btn" href={result.temple.officialUrl} target="_blank" rel="noopener noreferrer">
+            {!result.temple.domainUnconfirmed && <a className="btn" href={result.temple.officialUrl} target="_blank" rel="noopener noreferrer">
               {t('openRealSite', { domain: result.temple.officialDomain })}
-            </a>
+            </a>}
           </div>
         </div>
       ) : null}
@@ -1164,7 +1166,7 @@ function FakeSiteChecker({ onOpenTemple, locale, t }: { onOpenTemple: (id: strin
           {result.suggestions.length > 0 ? (
             <div className="row">
               <span className="muted">{t('officialSitesLabel')}</span>
-              {result.suggestions.map((temple) => (
+              {result.suggestions.filter(temple => !temple.domainUnconfirmed).map((temple) => (
                 <a key={temple.id} className="btn secondary" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
                   {t(temple.domainUnconfirmed ? 'listedNameDomain' : 'officialNameDomain', { name: displayName(locale, temple).short, domain: temple.officialDomain })}
                 </a>
@@ -1373,6 +1375,9 @@ export default function App() {
         <>
           <BookingDueBanner now={now} locale={locale} t={t} />
           <HomeFinder onOpenTemple={setActiveId} locale={locale} t={t} />
+          <PlanningTools now={now} locale={locale} t={t} onOpenTemple={setActiveId}>
+            <FakeSiteChecker id="home-checker" onOpenTemple={setActiveId} locale={locale} t={t} />
+          </PlanningTools>
           <NextOpenings quotas={allUpcoming} now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
           {favourites.length > 0 || recent.length > 0 ? (
             <MyTemples
@@ -1423,6 +1428,7 @@ export default function App() {
         <p>
           <a href={locale === 'en' ? '/festivals/' : `/${locale}/festivals/`}>{t('navFestivals')}</a> ·{' '}
           <a href={locale === 'en' ? '/temples/' : `/${locale}/temples/`}>{t('allGuides')}</a> ·{' '}
+          <a lang="en" href="/trust/">Trust Centre</a> ·{' '}
           <a href="/credits/">{t('mediaCreditsLink')}</a> ·{' '}
           <a href={`${SITE_URL}/`}>{SITE_URL.replace(/^https?:\/\//, '')}</a>
         </p>

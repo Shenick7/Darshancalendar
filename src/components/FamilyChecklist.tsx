@@ -134,7 +134,7 @@ export function FamilyChecklist({ temple, locale, t }: { temple: Temple } & I18n
               <h1>
                 {t('fcTitle')} · {displayTempleName(locale, temple).name}
               </h1>
-              <p className="vs-unofficial">{t('visitSheetUnofficial', { domain: temple.officialDomain })}</p>
+              <p className="vs-unofficial">{(temple.domainUnconfirmed ? t('checkerUnconfirmedTitle') : t('visitSheetUnofficial', { domain: temple.officialDomain }))}</p>
               <h2>{t('fcWhole')}</h2>
               <ul className="vs-ticks">
                 {list.common.map((item) => (

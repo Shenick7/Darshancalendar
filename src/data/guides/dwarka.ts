@@ -639,28 +639,21 @@ export const dwarkaGuide: TempleGuide = {
           ]
         },
         {
-          "text": "Can't travel? The temple's home page carries a live stream, also listed on the Government's Utsav portal.",
-          "src": [
-            1,
-            2
-          ]
-        },
-        {
           "text": "For seva, choose from the temple's own seva page and pay only as it describes.",
           "src": [
-            3
+            1
           ]
         },
         {
           "text": "Temple office: Shree Dwarkadhish Temple, Dwarka 361335; +91-2892-234080; dwarkadhishtemple@dwarkadhish.org.",
           "src": [
-            4
+            2
           ]
         },
         {
           "text": "On Janmashtami, the next morning brings Parna: baby Krishna's cradle is placed outside the shrine for devotees to swing.",
           "src": [
-            5
+            3
           ]
         }
       ],
@@ -669,18 +662,6 @@ export const dwarkaGuide: TempleGuide = {
           "label": "Shree Dwarkadhish Devasthan Samiti, daily time table",
           "url": "https://www.dwarkadhish.org/jagad-mandir/time-table/",
           "kind": "temple",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Shree Dwarkadhish Devasthan Samiti, home page",
-          "url": "https://www.dwarkadhish.org/",
-          "kind": "temple",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Utsav portal (Government of India), Dwarkadhish live darshan",
-          "url": "https://utsav.gov.in/view-darshan/dwarkadhish-temple-live-darshan",
-          "kind": "government",
           "checkedOn": "2026-12-31"
         },
         {

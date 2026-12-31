@@ -91,8 +91,13 @@ describe('yatra card: when booking opens for the chosen day', () => {
     const t = makeTranslator('en')
     for (const temple of TEMPLES) {
       const model = buildYatraCardModel({ temple, visitDate: '2027-04-10', group: { adults: 2, seniors: 1, children: 1 }, locale: 'en', t, now })
-      expect(model.unofficial).toContain(temple.officialDomain)
-      expect(model.unofficial.startsWith('Unofficial')).toBe(true)
+      if (temple.domainUnconfirmed) {
+        expect(model.unofficial).not.toContain(temple.officialDomain)
+        expect(model.unofficial).toContain('NOT CONFIRMED')
+      } else {
+        expect(model.unofficial).toContain(temple.officialDomain)
+        expect(model.unofficial.startsWith('Unofficial')).toBe(true)
+      }
       expect(model.credit).toBe('A Shenick Jain Product')
       expect(model.bookings.length > 0 || Boolean(model.bookEmpty), temple.id).toBe(true)
       for (const row of model.bookings) expect(row.what, temple.id).toMatch(/Expected|Confirmed|Reported/)

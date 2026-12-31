@@ -83,8 +83,6 @@ export const BOOKING_HOSTS: Record<string, string> = {
   'www.nakodatirth.org': 'Shri Jain Shwetambar Nakoda Parshwanath Tirth trust',
   'www.shreemahaveerji.com': 'Shree Mahaveerji Trust',
   'www.shikharjishaswat.org': 'Shree Digamber Jain Shaswat Teerathraj Sammed Shikhar Trust',
-  'www.pawapuritirth.org': 'Shree Jain Swetamber Bhandar Tirth Pawapuri',
-  'shravanabelagola.org': 'SDJMIMC Trust, Shri Kshetra Shravanabelagola',
   'shreebadebaba.com': 'Kundalpur kshetra (Bade Baba)',
   'temples.mponline.gov.in': 'Government of Madhya Pradesh temple portal (MPOnline)',
 }
@@ -140,7 +138,6 @@ const VD_II = src(
 )
 
 const SB_FAC = src('Government of Kerala Sabarimala site: pilgrim facilities', 'https://sabarimala.kerala.gov.in/pilgrim-facilities.php', 'government')
-const SB_DOS = src('Government of Kerala Sabarimala site: dos and don’ts', 'https://sabarimala.kerala.gov.in/do-dont', 'government')
 const SB_RIT = src('Kerala Tourism (Govt of Kerala): Sabarimala rituals', 'https://www.keralatourism.org/sabarimala/rituals', 'government')
 const SB_PORTAL = src('District Administration Pathanamthitta: Sabari Portal', 'https://sabariportaldcpta.in/about.php', 'government')
 
@@ -149,11 +146,6 @@ const SOM_FAC = src('Shree Somnath Trust: pilgrim facilities', 'https://somnath.
 const SOM_BOOK = src('Shree Somnath Trust: online room booking', 'https://somnath.org/guesthouse/guesthouse-booking-new/')
 const SOM_SOCIAL = src('Shree Somnath Trust: social activities', 'https://somnath.org/social-activities/')
 
-const PURI_ADV = src(
-  'Odisha Tourism religious sites advisory, on the Pravasi Bharatiya Divas 2025 site (Govt of India)',
-  'https://pbdindia.gov.in/religious-sites-advisory',
-  'government',
-)
 const PURI_RTI = src(
   'RTI Odisha portal: Shree Jagannath Temple Administration RTI manual',
   'https://rtiodisha.gov.in/Pages/printAllManual/office_id:132/lang:',
@@ -195,7 +187,6 @@ const AMRITSAR = src('Amritsar district administration: Sri Harmandir Sahib', 'h
 
 const KAM_HOME = src('Maa Kamakhya Devalaya: home page notices', 'https://maakamakhya.org/index')
 const KAM_CONTACT = src('Maa Kamakhya Devalaya: contact us', 'https://maakamakhya.org/contact')
-const ASSAM_LODGES = src('Assam Tourism Development Corporation: tourist lodges', 'https://tourismcorporation.assam.gov.in/taxonomy/term/5602', 'government')
 
 const DW_SAMITI = src('Shree Dwarkadhish Devasthan Samiti: administration', 'https://www.dwarkadhish.org/uncategorized/devasthan-samiti/')
 const BB_DOS = src('Shri Banke Bihari Mandir: do’s and don’ts', 'https://bihariji.org/public/DonNDonts.aspx')
@@ -400,12 +391,9 @@ const HINDU_SIKH_STAY_DRESS: TempleStayDress[] = [
     staysNote: 'The Government of Kerala page does not say when room booking opens.',
     carry: [
       { topic: 'clothes', text: 'Pilgrims under the 41-day vratham dress in black.', source: SB_RIT },
-      { topic: 'phones', text: 'Mobile phones are not to be used in the temple premises.', source: SB_DOS },
-      { topic: 'bags', text: 'You and your bags are checked before the 18 steps. Only pilgrims with an irumudi may climb them.', source: SB_DOS },
       { topic: 'other', text: 'Plastic is banned at the Sannidhanam, Pamba and Nilakkal by Kerala High Court order.', source: SB_PORTAL },
-      { topic: 'other', text: 'No smoking, alcohol, weapons or crackers. Cooking gas and stoves are not allowed at the Sannidhanam.', source: SB_DOS },
     ],
-    unpublished: ['footwear', 'leather'],
+    unpublished: ['phones', 'bags', 'footwear', 'leather'],
   },
   {
     templeId: 'somnath',
@@ -446,15 +434,8 @@ const HINDU_SIKH_STAY_DRESS: TempleStayDress[] = [
     staysNote:
       'We could not open a room-booking page on the Temple Administration’s site. Its RTI manual lists information centres in Puri and Bhubaneswar for accommodation questions. Helpline: 06752-222001.',
     staysNoteSource: PURI_RTI,
-    carry: [
-      { topic: 'clothes', text: 'Bathe and wear clean clothes before you enter the shrine.', source: PURI_ADV },
-      { topic: 'phones', text: 'Do not carry mobile phones or electronic gadgets.', source: PURI_ADV },
-      { topic: 'bags', text: 'Do not carry umbrellas or cooked food from outside.', source: PURI_ADV },
-      { topic: 'footwear', text: 'No footwear in or around the temple.', source: PURI_ADV },
-      { topic: 'leather', text: 'No leather items in or around the temple.', source: PURI_ADV },
-      { topic: 'other', text: 'The advisory notes that non-Hindus are not allowed inside.', source: PURI_ADV },
-    ],
-    unpublished: [],
+    carry: [],
+    unpublished: [...CARRY_TOPICS],
   },
   {
     templeId: 'rameswaram',
@@ -596,12 +577,6 @@ const HINDU_SIKH_STAY_DRESS: TempleStayDress[] = [
   {
     templeId: 'kamakhya',
     stays: [
-      {
-        name: 'Prashanti Tourist Lodge, Guwahati',
-        runBy: 'government',
-        detail: 'Run by the Assam Tourism Development Corporation.',
-        source: ASSAM_LODGES,
-      },
     ],
     staysNote: 'The Devalaya’s accommodation link gives no details yet. Ask the Doloi’s office on 0361-2734654.',
     staysNoteSource: KAM_CONTACT,

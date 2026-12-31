@@ -19,34 +19,15 @@ export const jagannathGuide: TempleGuide = {
           ]
         },
         {
-          "text": "Odisha Tourism's advisory lists umbrellas, mobile phones, electronic gadgets and leather items as things not to carry into the temple.",
-          "src": [
-            1
-          ]
-        },
-        {
-          "text": "Footwear and leather items are not allowed in and around the temple premises, per the same advisory.",
-          "src": [
-            1
-          ]
-        },
-        {
           "text": "For about two weeks before Rath Yatra, the main temple goes quiet and closes its doors to visitors, says Incredible India.",
           "src": [
-            2
+            1
           ]
         },
         {
           "text": "In the months of Kartika and Dhanu, the sanctum doors open far earlier, around 2 to 3 AM instead of 5 AM (Odisha Review, 2006).",
           "src": [
-            3
-          ]
-        },
-        {
-          "text": "Put offerings in the hundi or at the temple's Branch Office inside. The Supreme Court (2019) recorded that servitors must not ask pilgrims for offerings.",
-          "src": [
-            1,
-            4
+            2
           ]
         }
       ],
@@ -55,12 +36,6 @@ export const jagannathGuide: TempleGuide = {
           "label": "Shree Jagannath Temple Administration, official site home page",
           "url": "https://www.shreejagannatha.in/",
           "kind": "temple",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Odisha Tourism religious sites advisory, on the Pravasi Bharatiya Divas 2025 site (Govt of India)",
-          "url": "https://pbdindia.gov.in/religious-sites-advisory",
-          "kind": "government",
           "checkedOn": "2026-12-31"
         },
         {
@@ -74,12 +49,6 @@ export const jagannathGuide: TempleGuide = {
           "url": "https://magazines.odisha.gov.in/Orissareview/june2006/engpdf/38-47.pdf",
           "kind": "government",
           "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Supreme Court of India, judgment of 4 Nov 2019 on the Shri Jagannath Temple's management",
-          "url": "https://api.sci.gov.in/supremecourt/2018/21890/21890_2018_3_71_17910_Judgement_04-Nov-2019.pdf",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
         }
       ]
     },
@@ -91,32 +60,12 @@ export const jagannathGuide: TempleGuide = {
           "src": [
             0
           ]
-        },
-        {
-          "text": "The Puri district page credits the Ganga king Ananta Varman Chodaganga Deva with building it in the 12th century; additions continued until about the 16th century. Tradition holds that King Indradyumna first built the temple. The deities are carved from wood, not stone or metal.",
-          "src": [
-            0,
-            1,
-            2
-          ]
         }
       ],
       "sources": [
         {
           "label": "Puri District Administration, Shree Jagannath Temple page",
           "url": "https://puri.odisha.gov.in/en/tourism/tourist-places/shree-jagannath-temple",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Odisha Tourism, Jagannath Temple page",
-          "url": "https://odishatourism.gov.in/en/discover/attractions/temples-monuments/jagannath-temple.html",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Incredible India (Ministry of Tourism), Sri Jagannath Temple page",
-          "url": "https://incredibleindia.gov.in/en/odisha/puri/sri-jagannath-temple",
           "kind": "government",
           "checkedOn": "2026-12-31"
         }
@@ -130,48 +79,12 @@ export const jagannathGuide: TempleGuide = {
           "src": [
             0
           ]
-        },
-        {
-          "text": "Two walls ring the complex: the inner Kuruma Bheda and the outer Meghnad Pachira.",
-          "src": [
-            1
-          ]
-        },
-        {
-          "text": "Singhadwara on the east is the main entrance; three more gates face the other directions.",
-          "src": [
-            1
-          ]
-        },
-        {
-          "text": "The 33-foot Aruna Stambha in front of Singhadwara once stood at the Konark Sun Temple.",
-          "src": [
-            1
-          ]
-        },
-        {
-          "text": "The Nilachakra on the spire is made of eight metals (asta dhatu). A family appointed by the King changes the flag every day at sunset.",
-          "src": [
-            1
-          ]
-        },
-        {
-          "text": "In the temple kitchen, offerings are cooked on wood fires in stacked earthen pots; the top pot cooks first.",
-          "src": [
-            1
-          ]
         }
       ],
       "sources": [
         {
           "label": "Puri District Administration, Shree Jagannath Temple page",
           "url": "https://puri.odisha.gov.in/en/tourism/tourist-places/shree-jagannath-temple",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Odisha Tourism, Jagannath Temple page",
-          "url": "https://odishatourism.gov.in/en/discover/attractions/temples-monuments/jagannath-temple.html",
           "kind": "government",
           "checkedOn": "2026-12-31"
         }
@@ -239,37 +152,25 @@ export const jagannathGuide: TempleGuide = {
       "id": "darshan",
       "points": [
         {
-          "text": "Follow the queue system for darshan, the advisory says.",
+          "text": "At Sahanamela, pilgrims get free darshan. Touching the deities is not allowed (Odisha Review, 2006).",
           "src": [
             0
           ]
         },
         {
-          "text": "At Sahanamela, pilgrims get free darshan. Touching the deities is not allowed (Odisha Review, 2006).",
-          "src": [
-            1
-          ]
-        },
-        {
           "text": "Outside Sahanamela, going into the inner area near the deities needs payment of the Paramanika fee (Odisha Review, 2006).",
           "src": [
-            1
+            0
           ]
         },
         {
           "text": "The 1955 Temple Act lets the Chief Administrator offer special darshan for a fee.",
           "src": [
-            2
+            1
           ]
         }
       ],
       "sources": [
-        {
-          "label": "Odisha Tourism religious sites advisory, on the Pravasi Bharatiya Divas 2025 site (Govt of India)",
-          "url": "https://pbdindia.gov.in/religious-sites-advisory",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
         {
           "label": "Odisha Review (Govt of Odisha magazine), June 2006: Dainandina Niti in Sri Jagannath Temple",
           "url": "https://magazines.odisha.gov.in/Orissareview/june2006/engpdf/38-47.pdf",
@@ -279,55 +180,6 @@ export const jagannathGuide: TempleGuide = {
         {
           "label": "India Code (Govt of India), Shri Jagannath Temple Act, 1955",
           "url": "https://indiacode.nic.in/bitstream/123456789/5950/1/shri_jagannath_temple_act%2c_1955.pdf",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        }
-      ]
-    },
-    {
-      "id": "rules",
-      "points": [
-        {
-          "text": "Bathe and wear clean clothes before entering the shrine.",
-          "src": [
-            0
-          ]
-        },
-        {
-          "text": "Keep silence inside, and keep the premises clean.",
-          "src": [
-            0
-          ]
-        },
-        {
-          "text": "Do not carry umbrellas, mobile phones, electronic gadgets or leather items.",
-          "src": [
-            0
-          ]
-        },
-        {
-          "text": "No footwear or leather items in and around the temple.",
-          "src": [
-            0
-          ]
-        },
-        {
-          "text": "No liquor or intoxicants, no non-vegetarian food, and no cooked food brought from outside.",
-          "src": [
-            0
-          ]
-        },
-        {
-          "text": "The advisory notes that non-Hindus are not allowed in major Hindu temples.",
-          "src": [
-            0
-          ]
-        }
-      ],
-      "sources": [
-        {
-          "label": "Odisha Tourism religious sites advisory, on the Pravasi Bharatiya Divas 2025 site (Govt of India)",
-          "url": "https://pbdindia.gov.in/religious-sites-advisory",
           "kind": "government",
           "checkedOn": "2026-12-31"
         }
@@ -574,37 +426,19 @@ export const jagannathGuide: TempleGuide = {
       "id": "tips",
       "points": [
         {
-          "text": "Watch out for pickpockets and monkeys.",
-          "src": [
-            0
-          ]
-        },
-        {
-          "text": "Leave phones, gadgets, umbrellas and leather items behind before you reach the gate.",
-          "src": [
-            0
-          ]
-        },
-        {
           "text": "Do not pay any website for online puja; the Temple Administration says it accepts none.",
           "src": [
-            1
+            0
           ]
         },
         {
           "text": "During Rath Yatra, Puri station has waiting areas for about 30,000 people, free food from NGOs and round-the-clock first aid (2026).",
           "src": [
-            2
+            1
           ]
         }
       ],
       "sources": [
-        {
-          "label": "Odisha Tourism religious sites advisory, on the Pravasi Bharatiya Divas 2025 site (Govt of India)",
-          "url": "https://pbdindia.gov.in/religious-sites-advisory",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
         {
           "label": "Shree Jagannath Temple Administration, official site home page",
           "url": "https://www.shreejagannatha.in/",
@@ -637,31 +471,17 @@ export const jagannathGuide: TempleGuide = {
           ]
         },
         {
-          "q": "Can I take my phone in?",
-          "a": "No. Odisha Tourism's advisory says not to carry mobile phones, gadgets, umbrellas or leather items.",
-          "src": [
-            2
-          ]
-        },
-        {
-          "q": "Can non-Hindus enter?",
-          "a": "Odisha Tourism's advisory notes that non-Hindus are not allowed in major Hindu temples.",
-          "src": [
-            2
-          ]
-        },
-        {
           "q": "Which station is closest?",
           "a": "Puri station, about 3 km from the temple. Bhubaneswar airport is about 60 km away.",
           "src": [
-            3
+            2
           ]
         },
         {
           "q": "Does the temple offer online puja?",
           "a": "No. The Temple Administration says it never accepts online puja donations and warns of fake sites.",
           "src": [
-            4
+            3
           ]
         }
       ],
@@ -675,12 +495,6 @@ export const jagannathGuide: TempleGuide = {
         {
           "label": "Odisha Review (Govt of Odisha magazine), June 2006: Dainandina Niti in Sri Jagannath Temple",
           "url": "https://magazines.odisha.gov.in/Orissareview/june2006/engpdf/38-47.pdf",
-          "kind": "government",
-          "checkedOn": "2026-12-31"
-        },
-        {
-          "label": "Odisha Tourism religious sites advisory, on the Pravasi Bharatiya Divas 2025 site (Govt of India)",
-          "url": "https://pbdindia.gov.in/religious-sites-advisory",
           "kind": "government",
           "checkedOn": "2026-12-31"
         },
