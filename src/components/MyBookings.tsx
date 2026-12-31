@@ -383,7 +383,7 @@ export function MyBookings({ now, onOpenTemple, locale, t }: { now: Date; onOpen
 
   return (
     <section className="panel bookings" id="bookings" aria-labelledby="bookings-title">
-      <h2 className="section-title compact" id="bookings-title">
+      <h2 className="section-title" id="bookings-title">
         {t('bkTitle')}
       </h2>
       <p className="muted">{t('bkIntro')}</p>

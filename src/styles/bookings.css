@@ -50,3 +50,9 @@
 .bk-due { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; margin: 6px 0 14px; padding: 12px 14px; border: 1px solid var(--gold); border-radius: var(--r-md); background: var(--flagship-bg); color: var(--flagship-ink); }
 .bk-due ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-weight: 600; }
 .bk-due-link { min-height: 44px; display: inline-flex; align-items: center; color: var(--flagship-ink); font-weight: 700; }
+
+/* Keep the quieter buttons outlined in Sacred Midnight, so one clear main action stands out. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .bookings .btn.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line-gold); }
+}
+:root[data-theme="dark"] .bookings .btn.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line-gold); }

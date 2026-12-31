@@ -11,7 +11,7 @@ export function BookingDueBanner({ now, showLink = true, locale, t }: { now: Dat
   const soon = dueSoon(bookings, now)
   if (soon.length === 0) return null
   return (
-    <aside className="bk-due" aria-label={t('bkTitle')}>
+    <aside className="bk-due" aria-label={t('bkUpcoming')}>
       <ul>
         {soon.slice(0, 3).map((booking) => {
           const temple = getTemple(booking.templeId)

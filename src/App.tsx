@@ -1338,7 +1338,6 @@ export default function App() {
 
       {view === 'yatra' ? (
         <>
-          <BookingDueBanner now={now} showLink={false} locale={locale} t={t} />
           <Suspense fallback={null}>
             <MyBookings now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
           </Suspense>
