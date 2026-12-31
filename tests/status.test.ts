@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { TEMPLES, getTemple } from '../src/data/temples'
 import { istWallTimeToUtc } from '../src/lib/ist'
 import { portalChecks, upcomingQuotas } from '../src/lib/quota'
+import { reportedTemple } from './fixtures/reported'
 
 describe('quota status: no countdown without a date we can stand behind', () => {
   it('gives every rule a status, and every expected rule a source', () => {
@@ -24,19 +25,19 @@ describe('quota status: no countdown without a date we can stand behind', () => 
     }
   })
 
-  it('shows the reported Sabarimala Makaravilakku releases at 10:00 AM IST, not 10:00 PM', () => {
+  it('shows a reported Sabarimala release at 10:00 AM IST, not 10:00 PM, and dates no live Sabarimala rule', () => {
     const now = istWallTimeToUtc(2026, 12, 25, 21, 0)
-    const sabarimala = upcomingQuotas([getTemple('sabarimala')!], now, 10)
+    expect(upcomingQuotas([getTemple('sabarimala')!], now, 10)).toHaveLength(0)
+    const sabarimala = upcomingQuotas([reportedTemple], now, 10)
     expect(sabarimala.map((item) => item.opensAt.toISOString())).toEqual([
       istWallTimeToUtc(2026, 12, 26, 10, 0).toISOString(),
     ])
-    const after = upcomingQuotas([getTemple('sabarimala')!], istWallTimeToUtc(2026, 12, 26, 10, 1), 10)
+    const after = upcomingQuotas([reportedTemple], istWallTimeToUtc(2026, 12, 26, 10, 1), 10)
     expect(after).toHaveLength(0)
-    // The second release has two reported dates, so it stays a "check the portal" note with both dates.
+    // No official page gives the second release, so it stays a "check the portal" note with no date.
     const second = getTemple('sabarimala')!.quotas.find((rule) => rule.id === 'sabarimala-makara-2')!
     expect(second.status).toBe('check')
-    expect(second.detail).toMatch(/7 Jan/)
-    expect(second.detail).toMatch(/4 Jan/)
+    expect(second.detail).not.toMatch(/\d+ Jan/)
     const rules = getTemple('sabarimala')!.quotas
     expect(rules.some((rule) => rule.cadence.kind === 'daily' && rule.cadence.hour === 22)).toBe(false)
   })
@@ -51,7 +52,7 @@ describe('quota status: no countdown without a date we can stand behind', () => 
   })
 
   it('leaves unconfirmed Ayodhya, Mahakal and Vaishno Devi times undated', () => {
-    for (const id of ['ayodhya-tatkal', 'ayodhya-90', 'mahakal-regular', 'mahakal-tatkal', 'vaishno-heli', 'chardham-register']) {
+    for (const id of ['ayodhya-passes', 'mahakal-regular', 'mahakal-tatkal', 'vaishno-heli', 'chardham-register']) {
       const rule = TEMPLES.flatMap((temple) => temple.quotas).find((item) => item.id === id)
       expect(rule?.status).toBe('check')
     }

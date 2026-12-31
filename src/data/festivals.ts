@@ -2,14 +2,14 @@
  * Major festivals at the temples DarshanSlot covers, for the next 12 months.
  *
  * Rule: every dated entry names the source it was read from. A festival whose date we
- * could not find in an official temple, government or (marked) press source is listed
+ * could not find in an official temple or government source is listed
  * in FESTIVALS_AWAITING with no date, never guessed or worked out from a panchang.
  *
  * Trust labels (shown next to every date, same words as the quota calendar):
  *   confirmed: published by the temple itself on its own site.
  *   expected: printed in a government holiday list or a state tourism calendar. The temple
  *             fixes the exact day by its own almanac and can differ by a day.
- *   reported: reported by the press, not yet on an official page.
+ *   reported: kept for older data; no dated entry uses it now (official sources only).
  *   awaiting: no dated announcement yet (FESTIVALS_AWAITING).
  *
  * Checked 27 Dec 2026. Re-check when the temples publish their own notices.
@@ -22,8 +22,6 @@ export type FestivalSourceId =
   | 'keralaTourismEvents'
   | 'keralaTourismCalendar'
   | 'bihariji'
-  | 'pressEtv'
-  | 'pressHans'
 
 export interface FestivalSource {
   id: FestivalSourceId
@@ -54,16 +52,6 @@ export const FESTIVAL_SOURCES: Record<FestivalSourceId, FestivalSource> = {
     label: 'Shri Banke Bihari Ji Temple, festival calendar',
     url: 'https://bihariji.org/public/festivals.aspx',
   },
-  pressEtv: {
-    id: 'pressEtv',
-    label: 'ETV Bharat, 22 Dec 2026 (press report)',
-    url: 'https://www.etvbharat.com/en/bharat/sabarimala-rush-tdb-chief-makes-urgent-appeal-to-pilgrims-says-do-not-come-without-virtual-queue-booking-enn26122206029',
-  },
-  pressHans: {
-    id: 'pressHans',
-    label: 'The Hans India, 26 Dec 2026 (press report)',
-    url: 'https://www.thehansindia.com/news/cities/kurnool/srisailam-tickets-open-for-jan-2027-1155878',
-  },
 }
 
 export type FestivalTrust = 'confirmed' | 'expected' | 'reported'
@@ -83,9 +71,7 @@ export interface Festival {
 }
 
 export type FestivalId =
-  | 'sabarimalaReopen'
   | 'makaravilakku'
-  | 'srisailamSankranti'
   | 'guruvayurUtsavam'
   | 'mahaShivaratri'
   | 'holi'
@@ -100,13 +86,9 @@ export type FestivalId =
   | 'guruNanak'
 
 export const FESTIVALS: Festival[] = [
-  // "the hill shrine reopens on December 30 for the 'Makaravilakku' season"
-  { id: 'sabarimalaReopen', name: 'Sabarimala reopens for the Makaravilakku season', templeIds: ['sabarimala'], start: '2026-12-30', trust: 'reported', sourceId: 'pressEtv' },
   // "Makaravilakku 14 January 2027 Sabarimala Dharma Sastha Temple, Pathanamthitta" (ETV Bharat gives the same day)
   { id: 'makaravilakku', name: 'Makaravilakku (Makara Jyothi)', templeIds: ['sabarimala'], start: '2027-01-14', trust: 'expected', sourceId: 'keralaTourismEvents' },
   // "Guruvayur Aanayottam, Guruvayur Sree Krishna Temple, Thrissur, 18 Feb 2027" (opens the ten-day festival)
-  // Hans India 26 Dec 2026: "Several sevas remain suspended during Makara Sankranti Brahmotsavams (January 12-18)"
-  { id: 'srisailamSankranti', name: 'Makara Sankranti Brahmotsavam', templeIds: ['srisailam'], start: '2027-01-12', end: '2027-01-18', trust: 'reported', sourceId: 'pressHans' },
 
   { id: 'guruvayurUtsavam', name: 'Guruvayur Utsavam begins (Aanayottam)', templeIds: ['guruvayur'], start: '2027-02-18', trust: 'expected', sourceId: 'keralaTourismCalendar' },
   // DoPT RH: "Maha Shivratri March 06"

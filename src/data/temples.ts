@@ -167,33 +167,26 @@ export const TEMPLES: Temple[] = [
     officialDomain: 'online.srjbtkshetra.org',
     officialNote: 'Sugam Darshan and Aarti passes are booked only on online.srjbtkshetra.org. The Trust does not authorise agents.',
     summary:
-      'Free Sugam Darshan and Aarti passes. In October 2026 the Trust announced advance windows of up to 90 days, released in stages, plus same-day Tatkal passes, rolling out after testing. Release times are on the official portal.',
+      'Free Sugam Darshan and Aarti passes are booked on the Trust’s official portal. We could not read the Trust’s release windows or times on an official page, so check the portal itself.',
     dressCode: 'Modest traditional or simple clothing. Avoid shorts and sleeveless tops. Footwear stays outside the designated area.',
     idProof: 'Government photo ID for each devotee. Names must match the pass.',
     lockerRules:
       'Mobiles, cameras, bags and metallic items are tightly controlled. Use the free cloak rooms. Expect security screening before the temple precinct.',
     darshanTimings:
-      'Winter timetable from 1 Nov 2026 (DD News): the temple opens at 4:00 AM, Mangala Aarti 4:30 AM, Shringar Aarti 6:30 AM, darshan from 7:00 AM, Raj Bhog Aarti at 12 noon, closed 12:30–1:30 PM, Sandhya Aarti 7:00 PM, Shayan Aarti 9:30 PM, closes 10:00 PM. Aartis need separate passes.',
+      'We could not read the Trust’s current timetable on an official page. Check online.srjbtkshetra.org before you go.',
     nearestRail: 'Ayodhya Dham Junction (AY) and Ayodhya Cantt (AYC)',
     nearestAirport: 'Maharishi Valmiki International Airport, Ayodhya (AYJ)',
     freeDarshan: 'Temple entry and Sugam Darshan passes are free. Do not pay anyone for a pass.',
     bookingNotes:
-      'The Trust announced in October 2026 that passes will be released 90, 62, 30, 14, 7, 3 and 1 day ahead, plus same-day Tatkal, once its new system is tested. Check the official portal for release times. Aarti is a separate booking.',
+      'Check the official portal for when passes open. Do not pay anyone for a pass.',
     crowdNotes: 'Ram Navami, Diwali, weekends and winter holidays are extreme. Weekday afternoons are relatively calmer.',
     quotas: [
       {
-        id: 'ayodhya-tatkal',
-        title: 'Same-day Tatkal Sugam Darshan',
-        detail: 'Same-day Tatkal passes on the official portal. The Trust has not published a release time we could confirm.',
+        id: 'ayodhya-passes',
+        title: 'Sugam Darshan and Aarti passes',
+        detail: 'Free passes on the official portal. The Trust does not publish a release time we could read on an official page.',
         status: 'check',
-        cadence: { kind: 'daily', hour: 6, minute: 0, forLabel: 'same-day Tatkal' },
-      },
-      {
-        id: 'ayodhya-90',
-        title: '90-day advance Sugam Darshan window',
-        detail: 'Advance passes up to 90 days ahead, released in stages. Confirm the live window on the official portal.',
-        status: 'check',
-        cadence: { kind: 'daysAhead', days: 90, hour: 7, minute: 0 },
+        cadence: { kind: 'daily', hour: 7, minute: 0, forLabel: 'official pass window' },
       },
     ],
     peakFestivals: [
@@ -269,7 +262,7 @@ export const TEMPLES: Temple[] = [
     officialNote:
       'The Temple Management Committee books on shrimahakaleshwar.mp.gov.in. The older shrimahakaleshwar.com address is associated with the temple, but booking should finish on the .mp.gov.in portal.',
     summary:
-      'Bhasma Aarti and Tatkal permits are booked on the official committee portal. VIP and protocol darshan are suspended from 25 Dec 2026 to 5 Jan 2027 (press report). Last New Year online Bhasma Aarti booking was paused, so check the portal before a New Year visit. Sheeghra Darshan is a separate paid pass.',
+      'Bhasma Aarti needs advance online booking on the official committee portal; MP Tourism suggests booking about a month ahead. Sheeghra Darshan is a separate paid pass.',
     dressCode:
       'MP Tourism says worship at the inner sanctum needs a dhoti for men and a saree for women. Western casual wear is refused for Bhasma Aarti.',
     idProof: 'Aadhaar, passport or voter ID matching the permit.',
@@ -279,20 +272,20 @@ export const TEMPLES: Temple[] = [
     nearestAirport: 'Devi Ahilyabai Holkar Airport, Indore (IDR)',
     freeDarshan: 'General darshan is free. Bhasma Aarti and Sheeghra Darshan are official paid services.',
     bookingNotes:
-      'Press reports say regular Bhasma Aarti slots for the next month open on the 1st at 8:00 AM, and Tatkal opens at 8:00 AM the day before (₹200, about 300 a day). Sandhya Aarti booking opens at 12 noon and Shayan Aarti at 4:00 PM. Check the official portal before you plan.',
+      'We could not read the committee’s release times on an official page, so check the portal before you plan. MP Tourism advises reaching the temple at least an hour before the 4:00 AM Bhasma Aarti.',
     crowdNotes: 'Shravan, Maha Shivaratri, Mondays and Nag Panchami are extreme.',
     quotas: [
       {
         id: 'mahakal-regular',
         title: 'Bhasma Aarti advance booking',
-        detail: 'Regular Bhasma Aarti booking. Check the official portal for when the next month opens.',
+        detail: 'Regular Bhasma Aarti booking. Check the official portal for when the next dates open.',
         status: 'check',
-        cadence: { kind: 'monthStart', hour: 8, minute: 0, monthsAhead: 1 },
+        cadence: { kind: 'daily', hour: 9, minute: 0, forLabel: 'Bhasma Aarti dates' },
       },
       {
         id: 'mahakal-tatkal',
         title: 'Bhasma Aarti Tatkal',
-        detail: 'Tatkal permits for the next day. Check the official portal for the current release time.',
+        detail: 'Next-day permits, when the portal offers them. Check the official portal for the current release time.',
         status: 'check',
         cadence: { kind: 'daily', hour: 8, minute: 0, forLabel: 'next-day Bhasma Aarti' },
       },
@@ -432,20 +425,10 @@ export const TEMPLES: Temple[] = [
     crowdNotes: 'Mandala Pooja, Makaravilakku and weekends of the season are extreme. Monthly opening days are also heavy.',
     quotas: [
       {
-        id: 'sabarimala-makara-1',
-        title: 'Makaravilakku Virtual-Q (first half)',
-        detail: 'First half of the Virtual-Q slots for 30 Dec to 14 Jan. Coupons are free.',
-        status: 'expected',
-        source: 'reported by Kerala Kaumudi on 22 Dec 2026; confirm on sabarimalaonline.org',
-        sourceKind: 'news-report',
-        sourceUrl: 'https://keralakaumudi.com/kerala/general/sabarimala-makaravilakku-virtual-booking-30000-slots-1840025',
-        cadence: { kind: 'fixed', year: 2026, month: 12, day: 26, hour: 10, minute: 0, forLabel: '30 Dec – 14 Jan darshan' },
-      },
-      {
         id: 'sabarimala-makara-2',
         title: 'Makaravilakku Virtual-Q (remaining slots)',
         detail:
-          'News reports differ on when the rest of the Virtual-Q slots for 10–14 Jan open: Kerala Kaumudi (22 Dec) said 7 Jan at 10 AM, while reports on 24 Dec quoting the Devaswom Board president said 4 Jan. Check sabarimalaonline.org.',
+          'Check sabarimalaonline.org for the remaining Makaravilakku slots. No official page we could read gives a release time.',
         status: 'check',
         cadence: { kind: 'daily', hour: 10, minute: 0, forLabel: '30 Dec – 14 Jan darshan' },
       },
@@ -453,7 +436,7 @@ export const TEMPLES: Temple[] = [
         id: 'sabarimala-vq',
         title: 'Virtual-Q booking',
         detail:
-          'Book free Virtual-Q coupons on sabarimalaonline.org. Press reports on 24 Dec said the Board releases 8,000 extra slots a day until 9 Jan: 4,000 at 10 AM and 4,000 at 10 PM IST. Spot booking has stopped.',
+          'Book free Virtual-Q coupons on sabarimalaonline.org. Spot booking has stopped, the district administration says.',
         status: 'check',
         cadence: { kind: 'daily', hour: 10, minute: 0, forLabel: 'Virtual-Q / next open slots' },
       },
@@ -527,9 +510,9 @@ export const TEMPLES: Temple[] = [
     officialDomain: 'shreejagannatha.in',
     officialNote: 'Temple information is on shreejagannatha.in. Official pilgrim rooms are listed with stayatpurijagannatha.in.',
     summary:
-      'Traditional dress is expected. Non-Hindu visitors are not allowed inside the temple. From 31 Dec 2026 to 3 Jan 2027 darshan is only from the outer barricade (Bahara Katha), with entry only through Singhadwara (press report). Rath Yatra is the extreme peak.',
+      'Non-Hindu visitors are not allowed inside the temple. Incredible India says the main temple closes its doors to visitors for about two weeks before Rath Yatra. Rath Yatra is the extreme peak.',
     dressCode:
-      'A dress code has applied since 1 Jan 2024: no shorts, half-pants, ripped jeans, skirts or sleeveless clothes (press report). Traditional Indian clothing is expected.',
+      'Odisha Tourism’s advisory says to bathe and wear clean clothes before entering the shrine.',
     idProof: 'Photo ID is useful for rooms and security checks.',
     lockerRules: 'Odisha Tourism’s advisory says not to carry umbrellas, mobile phones, electronic gadgets or leather items, and no footwear or leather in and around the temple. Use cloak rooms.',
     darshanTimings: 'Incredible India lists 5:00 AM to 10:00 PM. Darshan follows the temple niti, with ritual closures.',
@@ -713,7 +696,7 @@ export const TEMPLES: Temple[] = [
     nearestAirport: 'Cochin International Airport (COK) and Calicut (CCJ)',
     freeDarshan: 'Darshan is free if dress code is followed. Vazhipadu is a paid Devaswom service.',
     bookingNotes:
-      'Book vazhipadu on guruvayurdevaswom.in. In August 2026 the Devaswom began a trial of online darshan booking on Tuesdays and Thursdays (press report); check its site to see whether it is still running.',
+      'Book vazhipadu on guruvayurdevaswom.in.',
     crowdNotes: 'Guruvayur Ekadashi is the biggest day. The Guruvayur Master Plan names October to January as the busiest months.',
     quotas: [
       {
@@ -799,7 +782,7 @@ export const TEMPLES: Temple[] = [
     idProof: 'Photo ID for every pilgrim on the yatra registration letter.',
     lockerRules: 'Follow shrine and trek security. Helicopter for Kedarnath is booked only on the official IRCTC heliyatra portal.',
     darshanTimings:
-      'Seasonal. Kedarnath closed for winter on 11 Nov 2026 and Badrinath on 16 Nov 2026. Winter worship is at Omkareshwar Temple, Ukhimath (Kedarnath) and at Narsingh Temple, Jyotirmath (Badrinath). 2027 opening dates are usually announced on Basant Panchami (Badrinath) and Maha Shivaratri (Kedarnath).',
+      'Seasonal. Both temples are closed for winter. Winter worship is at Omkareshwar Temple, Ukhimath (Kedarnath) and at Narsingh Temple, Jyotirmath (Badrinath). No official page we read gives 2027 opening dates yet.',
     nearestRail: 'Dehradun (DDN), Haridwar (HW) and Rishikesh (RKSH); road onward',
     nearestAirport: 'Dehradun Jolly Grant (DED)',
     freeDarshan: 'Registration is free. Helicopter and some pujas are official paid services.',
@@ -1061,16 +1044,16 @@ export const TEMPLES: Temple[] = [
     aliases: ['Mallikarjuna', 'Mallikarjuna Jyotirlinga', 'Bhramaramba', 'Srisaila Devasthanam', 'Sparsha Darshan'],
     officialUrl: 'https://www.srisailadevasthanam.org',
     officialDomain: 'srisailadevasthanam.org',
-    // The Andhra Pradesh Endowments Department's booking portals, named by the Devasthanam's
-    // notices as reported by Deccan Chronicle (17 Dec 2025 and 25 Nov 2026).
+    // The Andhra Pradesh Endowments Department's portals; tms.ap.gov.in hosts a Srisailam page
+    // (tms.ap.gov.in/SSLBMS) with e-Hundi, Paroksha Seva and e-Donation.
     otherOfficialDomains: ['tms.ap.gov.in', 'aptemples.ap.gov.in'],
     officialNote:
-      'Book darshan, Arjitha sevas and rooms on srisailadevasthanam.org or the Andhra Pradesh Endowments portal tms.ap.gov.in. The state government’s Mana Mitra WhatsApp service also sells tickets. Entry is allowed only after your online ticket is scanned.',
+      'Book sevas and rooms on srisailadevasthanam.org. The Andhra Pradesh Endowments portal tms.ap.gov.in has a Srisailam page for e-Hundi, Paroksha Seva and e-Donation.',
     summary:
-      'A Jyotirlinga and Shakti Peetha shrine. Sparsha Darshan, quick darshan and 14 Arjitha sevas are sold online one month at a time: January 2027 tickets went on sale around 26 December 2026 (press report). No fixed release day or time is published, so check the portal near the end of each month.',
+      'A Jyotirlinga and Shakti Peetha shrine. Sevas and rooms are booked on the Devasthanam’s website. During Sparsha Darshan you touch the linga; the guidelines ask you not to linger.',
     dressCode:
       'The AP Endowments portal’s guidelines say to bathe and wear clean clothes, and bar helmets, caps, turbans and hats on the premises.',
-    idProof: 'Carry a printed copy of the online ticket and your original Aadhaar card. Entry is allowed only after the ticket is scanned.',
+    idProof: 'Carry the ticket and the photo ID you booked with.',
     lockerRules: 'Follow the Devasthanam’s security and cloak room instructions at entry. Keep the printed ticket with you.',
     darshanTimings:
       'Incredible India lists opening hours of 6:00 AM–3:30 PM and 6:00–10:00 PM. Sparsha Darshan runs in fixed slots. Confirm current slot times on the official portal.',
@@ -1079,26 +1062,25 @@ export const TEMPLES: Temple[] = [
     freeDarshan:
       'General darshan is free. Sparsha Darshan, quick darshan and Arjitha sevas are paid tickets sold only on the official channels.',
     bookingNotes:
-      'Most tickets are sold through the state government’s Mana Mitra WhatsApp service and the rest on tms.ap.gov.in. Bring the printed ticket and Aadhaar. Several sevas are suspended during Makara Sankranti Brahmotsavam, 12–18 January 2027 (press report). Read each month’s notice before you pay.',
+      'Book only on the official channels. The Devasthanam’s guidelines forbid using middlemen for a quicker darshan, and warn that prasadam sold by street vendors may be fake.',
     crowdNotes: 'Maha Shivaratri, Karthika month, weekends and public holidays bring the biggest crowds.',
     quotas: [
       {
         id: 'srisailam-monthly',
-        title: 'Next month’s darshan and seva tickets',
+        title: 'Darshan and seva tickets',
         detail:
-          'Sparsha Darshan, quick darshan and 14 Arjitha sevas for the coming month. December 2026 tickets went on sale on 25 November 2026. The Devasthanam does not publish a fixed day or time.',
+          'Darshan and seva tickets on the Devasthanam’s website. No official page we could read gives a release day or time.',
         status: 'check',
         cadence: { kind: 'daily', hour: 10, minute: 0, forLabel: 'rolling official slots' },
       },
     ],
     peakFestivals: [
-      { name: 'Makara Sankranti Brahmotsavam Srisailam', start: '2027-01-12', end: '2027-01-18', level: 'high' },
       { name: 'Maha Shivaratri Srisailam', start: '2027-03-05', end: '2027-03-07', level: 'extreme' },
     ],
     checklist: [
-      'Book only on srisailadevasthanam.org, tms.ap.gov.in or the government’s Mana Mitra WhatsApp service.',
-      'Print the ticket and carry the original Aadhaar for every devotee.',
-      'Read the month’s notice for days when Sparsha Darshan is blocked.',
+      'Book only on srisailadevasthanam.org or tms.ap.gov.in.',
+      'Leave caps, hats, helmets and turbans aside before you enter.',
+      'Buy prasadam only from the Devasthanam.',
     ],
     reviewedOn: '2026-12-27',
   },
@@ -1164,26 +1146,26 @@ export const TEMPLES: Temple[] = [
     officialNote:
       'Register on the Shri Amarnathji Shrine Board’s official site or app, or at a bank branch the Board names. Every pilgrim needs a Yatra Permit.',
     summary:
-      'A yearly yatra to the holy cave by the Baltal or Pahalgam route. Advance registration opens each spring: in 2026 it opened on 15 April for a yatra from 3 July to 28 August. The Shrine Board has not announced the 2027 dates yet.',
+      'A yearly yatra to the holy cave by the Baltal or Pahalgam route, held in Shravan (July to August). The Shrine Board has not announced the 2027 dates yet.',
     dressCode:
       'The Shrine Board advises women not to trek in a saree (salwar kameez, pant-shirt or track suit instead) and asks everyone to wear laced trekking shoes, not slippers. Plan for cold and rain with warm layers.',
     idProof:
-      'Registration is Aadhaar-based. Carry your Yatra Permit, photo ID and a Compulsory Health Certificate from a doctor the Board authorises, issued on or after the date the Board sets. Each pilgrim gets an RFID card.',
+      'Carry your Yatra Permit, photo ID and a Compulsory Health Certificate from a doctor the Board authorises. Collect your RFID card in person, after a biometric check, before you start.',
     lockerRules:
       'Expect security checks at the access points at Domail (Baltal) and Chandanwari (Pahalgam). Your permit names your route and the date you may cross.',
-    darshanTimings: 'Seasonal. The 2026 yatra ran from 3 July to 28 August. Your permit fixes the day you may start from your route’s access point.',
+    darshanTimings: 'Seasonal, in Shravan (July to August). Your permit fixes the day you may start from your route’s access point.',
     nearestRail: 'Jammu Tawi (JAT); trains also run to Srinagar',
     nearestAirport: 'Srinagar International Airport (SXR)',
-    freeDarshan: 'There is no darshan ticket. In 2026 registration cost ₹150, paid when you registered.',
+    freeDarshan: 'There is no darshan ticket. Register on the Board’s site or app, or at a designated bank branch.',
     bookingNotes:
-      'Registration is first come, first served, with a daily quota for each route, and bookings for a date close seven days ahead. Only pilgrims aged 13 to 70 may go, and women more than six weeks pregnant may not. A health certificate from an authorised doctor and an RFID card are compulsory.',
-    crowdNotes: 'Each route has a fixed daily quota, so popular dates sell out. Register as soon as your dates are firm.',
+      'Only pilgrims aged 13 to 70 may go, and women more than six weeks pregnant may not. A health certificate from an authorised doctor and an RFID card are compulsory.',
+    crowdNotes: 'The Board has not published crowd patterns. Register as soon as your dates are firm.',
     quotas: [
       {
         id: 'amarnath-registration',
         title: 'Amarnath Yatra advance registration',
         detail:
-          'Online on the Shrine Board’s site or app, or at designated bank branches. In 2026 registration opened on 15 April; the Board has not announced the 2027 dates yet.',
+          'Online on the Shrine Board’s site or app, or at designated bank branches. The Board has not announced the 2027 dates yet.',
         status: 'check',
         cadence: { kind: 'daily', hour: 10, minute: 0, forLabel: '2027 yatra season preparation' },
       },

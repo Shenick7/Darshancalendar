@@ -4,7 +4,7 @@ import { motifFor } from '../src/lib/festivalMotif'
 import { rushAlert } from '../src/lib/festivalRush'
 
 const f = (over: Partial<Festival>): Festival =>
-  ({ id: 'x', name: 'X', templeIds: ['kashi'], start: '2027-01-10', trust: 'reported', sourceId: 'pressHans', ...over }) as Festival
+  ({ id: 'x', name: 'X', templeIds: ['kashi'], start: '2027-01-10', trust: 'reported', sourceId: 'bihariji', ...over }) as Festival
 
 describe('festival art', () => {
   it('has a drawing for every listed festival, and the named seasons get their own', () => {
@@ -35,8 +35,9 @@ describe('crowd warnings', () => {
     expect(rushAlert('kashi', now, { list })).not.toBeNull()
   })
 
-  it('with today’s data, Srisailam is warned for the Sankranti Brahmotsavam and Kashi is not warned for Shivaratri', () => {
-    expect(rushAlert('srisailam', now)?.id).toBe('srisailamSankranti')
+  it('with today’s data, Banke Bihari is warned for its own Holi dates and Kashi is not warned for Shivaratri', () => {
+    expect(rushAlert('srisailam', now)).toBeNull()
+    expect(rushAlert('banke-bihari', new Date('2027-03-01T09:00:00+05:30'))?.id).toBe('holi')
     expect(rushAlert('kashi', new Date('2027-02-20T09:00:00+05:30'))).toBeNull()
   })
 })
