@@ -70,6 +70,7 @@ import { ThemeToggle } from './components/ThemeToggle'
 import { TempleBelongs } from './components/TempleBelongs'
 import { OfficialUpdates } from './components/OfficialUpdates'
 import { HillAlerts } from './components/HillAlerts'
+import { LiveNow } from './components/LiveNow'
 import { ReleaseCalendar } from './components/ReleaseCalendar'
 import { DarshanJournal } from './components/DarshanJournal'
 import { SacredCollections } from './components/SacredCollections'
@@ -729,6 +730,7 @@ function TempleSheet({
             ) : null}
             <ChantCredit templeId={temple.id} t={t} />
             <TodayAtGlance temple={temple} now={now} locale={locale} t={t} />
+            <LiveNow temple={temple} now={now} locale={locale} t={t} />
             <div className="quick-facts">
               <div className="check">
                 <h4>{t('darshanTimings')}</h4>

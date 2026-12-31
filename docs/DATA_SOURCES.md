@@ -53,3 +53,9 @@ Checked from an automated environment outside India. Some government sites refus
 4. Bump `DATA_LAST_REVIEWED` and `DATA_LAST_REVIEWED_LABEL` and run `npm test && npm run build`.
 
 Never add a date, price or crowd level that no source supports.
+
+## Live now (31 Dec 2026)
+
+- TTD live figures: the "Slotted Sarva Darshan" box on https://www.tirumala.org/ (running slot and tokens left for a day) and TTD's daily bulletin on https://news.tirumala.org/category/darshan/ ("Present Situation", waiting compartments, approximate Sarva Darshan hours). Read by `functions/api/live/tirumala.ts`. Shown with TTD's publish time and our read time; the bulletin's figures show only on the day the bulletin is for. Nothing is estimated.
+- No other trust in the list publishes live queue or waiting figures on its own site that we found.
+- Official live streams: `src/data/liveStreams.ts`, each the trust's own live page or the channel its site links to, with the page we found it on. No trust lists stream hours, so none are shown.

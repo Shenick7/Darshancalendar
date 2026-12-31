@@ -1,0 +1,37 @@
+/* "Live now" on the temple sheet: a trust's own live figures and its official stream. */
+.live-now {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line-gold);
+  border-radius: var(--r-md);
+  background: var(--paper);
+}
+.live-now .section-title.compact { margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
+.live-now > p { margin: 6px 0; }
+.live-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--maroon);
+  box-shadow: 0 0 0 3px var(--urgent-bg);
+  flex: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .live-dot { animation: live-pulse 2.4s var(--ease) infinite; }
+}
+@keyframes live-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+.live-status { display: grid; gap: 8px; margin-top: 8px; }
+.live-row { border-top: 1px solid var(--line); padding-top: 8px; }
+.live-row:first-child { border-top: 0; padding-top: 0; }
+.live-row h4, .live-stream h4 { margin: 0 0 2px; font-size: var(--t-sm); color: var(--muted); font-weight: 600; }
+.live-row p { margin: 2px 0; }
+.live-figure { font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.live-figures { margin: 2px 0; padding-left: 18px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.live-read { margin: 0; }
+.live-links { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; }
+.live-links a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; min-height: 24px; display: inline-flex; align-items: center; gap: 4px; }
+.live-stream { margin-top: 10px; display: grid; gap: 6px; justify-items: start; }
+.live-stream p { margin: 0; }
