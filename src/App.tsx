@@ -12,6 +12,8 @@ import { FirstVisit } from './components/FirstVisit'
 import { GuidePanel } from './components/GuidePanel'
 import { hasGuide } from './lib/guides'
 import { TempleSound } from './components/TempleSound'
+import { ReadAloud } from './components/ReadAloud'
+import { overviewReadParts } from './lib/overviewRead'
 import { ChantCredit, TemplePhotos } from './components/TempleMedia'
 import { TEMPLE_MEDIA } from './data/media'
 import { BeforeYouGo, DressCodeCard, HomeFinder, NextOpenings, TodayAtGlance } from './components/Devotee'
@@ -707,6 +709,13 @@ function TempleSheet({
             </div>
             <TempleBelongs temple={temple} t={t} />
             <p>{templeProse(locale, temple, 'summary')}</p>
+            <ReadAloud
+              key={`${temple.id}-${locale}`}
+              getParts={() => overviewReadParts(temple, native, new Date(), locale, t)}
+              lang={intlTag(locale)}
+              label={t('raReadAloud')}
+              t={t}
+            />
             {hasGuide(temple.id) ? (
               <button type="button" className="btn secondary guide-open" onClick={() => changeTab('guide')}>
                 {t('guideCardOpen')} ›

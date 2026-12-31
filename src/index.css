@@ -1458,6 +1458,16 @@ h4.dress-name { cursor: default; }
 .glance-open .glance-line { color: var(--calm); }
 .glance-closed .glance-line { color: var(--maroon); }
 p.glance { color: var(--muted); font-size: 15px; }
+.glance .glance-next { margin-top: 4px; font-size: 15px; }
+.glance-today { margin-top: 8px; font-size: 15px; }
+.glance-today summary { cursor: pointer; min-height: 24px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.glance-today ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.glance-time { display: inline-block; min-width: 9.5em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.glance .small { margin-top: 6px; }
+
+.read-aloud { margin: 8px 0 12px; }
+.read-aloud .row { margin: 0; }
+.read-aloud p { margin: 4px 0 0; }
 
 .before-go .own-rules { margin-bottom: 10px; }
 .before-go .own-rules ul { margin: 6px 0 8px; padding-left: 20px; }

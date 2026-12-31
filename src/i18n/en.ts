@@ -765,6 +765,27 @@ export const en = {
   ouStale: "Our check has not reported since {date}. Please look at the official pages directly.",
   ouPageLink: "Open the official page",
   ouNote: "We only quote the official page and link to it. Read the page itself before you plan.",
+  /* Open now and Read aloud (PR open-now-read-aloud). Non-English lines need native-speaker review. */
+  todayClosedOn: "Closed now. Opens {day} at {time} IST",
+  todayClosedUnlisted: "Closed now. The trust does not list when it reopens, so check {domain}.",
+  todayStartsAt: "Darshan starts at {time} IST today. The trust does not list today’s closing time.",
+  todayStartedAt: "Darshan started at {time} IST today. The trust does not list today’s closing time, so check {domain}.",
+  todayProgramme: "Today’s programme from the published timetable",
+  todaySpecialDay: "Today can follow special hours. Check {domain} before you go.",
+  todayNotListed: "The trust does not list today’s hours in full. Check {domain}.",
+  todayNowEvent: "Now: {name}, until {time} IST",
+  todayNextEvent: "Next: {name} at {time} IST",
+  todayNextEventTomorrow: "Next: {name} tomorrow at {time} IST",
+  todayListTitle: "Today’s published timings",
+  todayListDarshan: "Darshan",
+  todayListStarts: "Darshan starts",
+  raReadAloud: "Read aloud",
+  raReadGuideEnglish: "Read the guide aloud (English)",
+  raPause: "Pause",
+  raResume: "Resume",
+  raStop: "Stop",
+  raReading: "Reading: {part}",
+  raVoiceNote: "Uses the voice built into your device.",
 } as const
 
 export type Dictionary = { [K in keyof typeof en]: string }
