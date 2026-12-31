@@ -1,0 +1,101 @@
+/* Direction 1 — "Sanctum": editorial calm. Light enters the shrine; type does the work.
+   Cormorant Garamond for headings, Mukta for reading. Hairlines in gold, little shadow. */
+:root {
+  --display: "Cormorant Garamond", "Tiro Devanagari Hindi", Georgia, serif;
+  --body: "Mukta", "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Bengali", system-ui, sans-serif;
+  font-family: var(--body);
+}
+body { font-size: var(--t-md); }
+.app { padding: 10px 18px 32px; }
+
+/* Header: quiet wordmark */
+.topbar { padding: 6px 0 14px; align-items: center; }
+.brand-kicker { display: none; }
+.brand h1 { font-family: var(--display); font-weight: 600; font-size: 30px; color: var(--ink); display: flex; align-items: center; gap: 10px; letter-spacing: 0.01em; }
+.brand-mark { width: 34px; height: 34px; border-radius: 10px; }
+.credit { margin: 2px 0 0 44px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-ink); }
+.top-actions { display: flex; align-items: center; gap: 8px; }
+.clock { display: none; }
+.theme-toggle { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line-gold); background: transparent; color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: transform var(--d-base) var(--ease); }
+.theme-toggle:active { transform: scale(0.92); }
+.theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.theme-toggle svg path:only-child { fill: currentColor; stroke: none; }
+#shell-lang { margin: -6px 0 10px; }
+.lang-picker { justify-content: flex-end; }
+.lang-select { border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--paper); color: var(--ink); min-height: 40px; padding: 0 14px; }
+
+/* Hero: the shrine at first light */
+.hero { border: 0; background: none; box-shadow: none; padding: 0; text-align: center; }
+.hero-art { position: relative; height: 260px; margin: 0 -18px; overflow: hidden; }
+.hero-art::after { /* a shaft of morning light */
+  content: ""; position: absolute; inset: -20% 30% 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 246, 223, 0.85), rgba(255, 246, 223, 0)); filter: blur(18px);
+  transform-origin: top center; animation: sanctum-light 2.4s var(--ease) 0.2s both; mix-blend-mode: soft-light;
+}
+.hero-art::before { content: ""; position: absolute; inset: auto 0 0; height: 70px; z-index: 1; background: linear-gradient(180deg, transparent, var(--ivory)); }
+@keyframes sanctum-light { from { opacity: 0; transform: scaleY(0.4) rotate(8deg); } to { opacity: 1; transform: none; } }
+.hero-title { margin: 6px 0 0; font-family: var(--display); font-weight: 500; font-size: var(--t-3xl); line-height: 1; color: var(--ink); letter-spacing: -0.015em; animation: sanctum-rise 0.9s var(--ease) 0.15s both; }
+.hero-tagline { margin: 12px 0 0; font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold-ink); animation: sanctum-rise 0.9s var(--ease) 0.3s both; }
+.hero-tagline::before, .hero-tagline::after { content: ""; display: inline-block; width: 28px; height: 1px; background: var(--gold); vertical-align: middle; margin: 0 10px; }
+@keyframes sanctum-rise { from { opacity: 0; transform: translateY(12px); } }
+.hero > p:not(.hero-tagline) { margin: 14px auto 0; max-width: 34em; color: var(--muted); font-size: 15px; }
+.hero > p.muted { font-size: 12.5px; margin-top: 10px; }
+
+/* Surfaces */
+.panel, .card, .tool-panel, .next-card, .push-box, .feed-panel, .planner, .ttd-timeline, .trust-strip, .banner {
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-1);
+}
+.section-title, .card h3, .sheet h2, .plan-date, .finder-title, .circuits-title, .next-name { font-family: var(--display); }
+.section-title { font-weight: 600; font-size: var(--t-2xl); color: var(--ink); margin: 36px 0 14px; line-height: 1.05; }
+.section-title::after { content: ""; display: block; width: 36px; height: 1.5px; margin-top: 10px; background: var(--gold); }
+.section-title.compact { font-size: var(--t-xl); margin: 4px 0 12px; }
+.section-title.compact::after { width: 24px; margin-top: 8px; }
+
+/* Search, lifted onto the hero */
+.finder-home { position: relative; z-index: 2; margin-top: 22px; padding: 18px 16px; box-shadow: var(--shadow-3); border-color: var(--line-gold); }
+.finder-title { font-size: var(--t-xl); font-weight: 600; color: var(--ink); }
+.finder-input { min-height: 56px; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--ivory); color: var(--ink); font-size: 17px; padding: 0 20px; width: 100%; }
+.finder-input:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 4px rgba(198, 161, 91, 0.22); }
+.finder-results { gap: 10px; }
+.finder-btn { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--paper); padding: 0 12px 12px; overflow: hidden; transition: transform var(--d-base) var(--ease), border-color var(--d-base); text-align: left; }
+.finder-btn:active { transform: scale(0.98); }
+@media (hover: hover) { .finder-btn:hover { border-color: var(--gold); transform: translateY(-2px); } }
+.finder-sketch { display: block; width: calc(100% + 24px); height: 64px; margin: 0 -12px 10px; padding: 10px 16px 0; background: linear-gradient(180deg, var(--art-sky1), var(--sand)); }
+.finder-btn strong { font-family: var(--display); font-size: 21px; font-weight: 600; color: var(--ink); line-height: 1.1; }
+.finder-btn span { color: var(--muted); }
+.finder-all, .see-all { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; color: var(--maroon); font-weight: 600; text-decoration: none; }
+
+/* Next openings */
+.next-card { padding: 16px; }
+.next-name { font-size: 24px; font-weight: 600; color: var(--ink); background: none; border: 0; padding: 0; }
+.next-when strong { font-weight: 600; }
+
+/* Buttons and chips */
+.btn { border-radius: var(--r-pill); min-height: 48px; padding: 0 22px; background: var(--ink); color: var(--ivory); border: 0; font-weight: 600; transition: transform var(--d-fast) var(--ease), background var(--d-base); }
+.btn.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.btn:active { transform: scale(0.97); }
+.pill { border-radius: var(--r-pill); border: 1px solid var(--line); background: transparent; color: var(--ink); min-height: 40px; padding: 0 16px; }
+.pill.active { background: var(--pill-active-bg); color: var(--pill-active-ink); border-color: transparent; }
+
+/* Temple page */
+.sheet-backdrop { background: rgba(17, 28, 48, 0.45); backdrop-filter: blur(4px); animation: sanctum-fade var(--d-base) var(--ease) both; }
+.sheet { border-radius: 24px 24px 0 0; border: 0; animation: sanctum-up var(--d-slow) var(--ease) both; }
+@keyframes sanctum-fade { from { opacity: 0; } } @keyframes sanctum-up { from { transform: translateY(32px); opacity: 0; } }
+.sheet h2 { font-size: var(--t-2xl); font-weight: 600; color: var(--ink); line-height: 1.05; }
+.sheet .sheet-sketch { max-width: 100%; height: 120px; padding: 14px 20px 0; border-radius: var(--r-lg); background: linear-gradient(180deg, var(--art-sky1), var(--art-sky2)); }
+.sheet-tabs { border-bottom: 1px solid var(--line); background: var(--paper); gap: 4px; }
+.sheet-tab { border-radius: 0; border-bottom: 2px solid transparent; }
+.sheet-tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--gold); background: none; }
+.belongs-list { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.belongs-list a { display: inline-flex; min-height: 36px; align-items: center; padding: 0 12px; border-radius: var(--r-pill); border: 1px solid var(--line-gold); color: var(--gold-ink); text-decoration: none; font-size: 14px; }
+.belongs-visit { display: flex; gap: 10px; align-items: center; min-height: 44px; }
+.belongs-visit input { width: 22px; height: 22px; accent-color: var(--tulsi); }
+
+/* Navigation */
+.app-nav { background: color-mix(in srgb, var(--paper) 92%, transparent); backdrop-filter: blur(12px); border-top: 1px solid var(--line-gold); }
+.app-nav-item { position: relative; transition: color var(--d-base); }
+.app-nav-item[aria-current="page"] { color: var(--ink); }
+.app-nav-item[aria-current="page"]::before { content: ""; position: absolute; top: 0; width: 22px; height: 2px; border-radius: 2px; background: var(--gold); }
+
+.footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+@media print { .hero-art, .app-nav, .theme-toggle { display: none; } }
