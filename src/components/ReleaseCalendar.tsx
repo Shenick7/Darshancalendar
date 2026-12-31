@@ -9,27 +9,12 @@ import {
   quotaTitle,
   type I18nProps,
 } from '../i18n'
-import { downloadQuotaIcs, downloadQuotaBundleIcs } from '../lib/ics'
-import { addIstMonths, formatCountdown, formatIstMonthYear, formatIstTime, getIstParts, parseIsoDate } from '../lib/ist'
-import {
-  awaitingAnnouncements,
-  groupByIstDate,
-  istDayStart,
-  istIsoDate,
-  monthGrid,
-  monthRange,
-  releasesBetween,
-  type ReleaseEvent,
-} from '../lib/releases'
-import type { TrustKind } from '../lib/trust'
+import { downloadQuotaBundleIcs, downloadQuotaIcs, googleCalendarUrl } from '../lib/ics'
+import { formatCountdown, formatIstTime, istWallTimeToUtc, parseIsoDate } from '../lib/ist'
+import { groupByIstDate, type ReleaseEvent } from '../lib/releases'
+import { confirmedByDate, openingWindow, todayIst, windowEnd, windowGrid, type NotAnnounced } from '../lib/openings'
 import { TrustBadge } from './TrustBadge'
 import { SourceLink } from './SourceLink'
-
-type View = 'upcoming' | 'week' | 'month'
-type TrustFilter = 'all' | TrustKind
-
-const DAY_MS = 24 * 60 * 60 * 1000
-const TEMPLES_WITH_DATES = TEMPLES.filter((temple) => temple.quotas.some((rule) => rule.status === 'expected'))
 
 function dayHeading(iso: string, localeTag: string): string {
   const { year, month, day } = parseIsoDate(iso)
@@ -43,24 +28,24 @@ function dayHeading(iso: string, localeTag: string): string {
   }).format(new Date(Date.UTC(year, month - 1, day)))
 }
 
+function shortDate(iso: string, localeTag: string): string {
+  const { year, month, day } = parseIsoDate(iso)
+  return new Intl.DateTimeFormat(localeTag, { timeZone: 'UTC', day: 'numeric', month: 'short', numberingSystem: 'latn' }).format(
+    new Date(Date.UTC(year, month - 1, day)),
+  )
+}
+
 function weekdayLabels(localeTag: string): string[] {
   const fmt = new Intl.DateTimeFormat(localeTag, { weekday: 'short', timeZone: 'UTC' })
   return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(Date.UTC(2023, 0, 1 + i))))
 }
 
-function EventRow({ event, now, onOpenTemple, locale, t }: { event: ReleaseEvent; now: Date; onOpenTemple: (id: string) => void } & I18nProps) {
+function ConfirmedRow({ event, now, onOpenTemple, locale, t }: { event: ReleaseEvent; now: Date; onOpenTemple: (id: string) => void } & I18nProps) {
   const msLeft = event.opensAt.getTime() - now.getTime()
   const temple = getTemple(event.templeId)
   const nativeName = temple ? displayTempleName(locale, temple).short : event.templeName
   const nativeTitle = quotaTitle(locale, event.ruleId) ?? event.title
-  const stateLabel =
-    event.state === 'upcoming'
-      ? t('stateUpcoming')
-      : event.state === 'soon'
-        ? t('within48')
-        : event.state === 'opened'
-          ? t('stateOpened')
-          : t('stateClosed')
+  const stateLabel = event.state === 'upcoming' ? t('stateUpcoming') : event.state === 'soon' ? t('within48') : t('stateOpened')
   return (
     <li className="release-row">
       <div className="release-time">
@@ -69,16 +54,16 @@ function EventRow({ event, now, onOpenTemple, locale, t }: { event: ReleaseEvent
       </div>
       <div className="release-body">
         <p className="release-title">
-          <strong>{nativeName}</strong> — {nativeTitle}
+          <strong>{nativeName}</strong> · {nativeTitle}
         </p>
         {locale !== 'en' ? (
           <small className="orig-name">
-            {event.templeName} — {event.title}
+            {event.templeName} · {event.title}
           </small>
         ) : null}
         <p className="muted">
           {t('calForState', { label: localizeForLabel(locale, event.forLabel), state: stateLabel })}
-          {msLeft > 0 ? ` · ${event.trust.kind === 'confirmed' ? formatCountdown(msLeft, countdownLabelsFor(t)) : t('dateNotConfirmed')}` : ''}
+          {msLeft > 0 ? ` · ${formatCountdown(msLeft, countdownLabelsFor(t))}` : ''}
         </p>
         <div className="row">
           <TrustBadge trust={event.trust} t={t} />
@@ -89,11 +74,16 @@ function EventRow({ event, now, onOpenTemple, locale, t }: { event: ReleaseEvent
             <SourceLink url={event.sourceUrl} t={t} />
           </p>
         ) : null}
-        <div className="row">
+        <div className="row opening-actions">
           {msLeft > 0 ? (
-            <button className="btn secondary small-btn" type="button" onClick={() => downloadQuotaIcs(event, locale)}>
-              {t('calAddReminder')}
-            </button>
+            <>
+              <button className="btn secondary small-btn" type="button" onClick={() => downloadQuotaIcs(event, locale)}>
+                {t('ocAddCalendar')}
+              </button>
+              <a className="btn secondary small-btn" href={googleCalendarUrl(event, locale)} target="_blank" rel="noopener noreferrer">
+                {t('ocGoogle')} ↗
+              </a>
+            </>
           ) : null}
           <a className="btn secondary small-btn" href={event.officialUrl} target="_blank" rel="noopener noreferrer">
             {t('officialPortal')} ↗
@@ -107,212 +97,204 @@ function EventRow({ event, now, onOpenTemple, locale, t }: { event: ReleaseEvent
   )
 }
 
+function patternLine(item: NotAnnounced, locale: I18nProps['locale'], t: I18nProps['t']): string | null {
+  if (!item.pattern) return null
+  const time = formatIstTime(istWallTimeToUtc(2027, 1, 1, item.pattern.hour, item.pattern.minute), intlTag(locale))
+  return t('ocPattern', { day: item.pattern.day === 'first' ? 1 : item.pattern.day, time })
+}
+
+/**
+ * One calendar of every booking opening across temples for the next 30 days.
+ * Only openings the temple itself has published are placed on a day; the rest are listed
+ * without a date, never estimated.
+ */
 export function ReleaseCalendar({ now, onOpenTemple, locale, t }: { now: Date; onOpenTemple: (id: string) => void } & I18nProps) {
-  const today = getIstParts(now)
-  const [view, setView] = useState<View>('upcoming')
   const [templeId, setTempleId] = useState('all')
-  const [trustFilter, setTrustFilter] = useState<TrustFilter>('all')
-  const [cursor, setCursor] = useState({ year: today.year, month: today.month })
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
   // Recompute on the minute, not every clock tick.
   const minuteKey = Math.floor(now.getTime() / 60000)
+  const tag = intlTag(locale)
 
-  const range = useMemo(() => {
-    const start = istDayStart(new Date(minuteKey * 60000))
-    if (view === 'week') return { from: start, to: new Date(start.getTime() + 7 * DAY_MS) }
-    if (view === 'month') return monthRange(cursor.year, cursor.month)
-    return { from: new Date(start.getTime() - DAY_MS), to: new Date(start.getTime() + 62 * DAY_MS) }
-  }, [view, cursor, minuteKey])
+  const win = useMemo(() => {
+    const temples = templeId === 'all' ? TEMPLES : TEMPLES.filter((temple) => temple.id === templeId)
+    return openingWindow(temples, new Date(minuteKey * 60000))
+  }, [templeId, minuteKey])
 
-  const events = useMemo(() => {
-    const list = releasesBetween(TEMPLES, range.from, range.to, new Date(minuteKey * 60000))
-    return list.filter(
-      (event) =>
-        (templeId === 'all' || event.templeId === templeId) &&
-        (trustFilter === 'all' || event.trust.kind === trustFilter) &&
-        (view === 'month' || event.state !== 'past'),
-    )
-  }, [range, templeId, trustFilter, view, minuteKey])
-
-  const groups = groupByIstDate(events)
-  const countByDate = new Map(groups.map((group) => [group.date, group.events.length]))
-  const shownGroups = view === 'month' && selectedDate ? groups.filter((group) => group.date === selectedDate) : groups
-  const futureEvents = events.filter((event) => event.opensAt.getTime() > now.getTime())
-  const awaiting = awaitingAnnouncements(templeId === 'all' ? TEMPLES : TEMPLES.filter((temple) => temple.id === templeId))
-  const todayIso = istIsoDate(now)
-
-  const moveMonth = (delta: number) => {
-    setCursor((value) => addIstMonths(value.year, value.month, delta))
-    setSelectedDate(null)
-  }
+  const counts = confirmedByDate(win.confirmed)
+  const shown = selectedDate ? win.confirmed.filter((event) => event.istDate === selectedDate) : win.confirmed
+  const groups = groupByIstDate(shown)
+  const futureConfirmed = win.confirmed.filter((event) => event.opensAt.getTime() > now.getTime())
+  const today = todayIst(now)
+  const start = win.days[0]
+  const range = { start: shortDate(start, tag), end: shortDate(windowEnd(win), tag) }
 
   return (
-    <section className="panel tool-panel" id="calendar" aria-labelledby="calendar-title">
-      <p className="brand-kicker">{t('calKicker')}</p>
+    <section className="panel tool-panel opening-calendar" id="calendar" aria-labelledby="calendar-title">
+      <p className="brand-kicker">{t('ocKicker')}</p>
       <h2 className="section-title compact" id="calendar-title">
-        {t('calTitle')}
+        {t('ocTitle')}
       </h2>
-      <p className="muted">{t('calIntro')}</p>
+      <p className="muted">{t('ocIntro', range)}</p>
 
-      <div className="calendar-controls">
-        <div className="pills" role="group" aria-label={t('calViewAria')}>
-          {(
-            [
-              ['upcoming', t('calUpcoming')],
-              ['week', t('calWeek')],
-              ['month', t('calMonth')],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              className={`pill${view === key ? ' active' : ''}`}
-              aria-pressed={view === key}
-              onClick={() => {
-                setView(key)
-                setSelectedDate(null)
-              }}
-            >
-              {label}
-            </button>
+      <ul className="opening-summary" aria-label={t('ocSummaryAria')}>
+        <li className="opening-chip confirmed">
+          <strong>{win.confirmed.length}</strong> {t('ocChipConfirmed')}
+        </li>
+        <li className="opening-chip">
+          <strong>{win.notAnnounced.length}</strong> {t('ocChipNotAnnounced')}
+        </li>
+        <li className="opening-chip">
+          <strong>{win.noFixedDate.length}</strong> {t('ocChipNoFixed')}
+        </li>
+      </ul>
+
+      <label className="field opening-filter">
+        <span>{t('calTemple')}</span>
+        <select
+          value={templeId}
+          onChange={(event) => {
+            setTempleId(event.target.value)
+            setSelectedDate(null)
+          }}
+        >
+          <option value="all">{t('calAllTemples')}</option>
+          {TEMPLES.map((temple) => (
+            <option key={temple.id} value={temple.id}>
+              {displayTempleName(locale, temple).short}
+            </option>
           ))}
-        </div>
-        <label className="field">
-          <span>{t('calTemple')}</span>
-          <select value={templeId} onChange={(event) => setTempleId(event.target.value)}>
-            <option value="all">{t('calAllTemples')}</option>
-            {TEMPLES_WITH_DATES.map((temple) => (
-              <option key={temple.id} value={temple.id}>
-                {displayTempleName(locale, temple).short}
-              </option>
+        </select>
+      </label>
+
+      <table className="month-grid opening-grid">
+        <caption className="opening-caption">{t('ocGridCaption', range)}</caption>
+        <thead>
+          <tr>
+            {weekdayLabels(tag).map((day) => (
+              <th key={day} scope="col">
+                {day}
+              </th>
             ))}
-            <optgroup label={t('calAwaitingGroup')}>
-              {TEMPLES.filter((temple) => !TEMPLES_WITH_DATES.includes(temple)).map((temple) => (
-                <option key={temple.id} value={temple.id}>
-                  {temple.shortName}
-                </option>
-              ))}
-            </optgroup>
-          </select>
-        </label>
-        <label className="field">
-          <span>{t('calStatus')}</span>
-          <select value={trustFilter} onChange={(event) => setTrustFilter(event.target.value as TrustFilter)}>
-            <option value="all">{t('calAllStatuses')}</option>
-            <option value="confirmed">{t('calStatusConfirmed')}</option>
-            <option value="expected">{t('calStatusExpected')}</option>
-            <option value="reported">{t('calStatusReported')}</option>
-          </select>
-        </label>
-      </div>
+          </tr>
+        </thead>
+        <tbody>
+          {windowGrid(win.days).map((week, index) => (
+            <tr key={index}>
+              {week.map((cell) => {
+                if (!cell.inWindow) return <td key={cell.date} />
+                const count = counts.get(cell.date) ?? 0
+                const isToday = cell.date === today
+                const label = cell.day === 1 || cell.date === start ? shortDate(cell.date, tag) : String(cell.day)
+                if (count === 0) {
+                  return (
+                    <td key={cell.date}>
+                      <span className={`day-plain${isToday ? ' today' : ''}`} aria-label={isToday ? t('calTodayAria', { day: cell.day }) : undefined}>
+                        {label}
+                      </span>
+                    </td>
+                  )
+                }
+                const isSelected = selectedDate === cell.date
+                return (
+                  <td key={cell.date}>
+                    <button
+                      type="button"
+                      className={`day-btn has-events${isSelected ? ' selected' : ''}${isToday ? ' today' : ''}`}
+                      aria-pressed={isSelected}
+                      onClick={() => setSelectedDate(isSelected ? null : cell.date)}
+                    >
+                      <span aria-hidden="true">{label}</span>
+                      <span className="day-count" aria-hidden="true">
+                        {count}×
+                      </span>
+                      <span className="sr-only">
+                        {(count > 1 ? t('calDayAriaMany', { date: dayHeading(cell.date, tag), n: count }) : t('calDayAriaOne', { date: dayHeading(cell.date, tag) })) +
+                          (isToday ? t('calTodaySuffix') : '')}
+                      </span>
+                    </button>
+                  </td>
+                )
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
 
-      {view === 'month' ? (
-        <div className="month-view">
-          <div className="month-nav">
-            <button className="btn secondary small-btn" type="button" onClick={() => moveMonth(-1)}>
-              <span aria-hidden="true">‹</span> {t('calPrevMonth')}
-            </button>
-            <strong aria-live="polite">{formatIstMonthYear(cursor.year, cursor.month, intlTag(locale))}</strong>
-            <button className="btn secondary small-btn" type="button" onClick={() => moveMonth(1)}>
-              {t('calNextMonth')} <span aria-hidden="true">›</span>
-            </button>
-          </div>
-          <table className="month-grid">
-            <caption className="sr-only">{t('calCaption', { month: formatIstMonthYear(cursor.year, cursor.month, intlTag(locale)) })}</caption>
-            <thead>
-              <tr>
-                {weekdayLabels(intlTag(locale)).map((day) => (
-                  <th key={day} scope="col">
-                    {day}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {monthGrid(cursor.year, cursor.month).map((week, index) => (
-                <tr key={index}>
-                  {week.map((cell, cellIndex) => {
-                    if (!cell) return <td key={cellIndex} />
-                    const count = countByDate.get(cell.date) ?? 0
-                    const isToday = cell.date === todayIso
-                    const isSelected = selectedDate === cell.date
-                    return (
-                      <td key={cell.date}>
-                        {count > 0 ? (
-                          <button
-                            type="button"
-                            className={`day-btn has-events${isSelected ? ' selected' : ''}${isToday ? ' today' : ''}`}
-                            aria-pressed={isSelected}
-                            onClick={() => setSelectedDate(isSelected ? null : cell.date)}
-                          >
-                            <span>{cell.day}</span>
-                            <span className="day-count" aria-hidden="true">
-                              {count}×
-                            </span>
-                            <span className="sr-only">
-                              {' ' +
-                                (count > 1
-                                  ? t('calDayAriaMany', { date: dayHeading(cell.date, intlTag(locale)), n: count })
-                                  : t('calDayAriaOne', { date: dayHeading(cell.date, intlTag(locale)) })) +
-                                (isToday ? t('calTodaySuffix') : '')}
-                            </span>
-                          </button>
-                        ) : (
-                          <span className={`day-plain${isToday ? ' today' : ''}`} aria-label={isToday ? t('calTodayAria', { day: cell.day }) : undefined}>
-                            {cell.day}
-                          </span>
-                        )}
-                      </td>
-                    )
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="muted small">
-            {selectedDate ? t('calShowingDay', { date: dayHeading(selectedDate, intlTag(locale)) }) : t('calShowingMonth')}{' '}
-            {t('calCountNote')}
-          </p>
-        </div>
+      <h3 className="opening-heading">
+        <span aria-hidden="true">✓</span> {t('ocConfirmedTitle')}
+      </h3>
+      {selectedDate ? (
+        <p className="muted small">
+          {t('calShowingDay', { date: dayHeading(selectedDate, tag) })}{' '}
+          <button className="btn secondary small-btn" type="button" onClick={() => setSelectedDate(null)}>
+            {t('ocShowAll')}
+          </button>
+        </p>
       ) : null}
-
-      {shownGroups.length > 0 ? (
+      {groups.length > 0 ? (
         <div className="release-groups">
-          {shownGroups.map((group) => (
+          {groups.map((group) => (
             <div key={group.date} className="release-day">
-              <h3>
-                {dayHeading(group.date, intlTag(locale))}
-                {group.date === todayIso ? ` · ${t('calToday')}` : ''}
-              </h3>
+              <h4>
+                {dayHeading(group.date, tag)}
+                {group.date === today ? ` · ${t('calToday')}` : ''}
+              </h4>
               <ul className="release-list">
                 {group.events.map((event) => (
-                  <EventRow key={`${event.ruleId}-${event.istDate}`} event={event} now={now} onOpenTemple={onOpenTemple} locale={locale} t={t} />
+                  <ConfirmedRow key={`${event.ruleId}-${event.istDate}`} event={event} now={now} onOpenTemple={onOpenTemple} locale={locale} t={t} />
                 ))}
               </ul>
             </div>
           ))}
         </div>
       ) : (
-        <p className="note empty">
-          {templeId !== 'all' && !TEMPLES_WITH_DATES.some((temple) => temple.id === templeId)
-            ? t('calEmptyAwaiting')
-            : t('calEmptyRange')}
-        </p>
+        <p className="note empty">{t('ocConfirmedEmpty')}</p>
       )}
-
-      {futureEvents.length > 1 ? (
-        <button className="btn saffron" type="button" onClick={() => downloadQuotaBundleIcs(futureEvents, 'darshanslot-calendar', locale)}>
-          {t('calDownloadReminders', { n: futureEvents.length })}
+      {futureConfirmed.length > 1 ? (
+        <button className="btn saffron" type="button" onClick={() => downloadQuotaBundleIcs(futureConfirmed, 'darshanslot-openings', locale)}>
+          {t('calDownloadReminders', { n: futureConfirmed.length })}
         </button>
       ) : null}
 
-      {awaiting.length > 0 ? (
+      {win.notAnnounced.length > 0 ? (
+        <>
+          <h3 className="opening-heading">
+            <span aria-hidden="true">…</span> {t('ocNotAnnouncedTitle', { n: win.notAnnounced.length })}
+          </h3>
+          <p className="muted small">{t('ocNotAnnouncedIntro')}</p>
+          <ul className="opening-list">
+            {win.notAnnounced.map((item) => {
+              const pattern = patternLine(item, locale, t)
+              return (
+                <li key={item.ruleId}>
+                  <p className="release-title">
+                    <strong>{displayTempleName(locale, item.temple).short}</strong> · {quotaTitle(locale, item.ruleId) ?? item.title}
+                  </p>
+                  <p className="muted small">
+                    {t('ocFor', { label: localizeForLabel(locale, item.forLabel) })} · {t('ocNotPublished')}
+                  </p>
+                  {pattern ? (
+                    <p className="muted small">
+                      {pattern}
+                      <SourceLink url={item.sourceUrl} t={t} />
+                    </p>
+                  ) : null}
+                  <a href={item.temple.officialUrl} target="_blank" rel="noopener noreferrer">
+                    {t('calCheckDomain', { domain: item.temple.officialDomain })}
+                  </a>
+                </li>
+              )
+            })}
+          </ul>
+        </>
+      ) : null}
+
+      {win.noFixedDate.length > 0 ? (
         <details className="awaiting">
-          <summary>
-            <span aria-hidden="true">…</span> {t('calAwaitingSummary', { n: awaiting.length })}
-          </summary>
+          <summary>{t('ocNoFixedTitle', { n: win.noFixedDate.length })}</summary>
+          <p className="muted small">{t('ocNoFixedIntro')}</p>
           <ul>
-            {awaiting.map((item) => (
+            {win.noFixedDate.map((item) => (
               <li key={item.ruleId}>
                 <strong>{displayTempleName(locale, item.temple).short}:</strong> {quotaTitle(locale, item.ruleId) ?? item.title}.{' '}
                 <a href={item.temple.officialUrl} target="_blank" rel="noopener noreferrer">
@@ -323,7 +305,7 @@ export function ReleaseCalendar({ now, onOpenTemple, locale, t }: { now: Date; o
           </ul>
         </details>
       ) : null}
-      <p className="muted small">{t('calFootnote')}</p>
+      <p className="muted small">{t('ocFootnote')}</p>
     </section>
   )
 }

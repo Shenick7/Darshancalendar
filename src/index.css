@@ -1176,6 +1176,21 @@ main:focus { outline: none; }
 .awaiting summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; gap: 6px; }
 .awaiting ul { padding-left: 18px; }
 .awaiting li { margin: 6px 0; overflow-wrap: anywhere; }
+/* One opening calendar: 30 days, confirmed dates only on a day. */
+.opening-summary { list-style: none; margin: 10px 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.opening-chip { border: 1px solid var(--line); border-radius: var(--r-pill); padding: 6px 12px; font-size: 0.9rem; color: var(--ink); background: var(--paper); }
+.opening-chip.confirmed { border-color: var(--maroon); }
+.opening-chip strong { font-size: 1rem; }
+.opening-filter { max-width: 360px; margin-bottom: 10px; }
+.opening-caption { caption-side: top; text-align: left; font-size: 0.85rem; color: var(--muted); padding-bottom: 6px; }
+.opening-grid .day-plain, .opening-grid .day-btn { font-size: 0.85rem; }
+.opening-heading { font-size: 1.05rem; margin: 18px 0 6px; color: var(--maroon); }
+.opening-calendar .release-day h4 { font-size: 1rem; margin: 0 0 6px; color: var(--maroon); }
+.opening-actions { flex-wrap: wrap; gap: 8px; }
+.opening-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.opening-list li { border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 12px; background: var(--paper); overflow-wrap: anywhere; }
+.opening-list p { margin: 0 0 4px; }
+.opening-list a { display: inline-flex; align-items: center; min-height: 44px; }
 .fest-list { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 8px; }
 .fest-row {
   display: grid;
