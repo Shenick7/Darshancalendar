@@ -1,0 +1,78 @@
+/* My temples (MyTemples): saved temples with what is next at each. */
+.my-temples { margin: 14px 0; padding: 16px 16px 12px; }
+.my-temples .mt-head p { margin: 2px 0 10px; }
+.mt-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 6px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(240px, 82%);
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+}
+.mt-card {
+  position: relative;
+  scroll-snap-align: start;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 12px 14px 14px;
+  box-shadow: var(--shadow);
+}
+.mt-open {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% - 44px);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--maroon);
+  text-align: left;
+  cursor: pointer;
+}
+.mt-open:focus-visible, .mt-remove:focus-visible, .mt-add:focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; border-radius: 10px; }
+.mt-sketch { width: 56px; height: 40px; flex: 0 0 auto; color: var(--brass); }
+.mt-name { font-size: 1.12rem; line-height: 1.2; }
+.mt-remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--saffron);
+  font-size: 1.35rem;
+  cursor: pointer;
+}
+.mt-facts { margin: 10px 0 0; display: grid; gap: 8px; }
+.mt-facts > div { border-top: 1px dashed var(--line); padding-top: 8px; }
+.mt-facts dt { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.mt-facts dd { margin: 2px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.mt-what { flex-basis: 100%; font-weight: 600; }
+.mt-when { font-size: 0.92rem; }
+.mt-rush { margin: 10px 0 0; padding: 8px 10px; border-radius: 12px; background: var(--urgent-bg); color: var(--urgent-ink); font-size: 0.9rem; }
+.mt-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; }
+.mt-recent ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.mt-recent li { display: inline-flex; align-items: center; gap: 2px; }
+.mt-add {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--saffron);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+@media (min-width: 760px) {
+  .mt-list { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); overflow: visible; }
+}
+.sheet-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.sheet-save[aria-pressed="true"] { color: var(--saffron); border-color: var(--saffron); }
+@media print { .my-temples { display: none; } }
