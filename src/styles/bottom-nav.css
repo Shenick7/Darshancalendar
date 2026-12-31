@@ -1,0 +1,50 @@
+/* Phone tab bar (BottomNav). Hidden on wide screens and in print. */
+.bottom-nav { display: none; }
+
+@media (max-width: 820px) {
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 15; /* below the temple sheet (20) and release mode */
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 4px max(6px, env(safe-area-inset-left)) calc(4px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-right));
+    background: color-mix(in srgb, var(--paper) 94%, transparent);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -6px 20px rgba(84, 20, 29, 0.08);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .bottom-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 52px;
+    padding: 4px 2px;
+    border-radius: 14px;
+    color: var(--muted);
+    font-size: 0.74rem;
+    font-weight: 600;
+    line-height: 1.1;
+    text-align: center;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .bottom-nav-item span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bottom-nav-item.active { color: var(--maroon); background: var(--sand); }
+  .bottom-nav-item:focus-visible { outline: 3px solid var(--saffron); outline-offset: -3px; }
+
+  /* Room for the bar so it never covers the footer or the last card. */
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  /* Section headings land clear of the top edge when a tab jumps to them. */
+  #calendar, #festivals, #pilgrimage, #temples, #journal { scroll-margin-top: 12px; }
+  /* Out of the way while the on-screen keyboard is up or a full-screen sheet is open. */
+  body:has(input:focus, textarea:focus, select:focus) .bottom-nav,
+  body:has(.sheet-backdrop, .release-mode) .bottom-nav { display: none; }
+}
+
+@media print { .bottom-nav { display: none !important; } }

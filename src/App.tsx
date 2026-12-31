@@ -4,6 +4,7 @@ import { PilgrimagePlanner } from './components/PilgrimagePlanner'
 import { ReleaseCalendar } from './components/ReleaseCalendar'
 import { FestivalCalendar, TempleFestivals } from './components/Festivals'
 import { BookingRehearsal } from './components/BookingRehearsal'
+import { BottomNav } from './components/BottomNav'
 import { TrustBadge } from './components/TrustBadge'
 import { TempleSketch } from './components/TempleSketch'
 import { YatraCardMaker } from './components/YatraCardMaker'
@@ -1446,6 +1447,8 @@ export default function App() {
             footerTarget,
           )
         : null}
+
+      <BottomNav t={t} />
 
       {releaseQuota ? <ReleaseDayMode quota={releaseQuota} now={now} onClose={() => setReleaseKey(null)} locale={locale} t={t} /> : null}
 
