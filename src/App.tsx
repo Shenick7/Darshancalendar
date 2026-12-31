@@ -66,6 +66,7 @@ import type { CrowdLevel, DayCrowd, Temple, UpcomingQuota } from './types'
 import { MyTemples } from './components/MyTemples'
 import { RECENT_KEY, pushRecent, readIdList } from './lib/myTemples'
 import { SheetTabs, type SheetTab } from './components/SheetTabs'
+import { GivingPanel } from './components/GivingPanel'
 import { ThemeToggle } from './components/ThemeToggle'
 import { TempleBelongs } from './components/TempleBelongs'
 import { OfficialUpdates } from './components/OfficialUpdates'
@@ -867,6 +868,7 @@ function TempleSheet({
               <p>{templeProse(locale, temple, 'bookingNotes')}</p>
             </div>
             <BookingRehearsal key={`rh-${temple.id}`} temple={temple} quotas={quotas} now={now} locale={locale} t={t} />
+            <GivingPanel temple={temple} templeName={native.short} t={t} />
             <FakeSiteChecker onOpenTemple={onOpenTemple} locale={locale} t={t} />
           </div>
         ) : null}
