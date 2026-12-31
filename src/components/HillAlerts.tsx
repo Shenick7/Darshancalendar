@@ -2,6 +2,7 @@ import { ALERTS_CHECKED_ON, hillAlertsFor, type AlertKind, type AlertLink, type 
 import { intlTag, type I18nProps } from '../i18n'
 import type { Temple } from '../types'
 import '../styles/hill-alerts.css'
+import { dateFormat } from '../lib/dateFormat'
 
 const GROUPS: Array<{ kind: AlertKind; title: 'haWeather' | 'haRoute' | 'haAll' }> = [
   { kind: 'weather', title: 'haWeather' },
@@ -16,7 +17,7 @@ const NOTE_KEY: Record<AlertNote, 'haNoteSeason' | 'haNotePdf' | 'haNoteNowcast'
 }
 
 function dayLabel(day: string, tag: string): string {
-  return new Intl.DateTimeFormat(tag, { numberingSystem: 'latn', timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${day}T00:00:00Z`))
+  return dateFormat(tag, { numberingSystem: 'latn', timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${day}T00:00:00Z`))
 }
 
 /**

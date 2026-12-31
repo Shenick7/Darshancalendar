@@ -1,5 +1,6 @@
 import type { HoursEvent, HoursSession, PublishedHours } from '../data/devotee'
 import { getIstParts, istWallTimeToUtc, weekdayOfIstDate } from './ist'
+import { dateFormat } from './dateFormat'
 
 export type GlanceState =
   | { kind: 'open'; closes: string }
@@ -55,7 +56,7 @@ export function todayAtGlance(hours: PublishedHours, now: Date = new Date()): Gl
 export function formatHhmm(hhmm: string, localeTag = 'en-IN'): string {
   const [h, m] = hhmm.split(':').map(Number)
   const date = new Date(Date.UTC(2026, 0, 1, h - 5, m - 30))
-  return new Intl.DateTimeFormat(localeTag, {
+  return dateFormat(localeTag, {
     hour: 'numeric',
     minute: '2-digit',
     hour12: true,

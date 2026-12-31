@@ -7,6 +7,7 @@ import { addIstMonths, formatIstDateTime, formatIstTime, getIstParts, istWallTim
 import { trustFromSourceKind } from './trust'
 import { SITE_URL, templeUrl } from './site'
 import { wrapText } from './shareCard'
+import { dateFormat } from './dateFormat'
 
 /**
  * The Yatra card: one portrait image a family shares in its WhatsApp group.
@@ -135,7 +136,7 @@ export function buildYatraCardModel(input: {
   const names = displayTempleName(locale, temple)
   const visit = parseVisitDate(visitDate)
   const date = visit
-    ? new Intl.DateTimeFormat(tag, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+    ? dateFormat(tag, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
         new Date(Date.UTC(visit.year, visit.month - 1, visit.day, 12)),
       )
     : visitDate

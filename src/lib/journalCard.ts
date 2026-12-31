@@ -5,6 +5,7 @@ import { SITE_URL } from './site'
 import { visitedInOrder, journalSummary, type Journal } from './journal'
 import { INK_ON_PAPER, drawSketch, shareCanvasPng } from './sketchCanvas'
 import { wrapText } from './shareCard'
+import { dateFormat } from './dateFormat'
 
 export const JOURNAL_W = 1080
 export const JOURNAL_H = 1350
@@ -32,7 +33,7 @@ export function buildJournalCardModel(journal: Journal, temples: Temple[], local
     const [year, month] = date.split('-').map(Number)
     return {
       name: displayTempleName(locale, temple).short,
-      when: new Intl.DateTimeFormat(tag, { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(year, month - 1, 15))),
+      when: dateFormat(tag, { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(year, month - 1, 15))),
       sketch: sketchFor(temple.id),
     }
   })

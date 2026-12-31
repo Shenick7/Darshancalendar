@@ -29,6 +29,7 @@ import { SITE_URL } from '../lib/site'
 import type { UpcomingQuota } from '../types'
 import { TrustBadge } from './TrustBadge'
 import { CircuitCards } from './CircuitCards'
+import { dateFormat } from '../lib/dateFormat'
 
 const STORAGE_KEY = 'darshanslot:pilgrimage:v1'
 const HASH_KEY = 'trip='
@@ -201,7 +202,7 @@ export function PilgrimagePlanner({ now, locale, t }: { now: Date } & I18nProps)
               <div className="row spread">
                 <h3>
                   {index + 1}. {displayTempleName(locale, stop.temple).short} ·{' '}
-                  {new Intl.DateTimeFormat(intlTag(locale), {
+                  {dateFormat(intlTag(locale), {
                     timeZone: 'UTC',
                     weekday: 'long',
                     day: 'numeric',

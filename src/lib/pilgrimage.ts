@@ -2,6 +2,7 @@ import type { CrowdLevel, QuotaRule, Temple } from '../types'
 import { crowdForDay } from './crowd'
 import { addIstMonths, clampDay, formatIstDateTime, istWallTimeToUtc, monthName, parseIsoDate, weekdayOfIstDate } from './ist'
 import { quotaTrust, type TrustLabel } from './trust'
+import { dateFormat } from './dateFormat'
 
 export type Transport = 'train' | 'flight' | 'road'
 
@@ -201,6 +202,6 @@ export function buildItinerary(input: PilgrimageInput, temples: Temple[], now: D
 }
 
 export function todayIso(now: Date = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
+  return dateFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
 }
 
