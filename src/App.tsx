@@ -21,7 +21,7 @@ import { TraditionMotif, TtdTimelineBar } from './components/Icons'
 import { PushReminderControl } from './components/PushReminderControl'
 import { ReleaseBanner, ReleaseDayMode } from './components/ReleaseDayMode'
 import { SubscribeFeed } from './components/SubscribeFeed'
-import { DATA_LAST_REVIEWED_LABEL, TEMPLES, getTemple } from './data/temples'
+import { DATA_LAST_REVIEWED, TEMPLES, getTemple } from './data/temples'
 import { crowdForDay, monthCrowd, upcomingBestDays } from './lib/crowd'
 import { downloadQuotaBundleIcs, downloadQuotaIcs, googleCalendarUrl } from './lib/ics'
 import {
@@ -46,6 +46,7 @@ import {
   templeProse,
   templeChecklist,
   localizeReasons,
+  localizedDate,
   trustExplain,
   countdownLabelsFor,
   type Locale,
@@ -65,6 +66,7 @@ import { RECENT_KEY, pushRecent, readIdList } from './lib/myTemples'
 import { SheetTabs, type SheetTab } from './components/SheetTabs'
 import { ThemeToggle } from './components/ThemeToggle'
 import { TempleBelongs } from './components/TempleBelongs'
+import { OfficialUpdates } from './components/OfficialUpdates'
 import { ReleaseCalendar } from './components/ReleaseCalendar'
 import { DarshanJournal } from './components/DarshanJournal'
 import { SacredCollections } from './components/SacredCollections'
@@ -740,6 +742,7 @@ function TempleSheet({
                 </button>
               </div>
             ) : null}
+            <OfficialUpdates temple={temple} now={now} locale={locale} t={t} />
             <p className="muted">{templeProse(locale, temple, 'officialNote')}</p>
             <div className="row">
               <a className="btn" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
@@ -1313,7 +1316,7 @@ export default function App() {
         : null}
       {!isOnline ? (
         <p className="note offline-note" role="status">
-          {t('offlineNote', { date: DATA_LAST_REVIEWED_LABEL })}
+          {t('offlineNote', { date: localizedDate(locale, DATA_LAST_REVIEWED) })}
         </p>
       ) : null}
 
@@ -1369,7 +1372,7 @@ export default function App() {
       {footerTarget
         ? createPortal(
             <footer className="footer">
-        <p>{t('footerReviewed', { date: DATA_LAST_REVIEWED_LABEL })}</p>
+        <p>{t('footerReviewed', { date: localizedDate(locale, DATA_LAST_REVIEWED) })}</p>
         <p>
           <a href={locale === 'en' ? '/festivals/' : `/${locale}/festivals/`}>{t('navFestivals')}</a> ·{' '}
           <a href={locale === 'en' ? '/temples/' : `/${locale}/temples/`}>{t('allGuides')}</a> ·{' '}

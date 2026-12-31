@@ -15,7 +15,12 @@
  * so a person decides what to change. Free: plain fetch, plus the runner's own Chrome for
  * portals that only render with JavaScript (TTD).
  *
- * Usage: node scripts/check-sources.mjs [--state .freshness/state.json] [--out .freshness] [--offline]
+ * With --updates <file> it also keeps the site's "What changed this week" log
+ * (src/data/official-updates.json, see src/lib/officialUpdates.ts): new notice-like lines on
+ * official pages, in the page's own words. That file is the only one it writes in the repo,
+ * and it never touches a temple fact.
+ *
+ * Usage: node scripts/check-sources.mjs [--state .freshness/state.json] [--out .freshness] [--updates src/data/official-updates.json] [--offline]
  */
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
@@ -166,12 +171,25 @@ export function renderChanges(changes, now) {
   return parts.join('\n')
 }
 
-export function renderStanding(findings, unreachable, now, watchedCount) {
+export function renderStanding(findings, unreachable, now, watchedCount, updates) {
   const parts = [
     `Temple data check (four times a day), last run ${now.toISOString().replace('T', ' ').slice(0, 16)} UTC.`,
-    `Pages watched: ${watchedCount}. This issue lists what needs a person; the check never changes the site.`,
+    `Pages watched: ${watchedCount}. This issue lists what needs a person; the check never changes a temple fact on the site.`,
     '',
   ]
+  if (updates) {
+    parts.push(
+      `### "What changed this week" log`,
+      '',
+      `${updates.written} new ${updates.written === 1 ? 'entry' : 'entries'} this run (new notice-like lines on official pages, shown on the temple pages in the page's own words).`,
+    )
+    if (updates.readEnough === false) parts.push('', 'Most official pages could not be read, so the site keeps its earlier "last checked" time.')
+    if (updates.busy.length) {
+      parts.push('', 'Held back as too busy (new lines on 4 of the last 7 days), worth a manual look:', '')
+      for (const url of updates.busy) parts.push(`- ${url}`)
+    }
+    parts.push('')
+  }
   if (findings.length) {
     parts.push('### Due for a look', '')
     for (const finding of findings) parts.push(`- [ ] ${finding.text}`)
@@ -250,7 +268,9 @@ async function main() {
   const statePath = argValue('--state', join(root, '.freshness', 'state.json'))
   const outDir = argValue('--out', join(root, '.freshness'))
   const offline = process.argv.includes('--offline')
+  const updatesPath = argValue('--updates', '')
   const now = new Date()
+  const updatesLib = await import(pathToFileURL(join(root, 'src/lib/officialUpdates.ts')).href)
 
   const { TEMPLES } = await import(pathToFileURL(join(root, 'src/data/temples.ts')).href)
   const { TEMPLE_SOURCES, STALE_AFTER_DAYS } = await import(pathToFileURL(join(root, 'src/data/sources.ts')).href)
@@ -259,6 +279,16 @@ async function main() {
 
   const findings = offlineFindings({ temples: TEMPLES, sources: TEMPLE_SOURCES, staleAfterDays: STALE_AFTER_DAYS, now })
   const pages = watchList({ temples: TEMPLES, sources: TEMPLE_SOURCES, extraSources })
+  // Only official pages (temple, trust, government; confirmed portals) feed the site's log.
+  const officialByUrl = new Map()
+  for (const temple of TEMPLES) {
+    for (const page of updatesLib.officialPagesFor(temple, TEMPLE_SOURCES[temple.id], extraSources)) {
+      const entry = officialByUrl.get(page.url) ?? { label: page.label, templeIds: [] }
+      entry.templeIds.push(temple.id)
+      officialByUrl.set(page.url, entry)
+    }
+  }
+  const pageChanges = []
 
   let state = {}
   try {
@@ -281,7 +311,12 @@ async function main() {
       const hash = fingerprint(lines)
       const previous = state[page.url]
       if (previous && previous.hash !== hash) changes.push({ ...page, diff: diffLines(previous.lines ?? [], lines) })
-      state[page.url] = { hash, lines, readAt: now.toISOString() }
+      const step = updatesLib.stepPage(previous, lines, now)
+      const official = officialByUrl.get(page.url)
+      if (official && (step.added.length || step.removed.length)) {
+        pageChanges.push({ url: page.url, label: official.label, templeIds: official.templeIds, added: step.added, removed: step.removed })
+      }
+      state[page.url] = { hash, lines, readAt: now.toISOString(), memory: step.memory }
     }
     const browser = await browserPromise?.catch(() => undefined)
     await browser?.close()
@@ -290,8 +325,26 @@ async function main() {
   await mkdir(outDir, { recursive: true })
   await mkdir(dirname(statePath), { recursive: true })
   if (!offline) await writeFile(statePath, JSON.stringify(state))
+  let updatesNote
+  if (updatesPath && !offline) {
+    let before = updatesLib.EMPTY_LOG
+    try {
+      before = JSON.parse(await readFile(updatesPath, 'utf8'))
+    } catch {
+      before = updatesLib.EMPTY_LOG
+    }
+    const result = updatesLib.recordUpdates(before, pageChanges, now)
+    // "Last checked" on the site must mean the pages were read: if most official pages could
+    // not be read this run, keep the old time and write only real changes.
+    const officialRead = [...officialByUrl.keys()].filter((url) => !unreachable.some((page) => page.url === url)).length
+    const readEnough = officialRead >= officialByUrl.size / 2
+    if (!readEnough) result.log = { ...result.log, startedOn: before.startedOn ?? null, lastCheck: before.lastCheck ?? null }
+    updatesNote = { written: result.written, busy: result.busy, readEnough }
+    const write = readEnough ? updatesLib.logNeedsWrite(before, result.log, now) : result.written > 0
+    if (write) await writeFile(updatesPath, `${JSON.stringify(result.log, null, 2)}\n`)
+  }
   await writeFile(join(outDir, 'changes.md'), firstRun ? '' : renderChanges(changes, now))
-  await writeFile(join(outDir, 'standing.md'), renderStanding(findings, unreachable, now, pages.length))
+  await writeFile(join(outDir, 'standing.md'), renderStanding(findings, unreachable, now, pages.length, updatesNote))
   console.log(
     `Watched ${pages.length} pages: ${changes.length} changed, ${unreachable.length} unreadable${firstRun ? ' (first run: fingerprints saved, no changes reported)' : ''}. ${findings.length} items due for a look.`,
   )

@@ -134,6 +134,23 @@ export function localizedMonthYear(locale: Locale, year: number, month: number):
   }).format(new Date(Date.UTC(year, month - 1, 15, 6, 0)))
 }
 
+/**
+ * A calendar date (YYYY-MM-DD) in the reader's language, digits kept Latin:
+ * "27 Dec 2026" in English, "27 டிசம்பர், 2026" in Tamil, and so on.
+ */
+export function localizedDate(locale: Locale, iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number)
+  if (!y || !m || !d) return iso
+  if (locale === 'en') return `${d} ${EN_MONTHS_SHORT[m - 1]} ${y}`
+  return new Intl.DateTimeFormat(intlTag(locale), {
+    timeZone: 'UTC',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    numberingSystem: 'latn',
+  }).format(new Date(Date.UTC(y, m - 1, d)))
+}
+
 function localizedMonthShort(locale: Locale, month: number): string {
   return new Intl.DateTimeFormat(intlTag(locale), {
     timeZone: 'UTC',
