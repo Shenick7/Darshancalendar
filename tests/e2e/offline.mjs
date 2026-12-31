@@ -109,6 +109,15 @@ await check('online: saving again in Hindi adds the Hindi files', async () => {
   await shot(page, '2b-saved-hindi')
 })
 
+await check('online: a Jain tirth (Palitana) saves the same way', async () => {
+  await page.evaluate(() => localStorage.setItem('darshan-lang', 'en'))
+  await page.goto(`${BASE}/?temple=palitana`, { waitUntil: 'load' })
+  await page.locator('#sheet-tab-visit').click()
+  const card = page.locator('.offline-pack')
+  await card.getByRole('button', { name: 'Save for offline' }).click()
+  await card.getByText(/Saved on this phone/).waitFor({ timeout: 20000 })
+})
+
 await check('airplane mode: Tirumala opens from the saved copy with its saved date', async () => {
   await page.evaluate(() => localStorage.setItem('darshan-lang', 'en'))
   // Only the pack may serve the page: empty the ordinary visit cache first.
@@ -150,6 +159,12 @@ await check('airplane mode: My Yatra lists the saved temple and the booking', as
   await shot(page, '7-offline-my-yatra')
 })
 
+await check('airplane mode: the Jain tirth opens from its saved copy', async () => {
+  await page.goto(`${BASE}/?temple=palitana`, { waitUntil: 'load' })
+  await page.locator('.op-banner').waitFor({ timeout: 10000 })
+  await shot(page, '8-offline-palitana')
+})
+
 await check('airplane mode: a temple that was not saved says so', async () => {
   await page.goto(`${BASE}/?temple=kashi`, { waitUntil: 'load' })
   await page.getByText(/this temple is not saved/).waitFor({ timeout: 10000 })
@@ -159,7 +174,7 @@ await check('online again: Remove clears the pack from the phone', async () => {
   await context.setOffline(false)
   await page.goto(`${BASE}/#/yatra`, { waitUntil: 'load' })
   const list = page.locator('.offline-packs')
-  await list.getByRole('button', { name: /^Remove .* from this phone$/ }).first().click()
+  await list.getByRole('button', { name: 'Remove all saved temples' }).click()
   await list.waitFor({ state: 'detached' })
   const keys = await page.evaluate(() => caches.keys())
   assert(!keys.some((k) => k.startsWith('darshanslot-pack-')), `pack caches left: ${keys}`)
