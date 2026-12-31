@@ -182,8 +182,12 @@ function head({ title, description, canonical, locale = 'en', alternates = '' })
 <meta property="og:locale" content="${OG_LOCALE[locale] ?? 'en_IN'}">
 <meta property="og:image" content="${SITE_URL}/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#7a1f2b">
+<meta name="theme-color" content="#FAF7EF">
+<script src="/theme-init.js"></script>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Mukta:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="/temple.css">
 </head>`
 }
@@ -582,16 +586,16 @@ export function renderHomeFallback(temples, { lastReviewedLabel } = {}) {
 </div>`
 }
 
-export const TEMPLE_CSS = `:root{--ivory:#faf7f2;--paper:#fff;--ink:#2a211c;--muted:#6b5d52;--maroon:#7a1f2b;--line:#e5d9c8}
-@media (prefers-color-scheme:dark){:root{--ivory:#1a1410;--paper:#261d18;--ink:#f5ede4;--muted:#cbb9a8;--maroon:#f0b4bc;--line:#4b3b31}}
-*{box-sizing:border-box}body{margin:0;background:var(--ivory);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
+export const TEMPLE_CSS = `:root{--ivory:#FAF7EF;--paper:#FFFDF8;--ink:#111C30;--muted:#5A5F6E;--maroon:#792F39;--gold:#C6A15B;--gold-ink:#7C5E22;--tulsi:#355E4B;--line:#E7DFCD;--display:"Cormorant Garamond","Tiro Devanagari Hindi",Georgia,serif;--body:"Mukta","Noto Sans Tamil","Noto Sans Telugu","Noto Sans Devanagari","Noto Sans Kannada","Noto Sans Bengali",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ivory:#0B1322;--paper:#111C30;--ink:#F3EEE2;--muted:#B5B9C6;--maroon:#E7B7BE;--gold:#D9B977;--gold-ink:#D9B977;--line:#24314A;color-scheme:dark}}
+:root[data-theme="dark"]{--ivory:#0B1322;--paper:#111C30;--ink:#F3EEE2;--muted:#B5B9C6;--maroon:#E7B7BE;--gold:#D9B977;--gold-ink:#D9B977;--line:#24314A;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--ivory);color:var(--ink);font-family:var(--body);line-height:1.65;font-size:17px}
 header,main,footer{max-width:760px;margin:0 auto;padding:16px}
-h1{font-family:Georgia,serif;line-height:1.2;color:var(--maroon)}h2{margin-top:32px}h3{margin-bottom:4px}
-a{color:var(--maroon);font-weight:600}a:focus-visible{outline:3px solid #d97706;outline-offset:2px}
+h1{font-family:var(--display);font-weight:600;font-size:clamp(2.2rem,1.6rem + 3vw,3.4rem);line-height:1.05;letter-spacing:-.01em;color:var(--ink)}h2{font-family:var(--display);font-weight:600;font-size:1.8rem;line-height:1.15}h2{margin-top:32px}h3{margin-bottom:4px}
+a{color:var(--maroon);font-weight:600}a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .kicker{text-transform:uppercase;letter-spacing:.08em;font-size:13px;color:var(--muted);font-weight:700}
 .meta,.reviewed,.source{color:var(--muted)}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;background:#7a1f2b;color:#fff;border-radius:999px;text-decoration:none}
-@media (prefers-color-scheme:dark){.btn{background:#9f2938}}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;background:var(--maroon);color:var(--paper);border-radius:999px;text-decoration:none}
 .quota{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
 .status{margin:4px 0}
 dt{font-weight:700;margin-top:14px}dd{margin:2px 0 0}
@@ -612,14 +616,16 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 .guide-toc a{display:inline-flex;align-items:center;min-height:44px}
 @media (max-width:520px){.guide-toc ol{columns:1}}
 .guide-sec{scroll-margin-top:12px;margin-top:28px}
-.guide-sec h3{font-family:Georgia,serif;font-size:1.3rem;color:var(--maroon)}
+.guide-sec h3{font-family:var(--display);font-weight:600;font-size:1.6rem;color:var(--ink)}
 .guide-sec h4{margin:16px 0 4px}
-.guide-know{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--maroon);border-radius:14px;padding:4px 16px 8px}
+.guide-know{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;padding:4px 16px 8px}
 .guide-sec details{background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:0 14px}
 .guide-sec summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .guide-src{font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:12px}
 .guide-src a{font-weight:600}.guide-kind{font-size:13px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+header{border-bottom:1px solid var(--line)}header::after{content:"";display:block;width:56px;height:2px;margin-top:12px;background:var(--gold)}
+.quota,.fest,.note,.guide-toc,.guide-know,.guide-sec details{box-shadow:0 1px 2px rgba(17,28,48,.05),0 6px 18px rgba(17,28,48,.05)}
 `
 
 /** The home page's schema.org ItemList, built from the dataset so it never drifts from TEMPLES. */
