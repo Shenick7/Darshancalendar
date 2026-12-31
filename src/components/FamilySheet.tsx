@@ -118,7 +118,7 @@ export function FamilySheet({ temple, locale, t }: { temple: Temple } & I18nProp
     }
   }, [load, temple.id])
 
-  const dbg = <p className="fs-debug">FS-DEBUG load={load ? 'yes' : 'no'} keys={Object.keys(LOADERS).length} id={temple.id} state={loaded ? (loaded.sheet ? 'sheet' : 'none') : 'pending'}</p>
+  const dbg = <p className="fs-debug">FS-DEBUG load={String(Boolean(load as unknown))} keys={Object.keys(LOADERS).length} id={temple.id} state={loaded ? (loaded.sheet ? 'sheet' : 'none') : 'pending'}</p>
   if (!load) return dbg
   const current = loaded?.id === temple.id ? loaded : null
   const sheet = current?.sheet ?? null
