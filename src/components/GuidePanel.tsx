@@ -113,6 +113,7 @@ export function GuidePanel({ temple, locale, t }: { temple: Temple } & I18nProps
         </div>
       ) : (
         <div lang="en">
+          <a href={`/trust/#${temple.id}`}>Trust Centre · Sources and corrections</a>
           <ReadAloud
             key={temple.id}
             getParts={() => guideReadParts(guide)}

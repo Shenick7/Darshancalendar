@@ -1426,6 +1426,7 @@ export default function App() {
         <p>
           <a href={locale === 'en' ? '/festivals/' : `/${locale}/festivals/`}>{t('navFestivals')}</a> ·{' '}
           <a href={locale === 'en' ? '/temples/' : `/${locale}/temples/`}>{t('allGuides')}</a> ·{' '}
+          <a lang="en" href="/trust/">Trust Centre</a> ·{' '}
           <a href="/credits/">{t('mediaCreditsLink')}</a> ·{' '}
           <a href={`${SITE_URL}/`}>{SITE_URL.replace(/^https?:\/\//, '')}</a>
         </p>
