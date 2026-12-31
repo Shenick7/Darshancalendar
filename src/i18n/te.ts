@@ -186,6 +186,8 @@ export const te: Dictionary = {
   stTabBook: 'బుకింగ్',
   stTabVisit: 'దర్శనం',
   stTabFestivals: 'పండుగలు',
+  stTabGuide: 'గైడ్',
+  guideChecked: 'అధికారిక పేజీలను చివరిగా {date}న చదివాము.',
   stNextOpening: 'ఇక్కడ తదుపరి ప్రారంభం',
   stAllBookings: 'అన్ని బుకింగ్ తేదీలు',
   officialDomainOnly: 'అధికారిక డొమైన్ మాత్రమే · {domain}',

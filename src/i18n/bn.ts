@@ -185,6 +185,8 @@ export const bn: Dictionary = {
   stTabBook: 'বুকিং',
   stTabVisit: 'দর্শন',
   stTabFestivals: 'উৎসব',
+  stTabGuide: 'গাইড',
+  guideChecked: 'সরকারি পাতাগুলি শেষবার {date} তারিখে পড়া হয়েছে।',
   stNextOpening: 'এখানে পরের খোলার সময়',
   stAllBookings: 'সব বুকিংয়ের তারিখ',
   officialDomainOnly: 'শুধুমাত্র অফিসিয়াল ডোমেন · {domain}',

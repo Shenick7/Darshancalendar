@@ -186,6 +186,8 @@ export const ta: Dictionary = {
   stTabBook: 'முன்பதிவு',
   stTabVisit: 'பயணம்',
   stTabFestivals: 'திருவிழாக்கள்',
+  stTabGuide: 'வழிகாட்டி',
+  guideChecked: 'அதிகாரப்பூர்வ பக்கங்கள் கடைசியாக {date} அன்று படிக்கப்பட்டன.',
   stNextOpening: 'இங்கு அடுத்த திறப்பு',
   stAllBookings: 'அனைத்து முன்பதிவு தேதிகள்',
   officialDomainOnly: 'அதிகாரப்பூர்வ டொமைன் மட்டுமே · {domain}',

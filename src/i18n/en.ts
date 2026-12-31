@@ -191,6 +191,8 @@ export const en = {
   stTabBook: 'Booking',
   stTabVisit: 'Visit',
   stTabFestivals: 'Festivals',
+  stTabGuide: 'Guide',
+  guideChecked: 'Official pages last read on {date}.',
   stNextOpening: 'Next opening here',
   stAllBookings: 'All booking dates',
   officialDomainOnly: 'Official domain only · {domain}',

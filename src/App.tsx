@@ -9,7 +9,7 @@ import { YatraCardMaker } from './components/YatraCardMaker'
 import { FamilyChecklist } from './components/FamilyChecklist'
 import { SourceLink } from './components/SourceLink'
 import { FirstVisit } from './components/FirstVisit'
-import { GuideLink } from './components/GuideLink'
+import { GuidePanel, hasGuide } from './components/GuidePanel'
 import { BeforeYouGo, DressCodeCard, HomeFinder, NextOpenings, TodayAtGlance } from './components/Devotee'
 import { dressRuleFor } from './data/devotee'
 import { trustFromSourceKind } from './lib/trust'
@@ -687,7 +687,11 @@ function TempleSheet({
             </div>
             <TempleBelongs temple={temple} t={t} />
             <p>{templeProse(locale, temple, 'summary')}</p>
-            <GuideLink temple={temple} locale={locale} t={t} />
+            {hasGuide(temple.id) ? (
+              <button type="button" className="btn secondary guide-open" onClick={() => changeTab('guide')}>
+                {t('guideCardOpen')} ›
+              </button>
+            ) : null}
             <TodayAtGlance temple={temple} now={now} locale={locale} t={t} />
             <div className="quick-facts">
               <div className="check">
@@ -749,6 +753,12 @@ function TempleSheet({
           <Suspense fallback={null}>
             <VisitSheet temple={temple} quotas={quotas} now={now} locale={locale} t={t} onDone={stopPrinting} />
           </Suspense>
+        ) : null}
+
+        {tab === 'guide' ? (
+          <div role="tabpanel" id="sheet-panel-guide" aria-labelledby="sheet-tab-guide" className="sheet-panel">
+            <GuidePanel temple={temple} locale={locale} t={t} />
+          </div>
         ) : null}
 
         {tab === 'book' ? (

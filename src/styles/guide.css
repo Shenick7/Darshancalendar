@@ -1,0 +1,36 @@
+/* Pilgrim guide inside the temple sheet. Long-form reading: generous line height, a
+   measure that stays readable, sources as quiet chips under each line. */
+.guide-panel { max-width: 40rem; }
+.guide-lead { color: var(--muted); margin: 0.25rem 0 0.5rem; }
+.guide-lang { font-size: 0.9rem; color: var(--muted); }
+.guide-toc ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; margin: 0.75rem 0 1.25rem; }
+.guide-toc a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 0.9rem;
+  border: 1px solid var(--line); border-radius: 999px; text-decoration: none;
+  color: var(--ink); background: var(--paper); font-size: 0.95rem;
+  transition: background-color var(--dur-1, 180ms) ease, border-color var(--dur-1, 180ms) ease;
+}
+.guide-toc a:hover { border-color: var(--gold); }
+.guide-toc a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.guide-section { padding: 1.25rem 0 0.5rem; border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
+.guide-section:first-of-type { border-top: 0; }
+.guide-section h3 { font-size: clamp(1.25rem, 1.1rem + 0.8vw, 1.6rem); margin: 0 0 0.5rem; }
+.guide-section p, .guide-section li { line-height: 1.65; }
+.guide-section ul { padding-left: 1.2rem; }
+.guide-section li { margin: 0.35rem 0; }
+.guide-refs { display: inline-flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; margin-left: 0.15rem; }
+.guide-refs a {
+  font-size: 0.78rem; color: var(--muted); text-decoration: underline; text-underline-offset: 2px;
+  max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: baseline;
+}
+.guide-faq { border: 1px solid var(--line); border-radius: var(--radius-2, 12px); padding: 0 0.9rem; margin: 0.5rem 0; background: var(--paper); }
+.guide-faq summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.guide-faq[open] summary { border-bottom: 1px solid var(--line); }
+.guide-checked { font-size: 0.85rem; color: var(--muted); margin-top: 1.5rem; }
+.guide-skeleton { display: grid; gap: 0.6rem; margin: 1rem 0; }
+.guide-skeleton span { display: block; height: 0.9rem; border-radius: 6px; background: var(--sand); animation: guide-pulse 1.2s ease-in-out infinite; }
+.guide-skeleton span:nth-child(2) { width: 85%; }
+.guide-skeleton span:nth-child(3) { width: 60%; }
+@keyframes guide-pulse { 50% { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .guide-skeleton span { animation: none; } .guide-toc a { transition: none; } }
+.guide-open { margin: 0.5rem 0 1rem; }
