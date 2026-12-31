@@ -34,9 +34,9 @@ body { font-size: var(--t-md); }
 }
 .hero-art::before { content: ""; position: absolute; inset: auto 0 0; height: 70px; z-index: 1; background: linear-gradient(180deg, transparent, var(--ivory)); }
 @keyframes sanctum-light { from { opacity: 0; transform: scaleY(0.4) rotate(8deg); } to { opacity: 1; transform: none; } }
-.hero-title { margin: 6px 0 0; font-family: var(--display); font-weight: 500; font-size: var(--t-3xl); line-height: 1; color: var(--ink); letter-spacing: -0.015em; animation: sanctum-rise 0.9s var(--ease) 0.15s both; }
-.hero-tagline { margin: 12px 0 0; font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold-ink); animation: sanctum-rise 0.9s var(--ease) 0.3s both; }
-.hero-tagline::before, .hero-tagline::after { content: ""; display: inline-block; width: 28px; height: 1px; background: var(--gold); vertical-align: middle; margin: 0 10px; }
+.hero .hero-title { margin: 6px 0 0; font-family: var(--display); font-weight: 500; font-size: var(--t-3xl); line-height: 1; color: var(--ink); letter-spacing: -0.015em; animation: sanctum-rise 0.9s var(--ease) 0.15s both; }
+.hero .hero-tagline { margin: 12px 0 0; font-size: 13px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold-ink); animation: sanctum-rise 0.9s var(--ease) 0.3s both; }
+.hero .hero-tagline::before, .hero-tagline::after { content: ""; display: inline-block; width: 28px; height: 1px; background: var(--gold); vertical-align: middle; margin: 0 10px; }
 @keyframes sanctum-rise { from { opacity: 0; transform: translateY(12px); } }
 .hero > p:not(.hero-tagline) { margin: 14px auto 0; max-width: 34em; color: var(--muted); font-size: 15px; }
 .hero > p.muted { font-size: 12.5px; margin-top: 10px; }
@@ -60,7 +60,7 @@ body { font-size: var(--t-md); }
 .finder-btn { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--paper); padding: 0 12px 12px; overflow: hidden; transition: transform var(--d-base) var(--ease), border-color var(--d-base); text-align: left; }
 .finder-btn:active { transform: scale(0.98); }
 @media (hover: hover) { .finder-btn:hover { border-color: var(--gold); transform: translateY(-2px); } }
-.finder-sketch { display: block; width: calc(100% + 24px); height: 64px; margin: 0 -12px 10px; padding: 10px 16px 0; background: linear-gradient(180deg, var(--art-sky1), var(--sand)); }
+.finder-sketch { max-width: none;  display: block; width: calc(100% + 24px); height: 64px; margin: 0 -12px 10px; padding: 10px 16px 0; background: linear-gradient(180deg, var(--art-sky1), var(--sand)); }
 .finder-btn strong { font-family: var(--display); font-size: 21px; font-weight: 600; color: var(--ink); line-height: 1.1; }
 .finder-btn span { color: var(--muted); }
 .finder-all, .see-all { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; color: var(--maroon); font-weight: 600; text-decoration: none; }
