@@ -1,0 +1,21 @@
+/* "What changed this week" on the temple sheet. Quoted lines from official pages. */
+.official-updates {
+  margin: 14px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--paper);
+}
+.official-updates .section-title.compact { margin: 0 0 4px; }
+.official-updates > p { margin: 6px 0; }
+.ou-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 12px; }
+.ou-item { border-top: 1px solid var(--line); padding-top: 10px; }
+.ou-item:first-child { border-top: 0; padding-top: 0; }
+.ou-head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin: 0; }
+.ou-head time { font-weight: 700; color: var(--maroon); font-variant-numeric: tabular-nums; }
+.ou-head a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; min-height: 24px; overflow-wrap: anywhere; }
+.ou-kind { margin: 8px 0 2px; font-size: var(--t-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.ou-lines blockquote { margin: 4px 0; padding: 2px 0 2px 10px; border-left: 3px solid var(--gold); overflow-wrap: anywhere; }
+.ou-lines blockquote p { margin: 0; }
+.ou-removed blockquote { border-left-color: var(--line); color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+.ou-status { color: var(--ink); }

@@ -3,7 +3,11 @@
 #   - the issue body lists what is due for a look (old check dates, passed openings,
 #     ended festival windows, pages that could not be read), refreshed silently on every run;
 #   - a comment is added only when a watched page's text changed, so you get a notification.
-# It never edits the site or opens a pull request. Free: four short GitHub Actions runs a day (public repo),
+#   - the site's "What changed this week" log (src/data/official-updates.json) gets new
+#     notice-like lines from official pages, in the page's own words. That one file is the only
+#     thing this workflow commits, at most once a day plus once per new change; the commit step
+#     refuses to push if any other file changed. It never edits a temple fact or opens a pull request.
+# Free: four short GitHub Actions runs a day (public repo),
 # using the runner's own Chrome for pages that need JavaScript. Needs no secrets.
 name: Temple data check
 
@@ -15,7 +19,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  # write: only to commit src/data/official-updates.json (last step, guarded).
+  contents: write
   issues: write
 
 concurrency:
@@ -28,6 +33,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 20
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -42,7 +49,7 @@ jobs:
       - name: Read the sources
         env:
           CHROME_PATH: /usr/bin/google-chrome
-        run: node scripts/check-sources.mjs --state .freshness/state.json --out .freshness
+        run: node scripts/check-sources.mjs --state .freshness/state.json --out .freshness --updates src/data/official-updates.json
       - name: Save fingerprints
         if: always()
         uses: actions/cache/save@v4
@@ -66,3 +73,25 @@ jobs:
             gh api "repos/$REPO/issues/$number/comments" -F body=@.freshness/changes.md >/dev/null
           fi
           echo "Issue #$number updated."
+      - name: Publish the "What changed this week" log
+        # Only from main, and only the log file. Anything else changed means something is wrong: stop.
+        if: github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          log=src/data/official-updates.json
+          if git diff --quiet -- "$log"; then
+            echo "Log unchanged; nothing to commit."
+            exit 0
+          fi
+          others=$(git status --porcelain --untracked-files=all | grep -v -F " $log" || true)
+          if [ -n "$others" ]; then
+            echo "Refusing to commit: files other than $log changed:"
+            echo "$others"
+            exit 1
+          fi
+          node -e 'const l = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")); if (!Array.isArray(l.updates) || typeof l.lastCheck !== "string") process.exit(1)' "$log"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$log"
+          git commit -m 'Update "What changed this week" log (automatic; this file only)'
+          git push origin HEAD:main || { git pull --rebase origin main && git push origin HEAD:main; }

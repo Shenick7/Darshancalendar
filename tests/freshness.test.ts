@@ -89,7 +89,7 @@ describe('daily freshness check', () => {
     const now = new Date('2026-12-28T00:30:00Z')
     const standing = renderStanding([{ kind: 'old-check', templeId: 'x', text: 'X: last checked long ago.' }], [{ url: 'https://a.example', label: 'A', reason: 'HTTP 503' }], now, 40)
     expect(standing).toContain('- [ ] X: last checked long ago.')
-    expect(standing).toContain('never changes the site')
+    expect(standing).toContain('never changes a temple fact on the site')
     expect(renderChanges([], now)).toBe('')
     const comment = renderChanges([{ url: 'https://a.example', label: 'A', temples: ['tirumala'], diff: { added: ['new notice'], removed: [], moreAdded: 0, moreRemoved: 0 } }], now)
     expect(comment).toContain('- added: new notice')

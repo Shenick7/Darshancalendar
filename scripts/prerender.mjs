@@ -290,7 +290,46 @@ ${body}
 </section>`
 }
 
-export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new Date(), locale = 'en', dict, names, prose, dressRule, sources, guide, walkthrough, media } = {}) {
+function ouDay(day, tag) {
+  return new Intl.DateTimeFormat(tag, { numberingSystem: 'latn', timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(`${day}T00:00:00Z`))
+}
+
+function ouCheck(date, tag) {
+  return new Intl.DateTimeFormat(tag, { numberingSystem: 'latn', timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hourCycle: 'h12' }).format(date)
+}
+
+/**
+ * "What changed this week" (see src/lib/officialUpdates.ts): new notice-like lines the
+ * temple data check saw on official pages, quoted and linked. `view` is templeUpdates().
+ */
+export function renderOfficialUpdates(view, { t, locale = 'en' }) {
+  if (!view || !view.pageCount) return ''
+  const tag = locale === 'en' ? 'en-IN' : `${locale}-IN`
+  const quote = (lines, url) => lines.map((line) => `<blockquote cite="${escapeHtml(url)}"><p>${escapeHtml(line)}</p></blockquote>`).join('')
+  const items = view.items
+    .map(
+      (item) => `<li><p class="ou-head"><time datetime="${escapeHtml(item.day)}">${escapeHtml(ouDay(item.day, tag))}</time> <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" lang="en">${escapeHtml(item.label)} ↗</a></p>${
+        item.added.length ? `<p class="ou-kind">${escapeHtml(t('ouNew'))}</p>${quote(item.added, item.url)}` : ''
+      }${item.removed.length ? `<div class="ou-removed"><p class="ou-kind">${escapeHtml(t('ouRemoved'))}</p>${quote(item.removed, item.url)}</div>` : ''}${item.many ? `<p class="meta">${escapeHtml(t('ouMany'))}</p>` : ''}</li>`,
+    )
+    .join('')
+  let status = ''
+  if (view.state === 'stale' && view.lastCheck) status = fill(t('ouStale'), { date: ouCheck(view.lastCheck, tag) })
+  else if (view.state === 'starting') status = view.startedOn ? fill(t('ouStarting'), { date: ouDay(view.startedOn, tag) }) : t('ouStartingSoon')
+  else if (!view.items.length && view.lastCheck) {
+    status = fill(t('ouNone'), { date: ouCheck(view.lastCheck, tag) })
+    if (view.lastSeen) status += ` ${fill(t('ouLastSeen'), { date: ouDay(view.lastSeen, tag) })}`
+  }
+  return `<section class="official-updates" id="what-changed" aria-labelledby="what-changed-h">
+<h2 id="what-changed-h">${escapeHtml(t('ouTitle'))}</h2>
+<p class="meta">${escapeHtml(fill(t('ouIntro'), { n: String(view.pageCount) }))}</p>
+${items ? `<ol class="ou-list">${items}</ol>` : ''}
+${status ? `<p>${escapeHtml(status)}</p>` : ''}
+<p class="meta">${escapeHtml(t('ouNote'))}</p>
+</section>`
+}
+
+export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new Date(), locale = 'en', dict, names, prose, dressRule, sources, guide, walkthrough, media, updates, enDict } = {}) {
   const tpl = (key, vars, english) => fill(prose?.templates?.[key] ?? english, vars)
   const d = (key, english) => dict?.[key] ?? english
   const native = names?.temples?.[temple.id]
@@ -374,6 +413,8 @@ ${sourceList(sources, d)}
 
 <h2>${escapeHtml(tpl('guideQuotaStatus', {}, 'Darshan quota status'))}</h2>
 ${quotas}
+
+${renderOfficialUpdates(updates, { t: (key) => dict?.[key] ?? enDict?.[key] ?? key, locale })}
 
 <h2>${escapeHtml(tpl('guideBeforeYouGo', {}, 'Before you go'))}</h2>
 <dl>
@@ -676,7 +717,8 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 header{border-bottom:1px solid var(--line)}header::after{content:"";display:block;width:56px;height:2px;margin-top:12px;background:var(--gold)}
 .quota,.fest,.note,.guide-toc,.guide-know,.guide-sec details{box-shadow:0 1px 2px rgba(17,28,48,.05),0 6px 18px rgba(17,28,48,.05)}
-`
+
+.official-updates{margin:24px 0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}.official-updates h2{margin-top:0}.ou-list{list-style:none;margin:10px 0 0;padding:0}.ou-list li{border-top:1px solid var(--line);padding:10px 0}.ou-list li:first-child{border-top:0;padding-top:0}.ou-head{margin:0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.ou-head time{font-weight:700;color:var(--maroon)}.ou-head a{overflow-wrap:anywhere}.ou-kind{margin:8px 0 2px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.official-updates blockquote{margin:4px 0;padding:2px 0 2px 10px;border-left:3px solid var(--gold);overflow-wrap:anywhere}.official-updates blockquote p{margin:0}.ou-removed blockquote{border-left-color:var(--line);color:var(--muted);text-decoration:line-through}`
 
 /** The home page's schema.org ItemList, built from the dataset so it never drifts from TEMPLES. */
 export const ITEMLIST_PLACEHOLDER = '"numberOfItems": 0,\n            "itemListElement": []'
@@ -706,6 +748,12 @@ async function main() {
   const { TEMPLE_SOURCES } = await import(pathToFileURL(join(root, 'src/data/sources.ts')).href)
   const { GUIDES } = await import(pathToFileURL(join(root, 'src/data/guides/index.ts')).href)
   const { WALKTHROUGHS } = await import(pathToFileURL(join(root, 'src/data/walkthroughs.ts')).href)
+  const { PUBLISHED_HOURS, VISIT_RULES } = await import(pathToFileURL(join(root, 'src/data/devotee.ts')).href)
+  const { officialPagesFor, templeUpdates } = await import(pathToFileURL(join(root, 'src/lib/officialUpdates.ts')).href)
+  const officialLog = JSON.parse(await readFile(join(root, 'src/data/official-updates.json'), 'utf8'))
+  const extraSources = [...DRESS_RULES, ...PUBLISHED_HOURS, ...VISIT_RULES].map((entry) => ({ templeId: entry.templeId, source: entry.source }))
+  const { en: enDict } = await import(pathToFileURL(join(root, 'src/i18n/en.ts')).href)
+  const builtAt = new Date()
   const { TEMPLE_MEDIA, CHANTS, MEDIA_CHECKED_ON } = await import(pathToFileURL(join(root, 'src/data/media.ts')).href)
   const ML = await import(pathToFileURL(join(root, 'src/lib/media.ts')).href)
   const photosFor = (id) =>
@@ -758,6 +806,8 @@ async function main() {
           media: { photos: photosFor(temple.id) },
           guide: GUIDES.find((g) => g.templeId === temple.id),
           walkthrough: WALKTHROUGHS.find((w) => w.templeId === temple.id),
+          updates: templeUpdates(officialLog, temple.id, officialPagesFor(temple, TEMPLE_SOURCES[temple.id], extraSources), builtAt),
+          enDict,
         }),
       )
     }

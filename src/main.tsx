@@ -6,6 +6,7 @@ import './styles/tokens.css'
 import './styles/app-nav.css'
 import './styles/design.css'
 import './styles/bookings.css'
+import './styles/official-updates.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
