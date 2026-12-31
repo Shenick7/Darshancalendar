@@ -174,6 +174,13 @@ export const ta: Dictionary = {
   invalidBody: 'https://online.sai.org.in போன்ற முழு இணைப்பை அல்லது டொமைன் பெயரை ஒட்டவும்.',
 
   close: 'மூடவும்',
+  stTabsLabel: 'கோயில் பகுதிகள்',
+  stTabOverview: 'கண்ணோட்டம்',
+  stTabBook: 'முன்பதிவு',
+  stTabVisit: 'பயணம்',
+  stTabFestivals: 'திருவிழாக்கள்',
+  stNextOpening: 'இங்கு அடுத்த திறப்பு',
+  stAllBookings: 'அனைத்து முன்பதிவு தேதிகள்',
   officialDomainOnly: 'அதிகாரப்பூர்வ டொமைன் மட்டுமே · {domain}',
   whatsappShare: 'WhatsApp பகிர்வு',
   shareOnX: 'X-இல் பகிரவும்',

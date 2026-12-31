@@ -173,6 +173,13 @@ export const bn: Dictionary = {
   invalidBody: 'https://online.sai.org.in-এর মতো পুরো লিঙ্ক বা ডোমেনের নাম বসান।',
 
   close: 'বন্ধ করুন',
+  stTabsLabel: 'মন্দিরের অংশ',
+  stTabOverview: 'সংক্ষেপ',
+  stTabBook: 'বুকিং',
+  stTabVisit: 'দর্শন',
+  stTabFestivals: 'উৎসব',
+  stNextOpening: 'এখানে পরের খোলার সময়',
+  stAllBookings: 'সব বুকিংয়ের তারিখ',
   officialDomainOnly: 'শুধুমাত্র অফিসিয়াল ডোমেন · {domain}',
   whatsappShare: 'WhatsApp-এ ভাগ করুন',
   shareOnX: 'X-এ ভাগ করুন',

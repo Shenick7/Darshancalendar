@@ -173,6 +173,13 @@ export const hi: Dictionary = {
   invalidBody: 'https://online.sai.org.in जैसा पूरा लिंक या डोमेन नाम चिपकाएं।',
 
   close: 'बंद करें',
+  stTabsLabel: 'मंदिर के भाग',
+  stTabOverview: 'सार',
+  stTabBook: 'बुकिंग',
+  stTabVisit: 'यात्रा',
+  stTabFestivals: 'त्योहार',
+  stNextOpening: 'यहाँ अगली ओपनिंग',
+  stAllBookings: 'सभी बुकिंग तारीख़ें',
   officialDomainOnly: 'केवल आधिकारिक डोमेन · {domain}',
   whatsappShare: 'WhatsApp पर साझा करें',
   shareOnX: 'X पर साझा करें',
