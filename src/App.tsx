@@ -1,19 +1,15 @@
 import { Suspense, createContext, lazy, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { PilgrimagePlanner } from './components/PilgrimagePlanner'
-import { ReleaseCalendar } from './components/ReleaseCalendar'
-import { FestivalCalendar, TempleFestivals } from './components/Festivals'
+import { TempleFestivals } from './components/Festivals'
 import { BookingRehearsal } from './components/BookingRehearsal'
-import { BottomNav } from './components/BottomNav'
 import { TrustBadge } from './components/TrustBadge'
 import { TempleSketch } from './components/TempleSketch'
 import { YatraCardMaker } from './components/YatraCardMaker'
 import { FamilyChecklist } from './components/FamilyChecklist'
-import { DarshanJournal } from './components/DarshanJournal'
-import { SacredCollections } from './components/SacredCollections'
 import { SourceLink } from './components/SourceLink'
 import { FirstVisit } from './components/FirstVisit'
-import { BeforeYouGo, DressCodeCard, HomeFinder, NextOpenings, TodayAtGlance, WhatToWear } from './components/Devotee'
+import { BeforeYouGo, DressCodeCard, HomeFinder, TodayAtGlance } from './components/Devotee'
 import { dressRuleFor } from './data/devotee'
 import { trustFromSourceKind } from './lib/trust'
 import { TraditionMotif, TtdTimelineBar } from './components/Icons'
@@ -22,7 +18,6 @@ import { ReleaseBanner, ReleaseDayMode } from './components/ReleaseDayMode'
 import { SubscribeFeed } from './components/SubscribeFeed'
 import { DATA_LAST_REVIEWED_LABEL, TEMPLES, getTemple } from './data/temples'
 import { crowdForDay, monthCrowd, upcomingBestDays } from './lib/crowd'
-import { REGIONS, filterTemples } from './lib/filters'
 import { downloadQuotaBundleIcs, downloadQuotaIcs, googleCalendarUrl } from './lib/ics'
 import {
   formatCountdown,
@@ -59,11 +54,12 @@ import { SITE_URL, templeUrl } from './lib/site'
 import { defaultTripMonthKey, planTirumalaTripMonth, tripMonthOptions } from './lib/tripPlanner'
 import { RELEASE_WINDOW_AFTER_MS, currentRelease, inReleaseWindow } from './lib/morning'
 import { verifyPortalInput } from './lib/verifyDomain'
-import type { CrowdLevel, DayCrowd, Region, Temple, UpcomingQuota } from './types'
+import type { CrowdLevel, DayCrowd, Temple, UpcomingQuota } from './types'
 import { MyTemples } from './components/MyTemples'
 import { RECENT_KEY, pushRecent, readIdList } from './lib/myTemples'
 import { SheetTabs, type SheetTab } from './components/SheetTabs'
 import { ThemeToggle } from './components/ThemeToggle'
+import { TempleBelongs } from './components/TempleBelongs'
 
 /** Only needed when someone prints. Fetched when a temple panel opens, so it is cached for offline use. */
 const loadVisitSheet = () => import('./components/VisitSheet')
@@ -119,10 +115,7 @@ function weekdayLabels(locale: Locale): string[] {
   // 2023-01-01 was a Sunday.
   return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(Date.UTC(2023, 0, 1 + i))))
 }
-const FLAGSHIP_PREVIEW = 4
 const FORTY_EIGHT_HOURS_MS = 48 * 60 * 60 * 1000
-
-type FilterTab = Region | 'All' | 'Saved'
 
 /** Lets any quota card open release-day mode without threading a prop through every list. */
 const ReleaseModeContext = createContext<(quota: UpcomingQuota) => void>(() => undefined)
@@ -564,12 +557,14 @@ function TempleSheet({
   onSubscribedPushChange,
   isSaved,
   onToggleSave,
+  onOpenTemple,
   locale,
   t,
 }: {
   temple: Temple
   now: Date
   onClose: () => void
+  onOpenTemple: (id: string) => void
   subscribedPushIds: string[]
   onSubscribedPushChange: (ids: string[]) => void
   isSaved: boolean
@@ -684,6 +679,7 @@ function TempleSheet({
               </span>
               {temple.flagship ? <span className="badge flagship">{t('flagshipShowcase')}</span> : null}
             </div>
+            <TempleBelongs temple={temple} t={t} />
             <p>{templeProse(locale, temple, 'summary')}</p>
             <TodayAtGlance temple={temple} now={now} locale={locale} t={t} />
             <div className="quick-facts">
@@ -773,6 +769,14 @@ function TempleSheet({
             ) : (
               <p className="note">{t('awaitingNote', { domain: temple.officialDomain })}</p>
             )}
+            {temple.flagship ? (
+              <>
+                <TtdTimelineBar quotas={quotas} now={now} locale={locale} t={t} />
+                <TirumalaPlanner temple={temple} now={now} locale={locale} t={t} />
+                <p className="note">{t('expectedNote', { domain: temple.officialDomain })}</p>
+                <SubscribeFeed t={t} locale={locale} />
+              </>
+            ) : null}
             {checks.length > 0 ? (
               <div className="check-list">
                 <h4>{t('checkOfficialSite')}</h4>
@@ -792,6 +796,7 @@ function TempleSheet({
               <p>{templeProse(locale, temple, 'bookingNotes')}</p>
             </div>
             <BookingRehearsal key={`rh-${temple.id}`} temple={temple} quotas={quotas} now={now} locale={locale} t={t} />
+            <FakeSiteChecker onOpenTemple={onOpenTemple} locale={locale} t={t} />
           </div>
         ) : null}
 
@@ -806,6 +811,8 @@ function TempleSheet({
             <FirstVisit temple={temple} locale={locale} t={t} />
             <BeforeYouGo temple={temple} now={now} locale={locale} t={t} />
             <FamilyChecklist key={`fc-${temple.id}`} temple={temple} locale={locale} t={t} />
+            {temple.flagship ? <TripMonthPlanner tirumala={temple} now={now} locale={locale} t={t} /> : null}
+            <PilgrimagePlanner now={now} locale={locale} t={t} />
             <h3 className="section-title">{t('checklistTitle')}</h3>
             <ul>
               {templeChecklist(locale, temple).map((item) => (
@@ -1149,10 +1156,7 @@ export default function App() {
       window.removeEventListener('offline', update)
     }
   }, [])
-  const [query, setQuery] = useState('')
-  const [filterTab, setFilterTab] = useState<FilterTab>('All')
   const [activeId, setActiveIdState] = useState<string | null>(templeFromUrl)
-  const [showAllFlagship, setShowAllFlagship] = useState(false)
   const [releaseKey, setReleaseKey] = useState<string | null>(null)
   const [subscribedPushIds, setSubscribedPushIds] = useState<string[]>(() => readSubscribedTempleIds())
   const [favourites, setFavourites] = useState<string[]>(() => {
@@ -1180,38 +1184,7 @@ export default function App() {
     }
   }, [recent])
 
-  const savedTemples = useMemo(
-    () => TEMPLES.filter((temple) => favourites.includes(temple.id)),
-    [favourites],
-  )
-
-  const temples = useMemo(() => {
-    const base = filterTab === 'Saved' ? savedTemples : TEMPLES
-    const regionFilter: Region | 'All' = filterTab === 'Saved' ? 'All' : filterTab
-    const hasNativeScript = [...query].some((ch) => (ch.codePointAt(0) ?? 0) > 127)
-    const matched = hasNativeScript && locale !== 'en' ? [] : filterTemples(base, query, regionFilter)
-    const needle = query.trim()
-    if (!needle || locale === 'en') return matched
-    const seen = new Set(matched.map((temple) => temple.id))
-    const nativeMatches = base.filter((temple) => {
-      if (seen.has(temple.id)) return false
-      if (regionFilter !== 'All' && temple.region !== regionFilter) return false
-      const native = displayName(locale, temple)
-      return [native.short, native.name, native.place, native.deity].some((value) =>
-        value.includes(needle),
-      )
-    })
-    return [...matched, ...nativeMatches]
-  }, [query, filterTab, savedTemples, locale])
-
-  const others = useMemo(
-    () => upcomingQuotas(TEMPLES.filter((temple) => !temple.flagship), now, 6),
-    [now],
-  )
   const active = activeId ? getTemple(activeId) : undefined
-  const flagship = getTemple('tirumala')
-  const flagshipQuotas = useMemo(() => (flagship ? upcomingForTemple(flagship, now) : []), [flagship, now])
-  const shownFlagship = showAllFlagship ? flagshipQuotas : flagshipQuotas.slice(0, FLAGSHIP_PREVIEW)
 
   const setActiveId = useCallback((id: string | null) => {
     setActiveIdState(id)
@@ -1294,241 +1267,29 @@ export default function App() {
         t={t}
       />
 
-      <HomeFinder onOpenTemple={setActiveId} locale={locale} t={t} />
-
       {bannerRelease ? (
         <ReleaseBanner quota={bannerRelease} now={now} onOpen={() => openReleaseMode(bannerRelease)} locale={locale} t={t} />
       ) : null}
 
-      <NextOpenings quotas={allUpcoming} now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
-
-      <WhatToWear onOpenTemple={setActiveId} locale={locale} t={t} />
-
-      <details className="trust-strip">
-        <summary data-details={t('detailsLabel')} data-hide={t('hideLabel')}>
-          <strong>{t('trustStripTitle')}</strong> {t('trustStripSummary')}
-        </summary>
-        <p>
-          {t('trustStripBody')} <a href="#verify-site">{t('trustStripLink')}</a> {t('trustStripBodyEnd')}
-        </p>
-      </details>
-
-      {flagship ? (
-        <section>
-          <PushReminderControl
-            templeId={flagship.id}
-            templeName={displayName(locale, flagship).short}
-            subscribedIds={subscribedPushIds}
-            onSubscribedChange={setSubscribedPushIds}
-            variant="hero"
-            t={t}
-          />
-          <TirumalaPlanner temple={flagship} now={now} locale={locale} t={t} />
-          <h2 className="section-title" id="quotas">{t('flagshipQuotas')}</h2>
-          <TtdTimelineBar quotas={flagshipQuotas} now={now} locale={locale} t={t} />
-          <div className="quota-list">
-            {shownFlagship.map((quota) => (
-              <QuotaCard key={quota.ruleId} quota={quota} now={now} locale={locale} t={t} />
-            ))}
-          </div>
-          {flagshipQuotas.length > FLAGSHIP_PREVIEW ? (
-            <button className="btn secondary more" type="button" onClick={() => setShowAllFlagship((value) => !value)}>
-              {showAllFlagship ? t('showFewer') : t('showAllQuotas', { n: flagshipQuotas.length })}
-            </button>
-          ) : null}
-          <p className="note">{t('expectedNote', { domain: flagship.officialDomain })}</p>
-          <SubscribeFeed t={t} locale={locale} />
-        </section>
-      ) : null}
-
-      <ReleaseCalendar now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
-
-      <FestivalCalendar now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
-
-      {flagship ? <TripMonthPlanner tirumala={flagship} now={now} locale={locale} t={t} /> : null}
-
-      <PilgrimagePlanner now={now} locale={locale} t={t} />
-
-      <SacredCollections onOpenTemple={setActiveId} locale={locale} t={t} />
-
-      <DarshanJournal locale={locale} t={t} />
-
-      <FakeSiteChecker onOpenTemple={setActiveId} locale={locale} t={t} />
-
-      <section>
-        <h2 className="section-title" id="temples">{t('templesTitle')}</h2>
-        {locale !== 'en' ? <p className="muted">{t('detailsEnglishNote')}</p> : null}
-
-        {savedTemples.length > 0 ? (
-          <div className="saved-strip" aria-label={t('savedTemplesLabel')}>
-            <strong>{t('savedStrip', { n: savedTemples.length })}</strong>
-            {savedTemples.map((temple) => (
-              <button
-                key={temple.id}
-                type="button"
-                className="tag tag-btn"
-                onClick={() => setActiveId(temple.id)}
-              >
-                {displayName(locale, temple).short}
-              </button>
-            ))}
-          </div>
-        ) : null}
-
-        <div className="toolbar">
-          <input
-            className="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            type="search"
-            placeholder={t('searchPlaceholder')}
-            aria-label={t('searchLabel')}
-          />
-          <div className="pills" role="group" aria-label={t('filterLabel')}>
-            {REGIONS.map((item) => (
-              <button
-                key={item}
-                type="button"
-                aria-pressed={filterTab === item}
-                className={`pill${filterTab === item ? ' active' : ''}`}
-                onClick={() => setFilterTab(item)}
-              >
-                {t(
-                  item === 'All'
-                    ? 'regionAll'
-                    : item === 'South'
-                      ? 'regionSouth'
-                      : item === 'North'
-                        ? 'regionNorth'
-                        : item === 'West'
-                          ? 'regionWest'
-                          : item === 'East'
-                            ? 'regionEast'
-                            : item === 'Central'
-                              ? 'regionCentral'
-                              : item === 'Himalaya'
-                                ? 'regionHimalaya'
-                                : 'regionNortheast',
-                )}
-              </button>
-            ))}
-            <button
-              type="button"
-              aria-pressed={filterTab === 'Saved'}
-              className={`pill${filterTab === 'Saved' ? ' active' : ''}`}
-              onClick={() => setFilterTab('Saved')}
-            >
-              {t('savedFilter', { n: savedTemples.length })}
-            </button>
-          </div>
-        </div>
-
-        {query || filterTab !== 'All' ? (
-          <p className="muted" role="status">
-            {t('shownCount', { n: temples.length, total: TEMPLES.length })}
-          </p>
-        ) : null}
-        <div className="temple-grid">
-          {temples.map((temple) => {
-            const isSaved = favourites.includes(temple.id)
-            const native = displayName(locale, temple)
-            return (
-              <article className="card" key={temple.id}>
-                <TempleSketch templeId={temple.id} className="card-sketch" />
-                <div className="row">
-                  <span className={`badge${temple.domainUnconfirmed ? ' badge-warn' : ''}`}>
-                    {temple.domainUnconfirmed
-                      ? t('siteUnconfirmedBadge', { domain: temple.officialDomain })
-                      : t('officialBadge', { domain: temple.officialDomain })}
-                  </span>
-                  {temple.flagship ? <span className="badge flagship">{t('flagship')}</span> : null}
-                </div>
-                <div className="title-with-motif">
-                  <TraditionMotif tradition={temple.tradition} label={motifLabel(t, temple.tradition)} />
-                  <h3>{native.short}</h3>
-                </div>
-                {locale !== 'en' ? <p className="orig-name">{temple.shortName}</p> : null}
-                <p className="muted">
-                  {native.place} · {native.deity}
-                </p>
-                <p>{templeProse(locale, temple, 'summary')}</p>
-                <div className="row">
-                  <button className="btn" type="button" onClick={() => setActiveId(temple.id)}>
-                    {t('openPlanner')}
-                  </button>
-                  <a className="btn secondary" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
-                    {temple.domainUnconfirmed ? t('listedSite') : t('officialSite')}
-                  </a>
-                  <a className="btn secondary" href={locale === 'en' ? `/temple/${temple.id}/` : `/${locale}/temple/${temple.id}/`}>
-                    {t('guide')}
-                  </a>
-                  <button
-                    className="btn secondary"
-                    type="button"
-                    aria-pressed={isSaved}
-                    onClick={() => toggleFavourite(temple.id)}
-                  >
-                    {isSaved ? t('saved') : t('save')}
-                  </button>
-                </div>
-              </article>
-            )
-          })}
-        </div>
-        {temples.length === 0 ? (
-          <div className="note empty">
-            <p>
-              {filterTab === 'Saved' && savedTemples.length === 0 ? t('emptySaved') : t('emptySearch')}
-            </p>
-            <button
-              className="btn secondary"
-              type="button"
-              onClick={() => {
-                setQuery('')
-                setFilterTab('All')
-              }}
-            >
-              {t('showAll20')}
-            </button>
-          </div>
-        ) : null}
-      </section>
-
-      <section>
-        <h2 className="section-title" id="others">{t('othersTitle')}</h2>
-        {others.length > 0 ? (
-          <div className="quota-list">
-            {others.map((quota) => (
-              <QuotaCard key={`${quota.templeId}-${quota.ruleId}`} quota={quota} now={now} locale={locale} t={t} />
-            ))}
-          </div>
-        ) : (
-          <p className="note">{t('othersEmpty')}</p>
-        )}
-      </section>
+      <HomeFinder onOpenTemple={setActiveId} locale={locale} t={t} />
 
       {footerTarget
         ? createPortal(
             <footer className="footer">
         <p>{t('footerReviewed', { date: DATA_LAST_REVIEWED_LABEL })}</p>
         <p>
-          <a href="#plan">{t('navPlan')}</a> · <a href="#quotas">{t('navQuotas')}</a> ·{' '}
-          <a href="#calendar">{t('navCalendar')}</a> · <a href="#festivals">{t('navFestivals')}</a> ·{' '}
-          <a href="#trip-planner">{t('navTrip')}</a> ·{' '}
-          <a href="#pilgrimage">{t('navPilgrimage')}</a> · <a href="#verify-site">{t('navVerify')}</a> ·{' '}
-          <a href="#journal">{t('jnTitle')}</a> ·{' '}
-          <a href="#temples">{t('footerTemples')}</a> ·{' '}
+          <a href={locale === 'en' ? '/festivals/' : `/${locale}/festivals/`}>{t('navFestivals')}</a> ·{' '}
+          <a href={locale === 'en' ? '/temples/' : `/${locale}/temples/`}>{t('allGuides')}</a> ·{' '}
           <a href={`${SITE_URL}/`}>{SITE_URL.replace(/^https?:\/\//, '')}</a>
         </p>
         <p>
-          {t('footerDisclaimer')} <a href="/temples/">{t('allGuides')}</a>
+          {t('footerDisclaimer')}
         </p>
       </footer>,
             footerTarget,
           )
         : null}
 
-      <BottomNav t={t} />
 
       {releaseQuota ? <ReleaseDayMode quota={releaseQuota} now={now} onClose={() => setReleaseKey(null)} locale={locale} t={t} /> : null}
 
@@ -1541,6 +1302,7 @@ export default function App() {
           onSubscribedPushChange={setSubscribedPushIds}
           isSaved={favourites.includes(active.id)}
           onToggleSave={toggleFavourite}
+          onOpenTemple={setActiveId}
           locale={locale}
           t={t}
         />

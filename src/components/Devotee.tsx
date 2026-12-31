@@ -356,10 +356,14 @@ const POPULAR_IDS = ['tirumala', 'sabarimala', 'shirdi', 'vaishno-devi', 'kashi'
 
 export function HomeFinder({ locale, t, onOpenTemple }: { onOpenTemple: (id: string) => void } & I18nProps) {
   const [query, setQuery] = useState('')
-  const results = useMemo(() => matchTemples(query, locale).slice(0, 6), [query, locale])
+  const results = useMemo(() => matchTemples(query, locale), [query, locale])
+  // With nothing typed, every temple shows: the six most visited first, then the rest.
   const shown = query.trim()
     ? results
-    : POPULAR_IDS.map((id) => TEMPLES.find((temple) => temple.id === id)).filter((temple): temple is Temple => Boolean(temple))
+    : [
+        ...POPULAR_IDS.map((id) => TEMPLES.find((temple) => temple.id === id)).filter((temple): temple is Temple => Boolean(temple)),
+        ...TEMPLES.filter((temple) => !POPULAR_IDS.includes(temple.id)),
+      ]
   return (
     <section className="panel finder" aria-labelledby="finder-title">
       <label id="finder-title" htmlFor="finder-input" className="finder-title">
