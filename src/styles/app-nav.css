@@ -20,3 +20,14 @@ body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
   body { padding-bottom: 0; }
 }
 @media print { .app-nav { display: none; } }
+
+/* Hero illustration colours come from the theme tokens. Replaced by licensed photography where available. */
+.hero-art-svg { display: block; width: 100%; height: 100%; }
+.art-s1 { stop-color: var(--art-sky1); } .art-s2 { stop-color: var(--art-sky2); } .art-s3 { stop-color: var(--art-sky3); }
+.ha-sun1 { stop-color: var(--art-sun); stop-opacity: 0.95; } .ha-sun2 { stop-color: var(--art-sun); stop-opacity: 0.3; } .ha-sun3 { stop-color: var(--art-sun); stop-opacity: 0; }
+.ha-disc { fill: var(--art-sun); } .ha-hills { fill: var(--art-hill); opacity: 0.8; }
+.ha-shrine path, .ha-shrine ellipse, .ha-shrine circle { fill: var(--art-near); }
+.ha-far path, .ha-far ellipse { fill: var(--art-mid); } .ha-farther path { fill: var(--art-far); }
+.ha-shrine .ha-thin { fill: none; stroke: var(--art-near); stroke-width: 1.4; } .ha-far .ha-thin { stroke: var(--art-mid); }
+.ha-shrine .ha-door { fill: var(--art-sky3); opacity: 0.6; } .ha-shrine .ha-flag { fill: var(--gold); }
+.ha-ground { fill: var(--art-ground); } .ha-bowl { fill: var(--art-bowl); } .ha-flame { fill: var(--art-flame); }
