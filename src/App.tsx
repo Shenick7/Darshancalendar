@@ -63,6 +63,7 @@ import { RECENT_KEY, pushRecent, readIdList } from './lib/myTemples'
 import { SheetTabs, type SheetTab } from './components/SheetTabs'
 import { ThemeToggle } from './components/ThemeToggle'
 import { TempleBelongs } from './components/TempleBelongs'
+import { OfficialUpdates } from './components/OfficialUpdates'
 import { ReleaseCalendar } from './components/ReleaseCalendar'
 import { DarshanJournal } from './components/DarshanJournal'
 import { SacredCollections } from './components/SacredCollections'
@@ -728,6 +729,7 @@ function TempleSheet({
                 </button>
               </div>
             ) : null}
+            <OfficialUpdates temple={temple} now={now} locale={locale} t={t} />
             <p className="muted">{templeProse(locale, temple, 'officialNote')}</p>
             <div className="row">
               <a className="btn" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">

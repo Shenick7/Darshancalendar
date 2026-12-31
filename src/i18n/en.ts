@@ -722,6 +722,18 @@ export const en = {
   bkCalPeople: 'People: {n}',
   bkCalOfficial: 'Official site: {url}',
   bkCalFoot: 'Saved by you on DarshanSlot. Check the confirmation from the temple’s official portal.',
+  ouTitle: "What changed this week",
+  ouIntro: "New notices on this temple’s {n} official pages, in the page’s own words. We read them four times a day.",
+  ouNew: "New on the page",
+  ouRemoved: "Taken off the page",
+  ouMany: "Much of this page changed at once. Open it to see what is new.",
+  ouNone: "No new notices on these official pages in the 7 days to {date}.",
+  ouLastSeen: "The last change we saw was on {date}.",
+  ouStarting: "We started reading these official pages for new notices on {date}. They will show here within a few days.",
+  ouStartingSoon: "We are starting to read these official pages for new notices. They will show here within a few days.",
+  ouStale: "Our check has not reported since {date}. Please look at the official pages directly.",
+  ouPageLink: "Open the official page",
+  ouNote: "We only quote the official page and link to it. Read the page itself before you plan.",
 } as const
 
 export type Dictionary = { [K in keyof typeof en]: string }
