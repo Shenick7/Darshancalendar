@@ -83,7 +83,8 @@ body { font-size: var(--t-md); }
 @keyframes sanctum-fade { from { opacity: 0; } } @keyframes sanctum-up { from { transform: translateY(32px); opacity: 0; } }
 .sheet h2 { font-size: var(--t-2xl); font-weight: 600; color: var(--ink); line-height: 1.05; }
 .sheet .sheet-sketch { max-width: 100%; height: 120px; padding: 14px 20px 0; border-radius: var(--r-lg); background: linear-gradient(180deg, var(--art-sky1), var(--art-sky2)); }
-.sheet-tabs { border-bottom: 1px solid var(--line); background: var(--paper); gap: 4px; }
+.sheet-tabs { border-bottom: 1px solid var(--line); background: var(--paper); gap: 0; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.sheet-tab { padding: 6px 2px; font-size: 0.88rem; }
 .sheet-tab { border-radius: 0; border-bottom: 2px solid transparent; }
 .sheet-tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--gold); background: none; }
 .belongs-list { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-wrap: wrap; gap: 8px; }
