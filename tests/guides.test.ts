@@ -62,9 +62,13 @@ describe('pilgrim guides', () => {
 
   it('use no sales or hype words and no deity image links', () => {
     for (const g of GUIDES) {
-      const text = JSON.stringify(g)
+      // Our own words only; source URLs are the publishers' and are not checked here.
+      const text = g.sections
+        .flatMap((s) => [...(s.paras ?? []), ...(s.points ?? [])].map((i) => i.text).concat((s.faq ?? []).flatMap((f) => [f.q, f.a])))
+        .join('\n')
       expect(text).not.toMatch(/\b(magical|breathtaking|must-visit|best deal|book now|guaranteed)\b/i)
       expect(text).not.toMatch(/\.(jpe?g|png|webp|gif)\b/i)
+      for (const s of g.sections) for (const src of s.sources) expect(src.url).not.toMatch(/\.(jpe?g|png|webp|gif)$/i)
     }
   })
 
