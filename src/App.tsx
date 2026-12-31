@@ -67,6 +67,7 @@ import { SheetTabs, type SheetTab } from './components/SheetTabs'
 import { ThemeToggle } from './components/ThemeToggle'
 import { TempleBelongs } from './components/TempleBelongs'
 import { OfficialUpdates } from './components/OfficialUpdates'
+import { HillAlerts } from './components/HillAlerts'
 import { ReleaseCalendar } from './components/ReleaseCalendar'
 import { DarshanJournal } from './components/DarshanJournal'
 import { SacredCollections } from './components/SacredCollections'
@@ -737,6 +738,7 @@ function TempleSheet({
                 </button>
               </div>
             ) : null}
+            <HillAlerts temple={temple} locale={locale} t={t} />
             <OfficialUpdates temple={temple} now={now} locale={locale} t={t} />
             <p className="muted">{templeProse(locale, temple, 'officialNote')}</p>
             <div className="row">

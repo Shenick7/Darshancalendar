@@ -765,6 +765,17 @@ export const en = {
   ouStale: "Our check has not reported since {date}. Please look at the official pages directly.",
   ouPageLink: "Open the official page",
   ouNote: "We only quote the official page and link to it. Read the page itself before you plan.",
+  haTitle: "Weather and route alerts",
+  haIntro: "Weather and roads in the hills can change within hours. Before you travel, open these official pages for the latest. We never write our own forecast.",
+  haArea: "Area: {area}",
+  haWeather: "Weather, India Meteorological Department",
+  haRoute: "Yatra and road notices",
+  haAll: "All official alerts",
+  haNoteSeason: "Run for the yatra season. Check the date printed on the page.",
+  haNotePdf: "PDF bulletin. Check the issue time printed on it.",
+  haNoteNowcast: "Short-range warnings for the next few hours.",
+  haEmergency: "In an emergency, call 112.",
+  haFoot: "Links added on {date}. Our check opens them four times a day and flags any that stop loading.",
 } as const
 
 export type Dictionary = { [K in keyof typeof en]: string }
