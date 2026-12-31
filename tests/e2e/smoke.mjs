@@ -249,6 +249,40 @@ await check('navigation: every internal link resolves (no 404s)', async () => {
   }
 })
 
+await check('donate and prasad: only the trust’s own pages, a scam warning, and no axe issues', async () => {
+  const { page, context, errors } = await openPage('/')
+  const finder = page.getByRole('searchbox', { name: 'Which temple are you visiting?' })
+  await finder.fill('somnath')
+  await page.locator('.finder-results').getByRole('button', { name: /Somnath/ }).first().click()
+  const sheet = page.getByRole('dialog')
+  await sheet.getByRole('tab', { name: 'Book' }).click()
+  const panel = sheet.locator('section.giving')
+  await panel.getByRole('heading', { name: 'Donate and prasad' }).waitFor()
+  const hrefs = await panel.locator('a[href]').evaluateAll((links) => links.map((a) => a.getAttribute('href')))
+  assert(hrefs.length >= 2, 'expected donation and prasad links')
+  for (const href of hrefs) assert(new URL(href).hostname.endsWith('somnath.org'), `outside link ${href}`)
+  assert(await panel.getByText(/Never pay to a UPI ID/).isVisible(), 'scam warning missing')
+  await panel.getByRole('button', { name: 'Got a link? Check it below' }).click()
+  await page.waitForTimeout(300)
+  assert(await page.evaluate(() => document.activeElement?.closest('#verify-site') !== null), 'checker not focused')
+  const violations = (await axe(page)).filter((v) => !v.startsWith('color-contrast') || v.includes('giving'))
+  assert(violations.length === 0, violations.join(', '))
+  // Temple photos load from Wikimedia, which some test machines cannot reach.
+  const real = errors.filter((e) => !/ERR_TUNNEL_CONNECTION_FAILED|ERR_NAME_NOT_RESOLVED/.test(e))
+  assert(real.length === 0, real.join(' | '))
+  await context.close()
+
+  const other = await openPage('/')
+  await other.page.getByRole('searchbox', { name: 'Which temple are you visiting?' }).fill('banke')
+  await other.page.locator('.finder-results').getByRole('button', { name: /Banke Bihari/ }).first().click()
+  const sheet2 = other.page.getByRole('dialog')
+  await sheet2.getByRole('tab', { name: 'Book' }).click()
+  const panel2 = sheet2.locator('section.giving')
+  assert(await panel2.getByText(/could not confirm an official online donation page/).isVisible(), 'missing honest line')
+  assert((await panel2.locator('a[href]').count()) === 0, 'Banke Bihari must link no donation page')
+  await other.context.close()
+})
+
 await check('accessibility: no serious or critical axe violations (home, opening calendar, temple guide)', async () => {
   const { page, context } = await openPage('/')
   const home = await axe(page)

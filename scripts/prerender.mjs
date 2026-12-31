@@ -335,6 +335,65 @@ ${status ? `<p>${escapeHtml(status)}</p>` : ''}
 </section>`
 }
 
+/** Family visit sheet topics in page order, with English headings (mirrors src/data/family/types.ts). */
+export const FAMILY_TOPIC_TITLES = {
+  seniors: ['familyTopicSeniors', 'Seniors and divyang darshan'],
+  mobility: ['familyTopicMobility', 'Wheelchairs, buggies and carrying'],
+  children: ['familyTopicChildren', 'Children and infants'],
+  food: ['familyTopicFood', 'Meals, veg and Jain food'],
+  medical: ['familyTopicMedical', 'Medical help'],
+  cloakroom: ['familyTopicCloakroom', 'Cloak room and lockers'],
+  footwear: ['familyTopicFootwear', 'Footwear'],
+  water: ['familyTopicWater', 'Drinking water'],
+}
+
+/**
+ * The family visit sheet for one temple: eight topics, each line linked to the official
+ * page it rests on; a topic with no official line says so. Headings follow the page's
+ * language; the lines stay in English (marked lang="en") until they are translated.
+ * Only temple and government sources render (tests also refuse anything else).
+ */
+export function renderFamilySheet(sheet, temple, { locale = 'en', dict } = {}) {
+  if (!sheet?.topics) return ''
+  const d = (key, english) => dict?.[key] ?? english
+  const official = (src) => src && /^https:\/\//.test(src.url) && (src.kind === 'temple' || src.kind === 'government')
+  const ids = Object.keys(FAMILY_TOPIC_TITLES)
+  const linesFor = (id) =>
+    (sheet.topics[id] ?? [])
+      .map((line) => ({ text: line.text, refs: line.src.map((i) => sheet.sources[i]).filter(official) }))
+      .filter((line) => line.refs.length)
+  const published = ids.filter((id) => linesFor(id).length).length
+  const en = locale !== 'en' ? ' lang="en"' : ''
+  const topics = ids
+    .map((id) => {
+      const [key, english] = FAMILY_TOPIC_TITLES[id]
+      const lines = linesFor(id)
+      const body = lines.length
+        ? `<ul${en}>${lines
+            .map(
+              (line) =>
+                `<li>${escapeHtml(line.text)} <span class="fvs-refs">${line.refs
+                  .map((ref) => `<a href="${escapeHtml(ref.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ref.label)} ↗</a>`)
+                  .join(' · ')}</span></li>`,
+            )
+            .join('')}</ul>`
+        : `<p class="fvs-none">${escapeHtml(d('familyNotPublished', 'Not published on the temple’s official pages. Ask at the temple.'))}</p>`
+      return `<div class="fvs-topic${lines.length ? '' : ' fvs-empty'}" id="family-${id}"><h3>${escapeHtml(d(key, english))}</h3>${body}</div>`
+    })
+    .join('\n')
+  const count = d('familySheetCount', '{n} of {total} topics published by official pages').split('{n}').join(String(published)).split('{total}').join(String(ids.length))
+  return `<section class="family" id="family" aria-labelledby="family-title">
+<h2 id="family-title">${escapeHtml(d('familySheetTitle', 'Family visit sheet'))}</h2>
+<p class="guide-intro">${escapeHtml(d('familySheetLead', 'Help for seniors, wheelchair users and children, and what food is served, only as the temple or a government page publishes it. Each line links to its page.'))}</p>
+<p class="fvs-count">${escapeHtml(count)}</p>
+${locale !== 'en' ? `<p class="fvs-lang">${escapeHtml(d('familySheetEnglish', 'These lines are in English for now.'))}</p>` : ''}
+<div class="fvs-grid">
+${topics}
+</div>
+<p class="reviewed">${escapeHtml(d('familySheetChecked', 'Official pages read on {date}. Rules change, so confirm with the temple before you travel.').split('{date}').join(checkedLabel(sheet.checkedOn)))}</p>
+</section>`
+}
+
 /**
  * Weather and route alerts for hill shrines (src/data/hillAlerts.ts): links to official pages
  * only (IMD, NDMA, state, shrine board). No forecast or warning text of our own.
@@ -371,7 +430,7 @@ ${groups}
 </section>`
 }
 
-export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new Date(), locale = 'en', dict, names, prose, dressRule, sources, guide, walkthrough, media, updates, hillAlerts, alertsCheckedOn, enDict, chant } = {}) {
+export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new Date(), locale = 'en', dict, names, prose, dressRule, sources, guide, walkthrough, media, updates, hillAlerts, alertsCheckedOn, enDict, chant, family } = {}) {
   const tpl = (key, vars, english) => fill(prose?.templates?.[key] ?? english, vars)
   const d = (key, english) => dict?.[key] ?? english
   const native = names?.temples?.[temple.id]
@@ -473,6 +532,7 @@ ${renderOfficialUpdates(updates, { t: (key) => dict?.[key] ?? enDict?.[key] ?? k
 <dt>${escapeHtml(tpl('guideCrowdNotes', {}, 'Crowd notes'))}</dt><dd>${escapeHtml(field('crowdNotes'))}</dd>
 </dl>
 
+${renderFamilySheet(family, temple, { locale, dict })}
 ${festivals ? `<h2>${escapeHtml(tpl('guidePeakFestivals', {}, 'Peak festival windows'))}</h2>
 <ul>${festivals}</ul>
 <p>${escapeHtml(tpl('guideFestivalNote', {}, 'Festival dates come from the Government of India holiday list or the temple’s own calendar; the temple fixes the exact day by its own almanac. Crowd levels are planning guidance, not live data. Confirm on the official portal.'))}</p>
@@ -787,6 +847,12 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 .guide-sec summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .guide-src{font-size:14px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px;margin-top:12px}
 .guide-src a{font-weight:600}.guide-kind{font-size:13px}
+.family{margin-top:32px}.fvs-count{font-weight:600}.fvs-lang{color:var(--muted);font-size:15px}
+.fvs-grid{display:grid;gap:12px;grid-template-columns:1fr}@media (min-width:720px){.fvs-grid{grid-template-columns:1fr 1fr}}
+.fvs-topic{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px 16px 8px}
+.fvs-topic h3{font-size:1.05rem;margin:12px 0 6px}.fvs-topic ul{margin:0;padding-left:20px}.fvs-topic li{margin:6px 0}
+.fvs-refs{font-size:14px;color:var(--muted)}.fvs-refs a{color:var(--muted);overflow-wrap:anywhere}
+.fvs-empty{background:transparent;border-style:dashed}.fvs-none{color:var(--muted);margin:4px 0 8px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 header{border-bottom:1px solid var(--line)}header::after{content:"";display:block;width:56px;height:2px;margin-top:12px;background:var(--gold)}
 .quota,.fest,.note,.guide-toc,.guide-know,.guide-sec details{box-shadow:0 1px 2px rgba(17,28,48,.05),0 6px 18px rgba(17,28,48,.05)}
@@ -858,6 +924,7 @@ async function main() {
   const { DRESS_RULES } = await import(pathToFileURL(join(root, 'src/data/devotee.ts')).href)
   const { TEMPLE_SOURCES } = await import(pathToFileURL(join(root, 'src/data/sources.ts')).href)
   const { GUIDES } = await import(pathToFileURL(join(root, 'src/data/guides/index.ts')).href)
+  const { FAMILY_SHEETS } = await import(pathToFileURL(join(root, 'src/data/family/index.ts')).href)
   const { WALKTHROUGHS } = await import(pathToFileURL(join(root, 'src/data/walkthroughs.ts')).href)
   const { PUBLISHED_HOURS, VISIT_RULES } = await import(pathToFileURL(join(root, 'src/data/devotee.ts')).href)
   const { officialPagesFor, templeUpdates } = await import(pathToFileURL(join(root, 'src/lib/officialUpdates.ts')).href)
@@ -916,6 +983,7 @@ async function main() {
           media: { photos: photosFor(temple.id) },
           chant: templeChantFor(temple.id),
           guide: GUIDES.find((g) => g.templeId === temple.id),
+          family: FAMILY_SHEETS.find((f) => f.templeId === temple.id),
           walkthrough: WALKTHROUGHS.find((w) => w.templeId === temple.id),
           updates: templeUpdates(officialLog, temple.id, officialPagesFor(temple, TEMPLE_SOURCES[temple.id], extraSources), builtAt),
           hillAlerts: HILL_ALERTS[temple.id],

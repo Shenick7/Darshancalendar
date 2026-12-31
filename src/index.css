@@ -1780,6 +1780,34 @@ p.glance { color: var(--muted); font-size: 15px; }
 .temple-chant .chant-roman, .temple-chant .chant-note { margin: 4px 0 0; }
 .temple-chant .temple-sound[aria-pressed="true"] { border-color: var(--gold); }
 
+/* Donate and prasad: official links only */
+.giving-grid {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 640px) {
+  .giving-grid { grid-template-columns: 1fr 1fr; }
+}
+.giving-card {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.giving-card p { margin: 0; }
+.giving-card .btn { justify-self: start; }
+.giving-safe-list {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+.giving-safe a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* Trip planner: how to get to each stop, official sites only */
 .trip-leg { border-left: 3px solid var(--line); padding: 2px 0 2px 12px; margin: 0 0 12px; }
 .trip-leg h4 { margin: 0 0 4px; }

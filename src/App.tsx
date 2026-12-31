@@ -8,6 +8,7 @@ import { TrustBadge } from './components/TrustBadge'
 import { TempleSketch } from './components/TempleSketch'
 import { YatraCardMaker } from './components/YatraCardMaker'
 import { FamilyChecklist } from './components/FamilyChecklist'
+import { FamilySheet } from './components/FamilySheet'
 import { SourceLink } from './components/SourceLink'
 import { FirstVisit } from './components/FirstVisit'
 import { GuidePanel } from './components/GuidePanel'
@@ -67,6 +68,7 @@ import type { CrowdLevel, DayCrowd, Temple, UpcomingQuota } from './types'
 import { MyTemples } from './components/MyTemples'
 import { RECENT_KEY, pushRecent, readIdList } from './lib/myTemples'
 import { SheetTabs, type SheetTab } from './components/SheetTabs'
+import { GivingPanel } from './components/GivingPanel'
 import { ThemeToggle } from './components/ThemeToggle'
 import { TempleBelongs } from './components/TempleBelongs'
 import { OfficialUpdates } from './components/OfficialUpdates'
@@ -868,6 +870,7 @@ function TempleSheet({
               <p>{templeProse(locale, temple, 'bookingNotes')}</p>
             </div>
             <BookingRehearsal key={`rh-${temple.id}`} temple={temple} quotas={quotas} now={now} locale={locale} t={t} />
+            <GivingPanel temple={temple} templeName={native.short} t={t} />
             <FakeSiteChecker onOpenTemple={onOpenTemple} locale={locale} t={t} />
           </div>
         ) : null}
@@ -884,6 +887,7 @@ function TempleSheet({
             <Suspense fallback={null}>
               <StayAndDress temple={temple} locale={locale} t={t} />
             </Suspense>
+            <FamilySheet key={`fs-${temple.id}`} temple={temple} locale={locale} t={t} />
             <FirstVisit temple={temple} locale={locale} t={t} />
             <BeforeYouGo temple={temple} now={now} locale={locale} t={t} />
             <FamilyChecklist key={`fc-${temple.id}`} temple={temple} locale={locale} t={t} />
