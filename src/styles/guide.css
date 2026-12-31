@@ -35,3 +35,14 @@
 @media (prefers-reduced-motion: reduce) { .guide-skeleton span { animation: none; } .guide-toc a { transition: none; } }
 .guide-open { margin: 0.5rem 0 1rem; }
 .not-confirmed { color: var(--muted); font-style: italic; }
+/* Sticky bar at the foot of every temple sheet: the official booking site is always one tap away. */
+.sheet-actionbar {
+  position: sticky; bottom: 0; z-index: 2;
+  display: flex; gap: 8px; align-items: center; justify-content: space-between;
+  margin: 16px -14px -32px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  background: var(--paper); border-top: 1px solid var(--line);
+  box-shadow: 0 -6px 18px rgba(17, 28, 48, 0.08);
+}
+.sheet-actionbar .btn { min-height: 48px; }
+.sheet-actionbar .btn.primary { flex: 1 1 auto; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.temple-sound { flex: 0 0 auto; white-space: nowrap; }

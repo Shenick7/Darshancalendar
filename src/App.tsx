@@ -11,6 +11,7 @@ import { SourceLink } from './components/SourceLink'
 import { FirstVisit } from './components/FirstVisit'
 import { GuidePanel } from './components/GuidePanel'
 import { hasGuide } from './lib/guides'
+import { TempleSound } from './components/TempleSound'
 import { BeforeYouGo, DressCodeCard, HomeFinder, NextOpenings, TodayAtGlance } from './components/Devotee'
 import { dressRuleFor } from './data/devotee'
 import { countdownAllowed, trustFromSourceKind } from './lib/trust'
@@ -859,6 +860,12 @@ function TempleSheet({
 
         {locale !== 'en' ? <p className="muted">{t('detailsEnglishNote')}</p> : null}
         <p className="note">{t('verifyFinalNote', { domain: temple.officialDomain })}</p>
+        <div className="sheet-actionbar">
+          <TempleSound templeId={temple.id} t={t} />
+          <a className="btn primary" href={temple.officialUrl} target="_blank" rel="noopener noreferrer">
+            {t('bookOn', { domain: temple.officialDomain })} ↗
+          </a>
+        </div>
       </aside>
     </div>
   )
