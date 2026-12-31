@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { SITE_HOST, SITE_URL } from '../src/lib/site'
 import { getTemple } from '../src/data/temples'
 import { istWallTimeToUtc } from '../src/lib/ist'
 import { planForVisit } from '../src/lib/plan'
@@ -18,8 +19,8 @@ describe('countdown share card', () => {
     expect(model.forLine).toBe('For April 2027')
     expect(model.countdown).toBe('24 days 11 hr to go · as of 25 Dec')
     expect(model.status).toBe('Expected date · confirm on ttdevasthanams.ap.gov.in')
-    expect(model.link).toBe('darshanslot.vercel.app')
-    expect(model.url).toBe('https://darshanslot.vercel.app/?temple=tirumala')
+    expect(model.link).toBe(SITE_HOST)
+    expect(model.url).toBe(`${SITE_URL}/?temple=tirumala`)
     expect(model.fileName.startsWith('darshanslot-')).toBe(true)
     expect(model.credit).toBe('A Shenick Jain Product')
     expect(model.fileName).toBe('darshanslot-tirumala-ttd-arjitha-20270119.png')

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { SITE_HOST } from '../src/lib/site'
 import { TEMPLES, getTemple } from '../src/data/temples'
 import { feedIcs, feedQuotas } from '../src/lib/feed'
 import { istWallTimeToUtc } from '../src/lib/ist'
@@ -40,9 +41,9 @@ describe('subscribe-once calendar feed', () => {
   })
 
   it('builds webcal and Google Calendar subscribe links for the feed', () => {
-    expect(webcalUrl('/calendar/tirumala.ics')).toBe('webcal://darshanslot.vercel.app/calendar/tirumala.ics')
+    expect(webcalUrl('/calendar/tirumala.ics')).toBe(`webcal://${SITE_HOST}/calendar/tirumala.ics`)
     const google = new URL(googleSubscribeUrl('/calendar/tirumala.ics'))
     expect(google.hostname).toBe('calendar.google.com')
-    expect(google.searchParams.get('cid')).toBe('webcal://darshanslot.vercel.app/calendar/tirumala.ics')
+    expect(google.searchParams.get('cid')).toBe(`webcal://${SITE_HOST}/calendar/tirumala.ics`)
   })
 })

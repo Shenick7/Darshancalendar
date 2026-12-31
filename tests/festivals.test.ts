@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { SITE_URL } from '../src/lib/site'
 import { FESTIVALS, FESTIVALS_AWAITING, FESTIVAL_SOURCES } from '../src/data/festivals'
 import { NATIONAL_FESTIVALS } from '../src/data/calendar'
 import { TEMPLES } from '../src/data/temples'
@@ -110,7 +111,7 @@ describe('festival calendar file', () => {
   const text = { summary: 'Confirmed: Holi at Banke Bihari', lines: ['Queues rise.', 'Confirm the date.'] }
 
   it('is an all-day event whose end is the day after the last day', () => {
-    const ics = buildFestivalIcs(holi, FESTIVAL_SOURCES.bihariji, text, 'https://darshanslot.vercel.app', NOW)
+    const ics = buildFestivalIcs(holi, FESTIVAL_SOURCES.bihariji, text, `${SITE_URL}`, NOW)
     expect(ics).toContain('DTSTART;VALUE=DATE:20270318')
     expect(ics).toContain('DTEND;VALUE=DATE:20270323')
     expect(ics).toContain('SUMMARY:Confirmed: Holi at Banke Bihari')
@@ -146,7 +147,7 @@ describe('full festival page (prerendered)', () => {
     }
     for (const item of FESTIVALS_AWAITING) expect(html).toContain(item.name)
     expect(html).toContain('<script src="/festivals.js" defer></script>')
-    expect(html).toContain('<link rel="canonical" href="https://darshanslot.vercel.app/festivals/">')
+    expect(html).toContain(`<link rel="canonical" href="${SITE_URL}/festivals/">`)
   })
 
   it('drops festivals already over at build time', () => {
