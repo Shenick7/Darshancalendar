@@ -10,10 +10,10 @@ import { renderFamilySheet, renderTemplePage, FAMILY_TOPIC_TITLES } from '../scr
 const NOT_OFFICIAL = /(thehansindia|deccanchronicle|deccanherald|telanganatoday|timesofindia|indiatimes|hindustantimes|indianexpress|thehindu|tribuneindia|thestatesman|ddnews|ddindia|newsonair|uniindia|ptinews|aninews|devdiscourse|amarujala|lokmat|etvbharat|freepressjournal|dailypioneer|business-standard|theprint|indiatvnews|kashmirvision|northlines|bhaskar|jagran|livemint|ndtv|news18|zeenews|wikipedia|blogspot|wordpress|medium|tripadvisor|makemytrip|holidify|thrillophilia|youtube)\./i
 
 describe('family visit sheets', () => {
-  it('exist for every temple (Jain tirths come in a later change), once each', () => {
+  it('exist for every temple and Jain tirth, once each', () => {
     const ids = FAMILY_SHEETS.map((s) => s.templeId)
     expect(new Set(ids).size).toBe(ids.length)
-    const temples = TEMPLES.filter((t) => t.tradition !== 'jain').map((t) => t.id)
+    const temples = TEMPLES.map((t) => t.id)
     expect([...ids].sort()).toEqual(temples.sort())
   })
 
