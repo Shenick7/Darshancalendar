@@ -12,6 +12,8 @@ import { FirstVisit } from './components/FirstVisit'
 import { GuidePanel } from './components/GuidePanel'
 import { hasGuide } from './lib/guides'
 import { TempleSound } from './components/TempleSound'
+import { ReadAloud } from './components/ReadAloud'
+import { overviewReadParts } from './lib/overviewRead'
 import { ChantCredit, TemplePhotos } from './components/TempleMedia'
 import { TEMPLE_MEDIA } from './data/media'
 import { BeforeYouGo, DressCodeCard, HomeFinder, NextOpenings, TodayAtGlance } from './components/Devotee'
@@ -67,6 +69,7 @@ import { SheetTabs, type SheetTab } from './components/SheetTabs'
 import { ThemeToggle } from './components/ThemeToggle'
 import { TempleBelongs } from './components/TempleBelongs'
 import { OfficialUpdates } from './components/OfficialUpdates'
+import { HillAlerts } from './components/HillAlerts'
 import { ReleaseCalendar } from './components/ReleaseCalendar'
 import { DarshanJournal } from './components/DarshanJournal'
 import { SacredCollections } from './components/SacredCollections'
@@ -712,6 +715,13 @@ function TempleSheet({
             </div>
             <TempleBelongs temple={temple} t={t} />
             <p>{templeProse(locale, temple, 'summary')}</p>
+            <ReadAloud
+              key={`${temple.id}-${locale}`}
+              getParts={() => overviewReadParts(temple, native, new Date(), locale, t)}
+              lang={intlTag(locale)}
+              label={t('raReadAloud')}
+              t={t}
+            />
             {hasGuide(temple.id) ? (
               <button type="button" className="btn secondary guide-open" onClick={() => changeTab('guide')}>
                 {t('guideCardOpen')} ›
@@ -742,6 +752,7 @@ function TempleSheet({
                 </button>
               </div>
             ) : null}
+            <HillAlerts temple={temple} locale={locale} t={t} />
             <OfficialUpdates temple={temple} now={now} locale={locale} t={t} />
             <p className="muted">{templeProse(locale, temple, 'officialNote')}</p>
             <div className="row">

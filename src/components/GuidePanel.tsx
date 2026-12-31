@@ -3,6 +3,8 @@ import type { Temple } from '../types'
 import type { I18nProps } from '../i18n'
 import { GUIDE_TOC } from '../data/guides/toc'
 import { guideSectionTitle, type GuideItem, type GuideSection, type TempleGuide } from '../data/guides/types'
+import { ReadAloud } from './ReadAloud'
+import { guideReadParts } from '../lib/guides'
 import '../styles/guide.css'
 
 /** One small chunk per temple, fetched only when the Guide tab opens. */
@@ -112,6 +114,13 @@ export function GuidePanel({ temple, locale, t }: { temple: Temple } & I18nProps
         </div>
       ) : (
         <div lang="en">
+          <ReadAloud
+            key={temple.id}
+            getParts={() => guideReadParts(guide)}
+            lang="en-IN"
+            label={locale === 'en' ? t('raReadAloud') : t('raReadGuideEnglish')}
+            t={t}
+          />
           {guide.sections.map((section) => (
             <section key={section.id} id={`gp-${section.id}`} className="guide-section" aria-labelledby={`gp-h-${section.id}`}>
               <h3 id={`gp-h-${section.id}`}>{guideSectionTitle(section.id)}</h3>

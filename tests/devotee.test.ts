@@ -39,7 +39,7 @@ describe('devotee data is sourced', () => {
   it('shows a dress drawing only where a written rule exists', () => {
     expect(DRESS_RULES.map((rule) => rule.templeId).sort()).toEqual(['guruvayur', 'padmanabhaswamy', 'tirumala'])
     expect(dressRuleFor('sabarimala')).toBeUndefined()
-    expect(hoursFor('tirumala')).toBeUndefined()
+    expect(hoursFor('guruvayur')).toBeUndefined()
   })
 
   it('keeps Guruvayur’s notes in line with the government page (churidar is allowed for women)', () => {
