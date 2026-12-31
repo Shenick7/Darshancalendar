@@ -37,7 +37,7 @@ const FIELDS = [
 ] as const
 
 const TEMPLATE_KEYS = [
-  'shareTitle', 'shareNext', 'shareVerbCheck', 'shareVerbExpected', 'shareBookOnly',
+  'shareTitle', 'shareNext', 'shareVerbCheck', 'shareVerbExpected', 'shareNotConfirmed', 'shareBookOnly',
   'shareReminders', 'shareOpening', 'shareFallback', 'shareShort', 'icsPrefixCheck',
   'icsPrefixExpected', 'icsPrefixReported', 'icsPrefixConfirmed', 'icsReportedDescription',
   'icsConfirmedDescription', 'icsSourceLink', 'guideSourceLink', 'icsCheckDescription', 'feedDescription', 'proseNote',

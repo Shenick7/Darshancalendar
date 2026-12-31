@@ -46,6 +46,14 @@ export function trustFromSourceKind(sourceKind: SourceKind | undefined, status: 
   return { kind: 'expected', ...LABELS.expected }
 }
 
+/**
+ * A countdown only when the trust itself has published the date and time.
+ * Projected, reported and pending dates show the date with their label, never a timer.
+ */
+export function countdownAllowed(sourceKind: SourceKind | undefined, status: QuotaRule['status'] = 'expected'): boolean {
+  return status === 'expected' && sourceKind === 'official-notice'
+}
+
 export function quotaTrust(rule: Pick<QuotaRule, 'status' | 'sourceKind'>): TrustLabel {
   return trustFromSourceKind(rule.sourceKind, rule.status)
 }

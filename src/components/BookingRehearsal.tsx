@@ -3,6 +3,7 @@ import type { Temple, UpcomingQuota } from '../types'
 import { countdownLabelsFor, quotaTitle, type I18nProps } from '../i18n'
 import type { DictKey } from '../i18n/en'
 import { formatCountdown } from '../lib/ist'
+import { countdownAllowed } from '../lib/trust'
 import {
   PRACTICE_COUNTDOWN,
   PRACTICE_STEPS,
@@ -84,7 +85,9 @@ export function BookingRehearsal({ temple, quotas, now, locale, t }: { temple: T
     }
   }
 
-  const countdown = formatCountdown(quota.opensAt.getTime() - now.getTime(), countdownLabelsFor(t))
+  const countdown = countdownAllowed(quota.sourceKind)
+    ? formatCountdown(quota.opensAt.getTime() - now.getTime(), countdownLabelsFor(t))
+    : t('dateNotConfirmed')
 
   return (
     <details className="yatra-maker rehearsal">

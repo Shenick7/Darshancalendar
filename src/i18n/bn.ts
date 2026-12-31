@@ -185,6 +185,7 @@ export const bn: Dictionary = {
   stTabBook: 'বুকিং',
   stTabVisit: 'দর্শন',
   stTabFestivals: 'উৎসব',
+  dateNotConfirmed: 'তারিখ এখনও ট্রাস্ট নিশ্চিত করেনি',
   stTabGuide: 'গাইড',
   guideChecked: 'সরকারি পাতাগুলি শেষবার {date} তারিখে পড়া হয়েছে।',
   stNextOpening: 'এখানে পরের খোলার সময়',

@@ -522,6 +522,7 @@ export const proseTa: LocaleProse = {
     "shareNext": "அடுத்தது: {label}-க்காக {title} ({verb} {when} IST, {countdown}).",
     "shareVerbCheck": "சரிபார்க்கவும்",
     "shareVerbExpected": "எதிர்பார்க்கப்படுகிறது",
+    "shareNotConfirmed": "தேதியை அறக்கட்டளை இன்னும் உறுதிப்படுத்தவில்லை",
     "shareBookOnly": "அதிகாரப்பூர்வ தளத்தில் மட்டுமே முன்பதிவு செய்யவும்: {url}",
     "shareReminders": "நினைவூட்டல்களும் கூட்ட நாட்களும்: {url}",
     "shareOpening": "{label}-க்காக {title} — எதிர்பார்க்கப்படுவது {when} IST.",

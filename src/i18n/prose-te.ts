@@ -620,6 +620,7 @@ export const proseTe: LocaleProse = {
     shareNext: 'తదుపరి: {label} కోసం {title} ({verb} {when} IST, {countdown}).',
     shareVerbCheck: 'తనిఖీ చేయండి',
     shareVerbExpected: 'అంచనా',
+    shareNotConfirmed: 'తేదీని ట్రస్ట్ ఇంకా నిర్ధారించలేదు',
     shareBookOnly: 'అధికారిక సైట్‌లో మాత్రమే బుక్ చేయండి: {url}',
     shareReminders: 'రిమైండర్లు మరియు రద్దీ రోజులు: {url}',
     shareOpening: '{label} కోసం {title} — అంచనా {when} IST.',

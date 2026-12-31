@@ -632,6 +632,7 @@ export const proseKn: LocaleProse = {
     shareNext: 'ಮುಂದಿನದು: {label} ಗಾಗಿ {title} ({verb} {when} IST, {countdown}).',
     shareVerbCheck: 'ಪರಿಶೀಲಿಸಿ',
     shareVerbExpected: 'ನಿರೀಕ್ಷಿತ',
+    shareNotConfirmed: 'ದಿನಾಂಕವನ್ನು ಟ್ರಸ್ಟ್ ಇನ್ನೂ ಖಚಿತಪಡಿಸಿಲ್ಲ',
     shareBookOnly: 'ಅಧಿಕೃತ ಸೈಟ್‌ನಲ್ಲಿ ಮಾತ್ರ ಬುಕ್ ಮಾಡಿ: {url}',
     shareReminders: 'ಜ್ಞಾಪನೆಗಳು ಮತ್ತು ಜನಸಂದಣಿಯ ದಿನಗಳು: {url}',
     shareOpening: '{label} ಗಾಗಿ {title} — ನಿರೀಕ್ಷಿತ {when} IST.',

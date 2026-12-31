@@ -185,6 +185,7 @@ export const hi: Dictionary = {
   stTabBook: 'बुकिंग',
   stTabVisit: 'यात्रा',
   stTabFestivals: 'त्योहार',
+  dateNotConfirmed: 'तारीख़ अभी ट्रस्ट ने पक्की नहीं की है',
   stTabGuide: 'गाइड',
   guideChecked: 'आधिकारिक पेज आख़िरी बार {date} को पढ़े गए।',
   stNextOpening: 'यहाँ अगली ओपनिंग',

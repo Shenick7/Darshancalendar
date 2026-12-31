@@ -185,6 +185,7 @@ export const mr: Dictionary = {
   stTabBook: 'बुकिंग',
   stTabVisit: 'भेट',
   stTabFestivals: 'सण',
+  dateNotConfirmed: 'तारीख अजून ट्रस्टने निश्चित केलेली नाही',
   stTabGuide: 'मार्गदर्शक',
   guideChecked: 'अधिकृत पाने शेवटची {date} रोजी वाचली.',
   stNextOpening: 'इथे पुढील उघडणे',

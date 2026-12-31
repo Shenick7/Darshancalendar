@@ -1,11 +1,14 @@
 import type { Temple, UpcomingQuota } from '../types'
 import { formatCountdown } from './ist'
 import { templeUrl } from './site'
+import { countdownAllowed } from './trust'
 import { localizeForLabel, proseTemplate, quotaTitle, templeName, type Locale } from '../i18n'
 
 function nextLine(next: UpcomingQuota | undefined, now: Date, locale: Locale): string | null {
   if (!next) return null
-  const when = formatCountdown(next.opensAt.getTime() - now.getTime())
+  const when = countdownAllowed(next.sourceKind)
+    ? formatCountdown(next.opensAt.getTime() - now.getTime())
+    : proseTemplate(locale, 'shareNotConfirmed', {}, 'not yet confirmed by the trust')
   const verb = proseTemplate(locale, next.kind === 'daily-check' ? 'shareVerbCheck' : 'shareVerbExpected', {}, next.kind === 'daily-check' ? 'check' : 'expected')
   return proseTemplate(locale, 'shareNext', { title: quotaTitle(locale, next.ruleId) ?? next.title, label: localizeForLabel(locale, next.forLabel), verb, when: next.opensAtIstLabel, countdown: when }, `Next: ${next.title} for ${next.forLabel} (${verb} ${next.opensAtIstLabel} IST, ${when}).`)
 }

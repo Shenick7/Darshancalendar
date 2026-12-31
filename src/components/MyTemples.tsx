@@ -13,7 +13,7 @@ import {
 import { daysUntilFestival } from '../lib/festivals'
 import { formatCountdown, formatIstDateTime, parseIsoDate } from '../lib/ist'
 import { myTempleDigests, type TempleDigest } from '../lib/myTemples'
-import { trustFromSourceKind } from '../lib/trust'
+import { countdownAllowed, trustFromSourceKind } from '../lib/trust'
 import { TempleSketch } from './TempleSketch'
 import { TrustBadge } from './TrustBadge'
 import '../styles/my-temples.css'
@@ -65,7 +65,11 @@ function DigestCard({
               <span className="mt-what">{quotaTitle(locale, nextQuota.ruleId) ?? nextQuota.title}</span>
               <span className="mt-when">
                 {formatIstDateTime(nextQuota.opensAt, intlTag(locale))} IST ·{' '}
-                <span className="countdown">{formatCountdown(nextQuota.opensAt.getTime() - now.getTime(), countdownLabelsFor(t))}</span>
+                {countdownAllowed(nextQuota.sourceKind) ? (
+                  <span className="countdown">{formatCountdown(nextQuota.opensAt.getTime() - now.getTime(), countdownLabelsFor(t))}</span>
+                ) : (
+                  <span className="not-confirmed">{t('dateNotConfirmed')}</span>
+                )}
               </span>
               <TrustBadge trust={trustFromSourceKind(nextQuota.sourceKind)} t={t} quiet />
             </dd>

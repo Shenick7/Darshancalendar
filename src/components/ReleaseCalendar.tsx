@@ -78,7 +78,7 @@ function EventRow({ event, now, onOpenTemple, locale, t }: { event: ReleaseEvent
         ) : null}
         <p className="muted">
           {t('calForState', { label: localizeForLabel(locale, event.forLabel), state: stateLabel })}
-          {msLeft > 0 ? ` · ${formatCountdown(msLeft, countdownLabelsFor(t))}` : ''}
+          {msLeft > 0 ? ` · ${event.trust.kind === 'confirmed' ? formatCountdown(msLeft, countdownLabelsFor(t)) : t('dateNotConfirmed')}` : ''}
         </p>
         <div className="row">
           <TrustBadge trust={event.trust} t={t} />

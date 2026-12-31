@@ -521,6 +521,7 @@ export const proseBn: LocaleProse = {
     "shareNext": "পরবর্তী: {label}-এর জন্য {title} ({verb} {when} IST, {countdown})।",
     "shareVerbCheck": "দেখুন",
     "shareVerbExpected": "প্রত্যাশিত",
+    "shareNotConfirmed": "তারিখ এখনও ট্রাস্ট নিশ্চিত করেনি",
     "shareBookOnly": "শুধুমাত্র অফিসিয়াল সাইটে বুক করুন: {url}",
     "shareReminders": "রিমাইন্ডার ও ভিড়ের দিন: {url}",
     "shareOpening": "{label}-এর জন্য {title} — প্রত্যাশিত {when} IST।",

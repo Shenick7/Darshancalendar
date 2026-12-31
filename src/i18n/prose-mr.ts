@@ -597,6 +597,7 @@ export const proseMr: LocaleProse = {
     shareNext: 'पुढील: {label} साठी {title} ({verb} {when} IST, {countdown}).',
     shareVerbCheck: 'तपासा',
     shareVerbExpected: 'अपेक्षित',
+    shareNotConfirmed: 'तारीख अजून ट्रस्टने निश्चित केलेली नाही',
     shareBookOnly: 'फक्त अधिकृत साइटवर बुक करा: {url}',
     shareReminders: 'आठवणी आणि गर्दीचे दिवस: {url}',
     shareOpening: '{label} साठी {title} — अपेक्षित {when} IST.',

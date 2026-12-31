@@ -191,6 +191,7 @@ export const en = {
   stTabBook: 'Booking',
   stTabVisit: 'Visit',
   stTabFestivals: 'Festivals',
+  dateNotConfirmed: 'date not yet confirmed by the trust',
   stTabGuide: 'Guide',
   guideChecked: 'Official pages last read on {date}.',
   stNextOpening: 'Next opening here',

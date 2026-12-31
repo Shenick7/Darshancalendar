@@ -185,6 +185,7 @@ export const kn: Dictionary = {
   stTabBook: 'ಬುಕಿಂಗ್',
   stTabVisit: 'ಭೇಟಿ',
   stTabFestivals: 'ಹಬ್ಬಗಳು',
+  dateNotConfirmed: 'ದಿನಾಂಕವನ್ನು ಟ್ರಸ್ಟ್ ಇನ್ನೂ ಖಚಿತಪಡಿಸಿಲ್ಲ',
   stTabGuide: 'ಮಾರ್ಗದರ್ಶಿ',
   guideChecked: 'ಅಧಿಕೃತ ಪುಟಗಳನ್ನು ಕೊನೆಯದಾಗಿ {date} ರಂದು ಓದಲಾಗಿದೆ.',
   stNextOpening: 'ಇಲ್ಲಿ ಮುಂದಿನ ತೆರೆಯುವಿಕೆ',

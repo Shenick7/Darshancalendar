@@ -1,4 +1,5 @@
 import type { UpcomingQuota } from '../types'
+import { countdownAllowed } from './trust'
 import { formatCountdown, formatIstDate, formatIstDayMonth, formatIstTime } from './ist'
 import { SITE_URL, templeUrl } from './site'
 
@@ -29,7 +30,11 @@ function pad(value: number): string {
 export function buildShareCardModel(quota: UpcomingQuota, now: Date = new Date()): ShareCardModel {
   const msUntil = quota.opensAt.getTime() - now.getTime()
   const countdown =
-    msUntil > 0 ? `${formatCountdown(msUntil).replace(/^in /, '')} to go · as of ${formatIstDayMonth(now)}` : `Opened · check what is left on ${quota.officialDomain}`
+    msUntil <= 0
+      ? `Opened · check what is left on ${quota.officialDomain}`
+      : countdownAllowed(quota.sourceKind)
+        ? `${formatCountdown(msUntil).replace(/^in /, '')} to go · as of ${formatIstDayMonth(now)}`
+        : `Date not yet confirmed by the trust · as of ${formatIstDayMonth(now)}`
   const stamp = new Date(quota.opensAt.getTime() + 330 * 60 * 1000)
   const day = `${stamp.getUTCFullYear()}${pad(stamp.getUTCMonth() + 1)}${pad(stamp.getUTCDate())}`
   return {

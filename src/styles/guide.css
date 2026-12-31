@@ -34,3 +34,4 @@
 @keyframes guide-pulse { 50% { opacity: 0.5; } }
 @media (prefers-reduced-motion: reduce) { .guide-skeleton span { animation: none; } .guide-toc a { transition: none; } }
 .guide-open { margin: 0.5rem 0 1rem; }
+.not-confirmed { color: var(--muted); font-style: italic; }

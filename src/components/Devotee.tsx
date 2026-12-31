@@ -5,7 +5,7 @@ import { matchTemples, nextThree } from '../lib/finder'
 import { formatHhmm, todayAtGlance } from '../lib/hours'
 import { downloadQuotaIcs } from '../lib/ics'
 import { formatCountdown, formatIstDateTime } from '../lib/ist'
-import { templeReviewedOn, trustFromSourceKind } from '../lib/trust'
+import { countdownAllowed, templeReviewedOn, trustFromSourceKind } from '../lib/trust'
 import { STALE_AFTER_DAYS, daysSince, sourcesFor } from '../data/sources'
 import {
   countdownLabelsFor,
@@ -474,7 +474,11 @@ export function NextOpenings({
               <p className="next-title">{title}</p>
               <p className="next-when">
                 <strong>{formatIstDateTime(quota.opensAt, intlTag(locale))} IST</strong>
-                <span className="countdown"> · {formatCountdown(quota.opensAt.getTime() - now.getTime(), countdownLabelsFor(t))}</span>
+                {countdownAllowed(quota.sourceKind) ? (
+                  <span className="countdown"> · {formatCountdown(quota.opensAt.getTime() - now.getTime(), countdownLabelsFor(t))}</span>
+                ) : (
+                  <span className="not-confirmed"> · {t('dateNotConfirmed')}</span>
+                )}
               </p>
               {quota.sourceUrl ? (
                 <p className="source next-source">

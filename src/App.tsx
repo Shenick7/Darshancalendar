@@ -12,7 +12,7 @@ import { FirstVisit } from './components/FirstVisit'
 import { GuidePanel, hasGuide } from './components/GuidePanel'
 import { BeforeYouGo, DressCodeCard, HomeFinder, NextOpenings, TodayAtGlance } from './components/Devotee'
 import { dressRuleFor } from './data/devotee'
-import { trustFromSourceKind } from './lib/trust'
+import { countdownAllowed, trustFromSourceKind } from './lib/trust'
 import { TraditionMotif, TtdTimelineBar } from './components/Icons'
 import { PushReminderControl } from './components/PushReminderControl'
 import { ReleaseBanner, ReleaseDayMode } from './components/ReleaseDayMode'
@@ -239,7 +239,11 @@ function QuotaCard({ quota, now, locale, t }: { quota: UpcomingQuota; now: Date 
           prefix: timePrefix,
           date: formatIstDateTime(quota.opensAt, intlTag(locale)),
         })}{' '}
-        <span className="countdown">{formatCountdown(msLeft, countdownLabelsFor(t))}</span>
+        {countdownAllowed(quota.sourceKind) ? (
+          <span className="countdown">{formatCountdown(msLeft, countdownLabelsFor(t))}</span>
+        ) : (
+          <span className="not-confirmed">{t('dateNotConfirmed')}</span>
+        )}
       </div>
       {quota.source ? (
         <p className="source">
@@ -374,7 +378,11 @@ function TirumalaPlanner({ temple, now, locale, t }: { temple: Temple; now: Date
             <>
               <p className="plan-kicker">{t('planExpectedOpening', { label: localizeForLabel(locale, result.visit.label) })}</p>
               <p className="plan-date">{formatIstDateTime(result.quota.opensAt, intlTag(locale))} IST</p>
-              <p className="countdown plan-countdown">{formatCountdown(result.msUntil, countdownLabelsFor(t))}</p>
+              {countdownAllowed(result.rule.sourceKind, result.rule.status) ? (
+                <p className="countdown plan-countdown">{formatCountdown(result.msUntil, countdownLabelsFor(t))}</p>
+              ) : (
+                <p className="not-confirmed plan-countdown">{t('dateNotConfirmed')}</p>
+              )}
               {result.rule.source ? (
                 <p className="source">
                   {t('planSource', { source: localizeSource(locale, result.rule.source) })}

@@ -17,13 +17,20 @@ describe('countdown share card', () => {
     expect(model.date).toBe('Tue, 19 Jan 2027')
     expect(model.time).toBe('10:00 am IST')
     expect(model.forLine).toBe('For April 2027')
-    expect(model.countdown).toBe('24 days 11 hr to go · as of 25 Dec')
+    // A projected date gets no timer: only a date the trust has published counts down.
+    expect(model.countdown).toBe('Date not yet confirmed by the trust · as of 25 Dec')
     expect(model.status).toBe('Expected date · confirm on ttdevasthanams.ap.gov.in')
     expect(model.link).toBe(SITE_HOST)
     expect(model.url).toBe(`${SITE_URL}/?temple=tirumala`)
     expect(model.fileName.startsWith('darshanslot-')).toBe(true)
     expect(model.credit).toBe('A Shenick Jain Product')
     expect(model.fileName).toBe('darshanslot-tirumala-ttd-arjitha-20270119.png')
+  })
+
+  it('counts down only once the trust has published the date', () => {
+    const plan = planForVisit(tirumala, 'ttd-arjitha', 2027, 4, now)!
+    const model = buildShareCardModel({ ...plan.quota, sourceKind: 'official-notice' }, now)
+    expect(model.countdown).toBe('24 days 11 hr to go · as of 25 Dec')
   })
 
   it('uses the IST date in the file name, not the UTC one', () => {

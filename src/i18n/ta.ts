@@ -186,6 +186,7 @@ export const ta: Dictionary = {
   stTabBook: 'முன்பதிவு',
   stTabVisit: 'பயணம்',
   stTabFestivals: 'திருவிழாக்கள்',
+  dateNotConfirmed: 'தேதியை அறக்கட்டளை இன்னும் உறுதிப்படுத்தவில்லை',
   stTabGuide: 'வழிகாட்டி',
   guideChecked: 'அதிகாரப்பூர்வ பக்கங்கள் கடைசியாக {date} அன்று படிக்கப்பட்டன.',
   stNextOpening: 'இங்கு அடுத்த திறப்பு',
