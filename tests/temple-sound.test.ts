@@ -22,30 +22,34 @@ describe('temple bell', () => {
 })
 
 describe('temple chants', () => {
-  it('ships a webm and m4a clip for every temple except the Golden Temple', () => {
-    for (const temple of TEMPLES) {
-      const chant = templeChantFor(temple.id)
-      if (temple.id === 'golden-temple') {
-        expect(chant).toBeUndefined()
-        expect(existsSync(`public/audio/${temple.id}.webm`)).toBe(false)
-        expect(existsSync(`public/audio/${temple.id}.m4a`)).toBe(false)
-        continue
-      }
-      expect(chant, temple.id).toBeDefined()
-      expect(chant!.chant.trim()).not.toBe('')
-      expect(chant!.chantNative.trim()).not.toBe('')
+  it('ships a webm and m4a clip for each of the 22 temples that have a chant', () => {
+    const ids = new Set(TEMPLES.map((temple) => temple.id))
+    expect(Object.keys(TEMPLE_CHANTS)).toHaveLength(22)
+    for (const id of Object.keys(TEMPLE_CHANTS)) {
+      expect(ids.has(id), id).toBe(true)
+      const chant = templeChantFor(id)!
+      expect(chant.chant.trim()).not.toBe('')
+      expect(chant.chantNative.trim()).not.toBe('')
       for (const ext of ['webm', 'm4a'] as const) {
-        const path = `public/audio/${temple.id}.${ext}`
+        const path = `public/audio/${id}.${ext}`
         expect(existsSync(path), path).toBe(true)
         expect(statSync(path).size).toBeLessThan(300 * 1024)
       }
     }
-    expect(Object.keys(TEMPLE_CHANTS)).toHaveLength(TEMPLES.length - 1)
+    for (const temple of TEMPLES) {
+      if (TEMPLE_CHANTS[temple.id]) continue
+      expect(templeChantFor(temple.id), temple.id).toBeUndefined()
+      expect(existsSync(`public/audio/${temple.id}.webm`), temple.id).toBe(false)
+      expect(existsSync(`public/audio/${temple.id}.m4a`), temple.id).toBe(false)
+    }
+    expect(templeChantFor('golden-temple')).toBeUndefined()
   })
 
-  it('renders no play button on the Golden Temple', () => {
-    const html = renderToStaticMarkup(createElement(TempleSound, { templeId: 'golden-temple', t: (k: string) => k }))
-    expect(html).toBe('')
+  it('renders no play button where there is no chant', () => {
+    for (const templeId of ['golden-temple', 'palitana']) {
+      const html = renderToStaticMarkup(createElement(TempleSound, { templeId, t: (k: string) => k }))
+      expect(html, templeId).toBe('')
+    }
   })
 
   it('offers a tap-to-play chant with webm and m4a, and does not preload', () => {
