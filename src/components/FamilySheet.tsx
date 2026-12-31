@@ -118,7 +118,8 @@ export function FamilySheet({ temple, locale, t }: { temple: Temple } & I18nProp
     }
   }, [load, temple.id])
 
-  if (!load) return null
+  const dbg = <p className="fs-debug">FS-DEBUG load={load ? 'yes' : 'no'} keys={Object.keys(LOADERS).length} id={temple.id} state={loaded ? (loaded.sheet ? 'sheet' : 'none') : 'pending'}</p>
+  if (!load) return dbg
   const current = loaded?.id === temple.id ? loaded : null
   const sheet = current?.sheet ?? null
   const failed = current !== null && current.sheet === null
@@ -126,6 +127,7 @@ export function FamilySheet({ temple, locale, t }: { temple: Temple } & I18nProp
 
   return (
     <section className="family-sheet" aria-labelledby={headingId}>
+      {dbg}
       <h3 id={headingId} className="section-title">
         {t('familySheetTitle')}
       </h3>
