@@ -10,6 +10,7 @@ import { TempleSketch } from './components/TempleSketch'
 import { YatraCardMaker } from './components/YatraCardMaker'
 import { FamilyChecklist } from './components/FamilyChecklist'
 import { DarshanJournal } from './components/DarshanJournal'
+import { SacredCollections } from './components/SacredCollections'
 import { SourceLink } from './components/SourceLink'
 import { FirstVisit } from './components/FirstVisit'
 import { BeforeYouGo, DressCodeCard, HomeFinder, NextOpenings, TodayAtGlance, WhatToWear } from './components/Devotee'
@@ -1344,6 +1345,8 @@ export default function App() {
       {flagship ? <TripMonthPlanner tirumala={flagship} now={now} locale={locale} t={t} /> : null}
 
       <PilgrimagePlanner now={now} locale={locale} t={t} />
+
+      <SacredCollections onOpenTemple={setActiveId} locale={locale} t={t} />
 
       <DarshanJournal locale={locale} t={t} />
 
