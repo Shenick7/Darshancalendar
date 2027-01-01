@@ -37,7 +37,8 @@ export function templeChantFor(templeId: string): TempleChant | undefined {
   return TEMPLE_CHANTS[templeId]
 }
 
-export function chantAudioSrc(templeId: string): { webm: string; m4a: string } | undefined {
+export function chantAudioSrc(templeId: string): { mp3: string } | undefined {
   if (!TEMPLE_CHANTS[templeId]) return undefined
-  return { webm: `/audio/${templeId}.webm`, m4a: `/audio/${templeId}.m4a` }
+  // New file names bypass the old chants cached by browsers and the service worker.
+  return { mp3: `/audio/${templeId}-shenick.mp3` }
 }

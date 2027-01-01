@@ -57,8 +57,7 @@ export function TempleSound({ templeId, t }: { templeId: string; t: Translator }
         <span aria-hidden="true">{playing ? '❚❚' : '▶'}</span> {playing ? t('chantPause') : t('chantPlay')}
       </button>
       <audio ref={audioRef} preload="none" loop playsInline>
-        <source src={src.webm} type='audio/webm; codecs="opus"' />
-        <source src={src.m4a} type="audio/mp4" />
+        <source src={src.mp3} type="audio/mpeg" />
       </audio>
       <p className="chant-native" lang={chant.lang}>
         {chant.chantNative}
