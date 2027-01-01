@@ -19,7 +19,9 @@ export function TemplePhotos({ templeId, name, t }: { templeId: string; name: st
             sizes={media.photos.length > 1 ? '(max-width: 640px) 50vw, 280px' : '(max-width: 640px) 100vw, 560px'}
             width={500}
             height={333}
-            loading="lazy"
+            // The first photo sits at the top of the sheet: load it straight away.
+            loading={i === 0 ? 'eager' : 'lazy'}
+            fetchPriority={i === 0 ? 'high' : 'auto'}
             decoding="async"
             alt={media.photos.length > 1 ? t('photoAltMany', { name, n: i + 1 }) : t('photoAlt', { name })}
           />

@@ -3,6 +3,7 @@ import { countdownLabelsFor, intlTag, type I18nProps, type Locale } from '../i18
 import type { Temple } from '../types'
 import { openNow } from './hours'
 import { formatCountdown, formatIstTime } from './ist'
+import { dateFormat } from './dateFormat'
 
 export type Glance = { line: string; cls: 'glance-open' | 'glance-closed' | 'glance-unknown'; icon: string; extra?: string; countdown?: string }
 
@@ -30,7 +31,7 @@ export function openNowWords(temple: Temple, now: Date, locale: Locale, t: I18nP
           ? t('todayClosedTomorrow', { time: time(s.opens) })
           : t('todayClosedOn', {
               time: time(s.opens),
-              day: new Intl.DateTimeFormat(tag, { weekday: 'long', timeZone: 'Asia/Kolkata' }).format(s.opens),
+              day: dateFormat(tag, { weekday: 'long', timeZone: 'Asia/Kolkata' }).format(s.opens),
             })
     glance = { line, cls: 'glance-closed', icon: '○' }
   } else if (s.kind === 'closed-unlisted') glance = { line: t('todayClosedUnlisted', { domain }), cls: 'glance-closed', icon: '○' }

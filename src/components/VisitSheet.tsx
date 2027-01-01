@@ -7,6 +7,7 @@ import { trustFromSourceKind } from '../lib/trust'
 import { displayTempleName, intlTag, quotaTitle, templeChecklist, templeProse, trustLabel, type I18nProps } from '../i18n'
 import type { Temple, UpcomingQuota } from '../types'
 import { TempleSketch } from './TempleSketch'
+import { dateFormat } from '../lib/dateFormat'
 
 /** The same mark as the site header, kept small for paper. */
 function PaperMark() {
@@ -55,7 +56,7 @@ export function VisitSheetBody({ temple, quotas, now, locale, t }: { temple: Tem
   const names = displayTempleName(locale, temple)
   const dress = dressRuleFor(temple.id)
   const tag = intlTag(locale)
-  const printedOn = new Intl.DateTimeFormat(tag, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(now)
+  const printedOn = dateFormat(tag, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }).format(now)
   const site = SITE_URL.replace(/^https?:\/\//, '')
 
   return (

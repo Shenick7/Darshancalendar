@@ -4,15 +4,16 @@ import { intlTag, type I18nProps } from '../i18n'
 import { isTtdLive, ttdLiveView, TTD_BULLETIN_LIST_URL, TTD_HOME_URL, type TtdLive } from '../lib/live'
 import type { Temple } from '../types'
 import '../styles/live-now.css'
+import { dateFormat } from '../lib/dateFormat'
 
 type Load = { state: 'loading' } | { state: 'error' } | { state: 'ok'; data: TtdLive }
 
 function timeLabel(date: Date, tag: string): string {
-  return new Intl.DateTimeFormat(tag, { numberingSystem: 'latn', timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hourCycle: 'h12' }).format(date)
+  return dateFormat(tag, { numberingSystem: 'latn', timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit', hourCycle: 'h12' }).format(date)
 }
 
 function dayLabel(day: string, tag: string): string {
-  return new Intl.DateTimeFormat(tag, { numberingSystem: 'latn', timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(`${day}T00:00:00Z`))
+  return dateFormat(tag, { numberingSystem: 'latn', timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(`${day}T00:00:00Z`))
 }
 
 /** Reads /api/live/tirumala (a Cloudflare Pages Function that reads TTD's own pages). */

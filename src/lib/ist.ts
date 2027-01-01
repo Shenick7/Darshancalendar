@@ -1,41 +1,24 @@
 import type { IstParts } from '../types'
+import { dateFormat } from './dateFormat'
 
 const IST = 'Asia/Kolkata'
+const IST_OFFSET_MS = 330 * 60 * 1000
 
+/**
+ * Wall-clock parts in India Standard Time. IST is a fixed UTC+5:30 with no daylight
+ * saving, so plain arithmetic gives the same answer as Intl with timeZone 'Asia/Kolkata',
+ * without building a formatter on every call (the slow part on phones).
+ */
 export function getIstParts(date: Date = new Date()): IstParts {
-  const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: IST,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    weekday: 'short',
-    hourCycle: 'h23',
-  }).formatToParts(date)
-
-  const read = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find((part) => part.type === type)?.value ?? '0'
-
-  const weekdayMap: Record<string, number> = {
-    Sun: 0,
-    Mon: 1,
-    Tue: 2,
-    Wed: 3,
-    Thu: 4,
-    Fri: 5,
-    Sat: 6,
-  }
-
+  const shifted = new Date(date.getTime() + IST_OFFSET_MS)
   return {
-    year: Number(read('year')),
-    month: Number(read('month')),
-    day: Number(read('day')),
-    hour: Number(read('hour')),
-    minute: Number(read('minute')),
-    second: Number(read('second')),
-    weekday: weekdayMap[read('weekday')] ?? 0,
+    year: shifted.getUTCFullYear(),
+    month: shifted.getUTCMonth() + 1,
+    day: shifted.getUTCDate(),
+    hour: shifted.getUTCHours(),
+    minute: shifted.getUTCMinutes(),
+    second: shifted.getUTCSeconds(),
+    weekday: shifted.getUTCDay(),
   }
 }
 
@@ -69,7 +52,7 @@ export function istDateStamp(date: Date): string {
 }
 
 export function formatIstClock(date: Date = new Date(), localeTag = 'en-IN'): string {
-  return new Intl.DateTimeFormat(localeTag, {
+  return dateFormat(localeTag, {
     numberingSystem: 'latn',
     timeZone: IST,
     weekday: 'short',
@@ -84,7 +67,7 @@ export function formatIstClock(date: Date = new Date(), localeTag = 'en-IN'): st
 }
 
 export function formatIstDateTime(date: Date, localeTag = 'en-IN'): string {
-  return new Intl.DateTimeFormat(localeTag, {
+  return dateFormat(localeTag, {
     numberingSystem: 'latn',
     timeZone: IST,
     weekday: 'short',
@@ -98,7 +81,7 @@ export function formatIstDateTime(date: Date, localeTag = 'en-IN'): string {
 }
 
 export function formatIstMonthYear(year: number, month: number, localeTag = 'en-IN'): string {
-  return new Intl.DateTimeFormat(localeTag, {
+  return dateFormat(localeTag, {
     numberingSystem: 'latn',
     timeZone: IST,
     month: 'long',
@@ -154,14 +137,14 @@ export function formatCountdown(msUntil: number, labels: CountdownLabels = EN_CO
 }
 
 export function monthName(month: number, localeTag = 'en-IN'): string {
-  return new Intl.DateTimeFormat(localeTag, { month: 'long', timeZone: 'UTC', numberingSystem: 'latn' }).format(
+  return dateFormat(localeTag, { month: 'long', timeZone: 'UTC', numberingSystem: 'latn' }).format(
     new Date(Date.UTC(2027, month - 1, 1)),
   )
 }
 
 /** "Tue, 19 Jan 2027" in IST. */
 export function formatIstDate(date: Date, localeTag = 'en-IN'): string {
-  return new Intl.DateTimeFormat(localeTag, {
+  return dateFormat(localeTag, {
     numberingSystem: 'latn',
     timeZone: IST,
     weekday: 'short',
@@ -175,7 +158,7 @@ export function formatIstDate(date: Date, localeTag = 'en-IN'): string {
 
 /** "10:00 am" in IST. */
 export function formatIstTime(date: Date, localeTag = 'en-IN'): string {
-  return new Intl.DateTimeFormat(localeTag, {
+  return dateFormat(localeTag, {
     numberingSystem: 'latn',
     timeZone: IST,
     hour: 'numeric',
@@ -186,5 +169,5 @@ export function formatIstTime(date: Date, localeTag = 'en-IN'): string {
 
 /** "25 Dec" in IST. */
 export function formatIstDayMonth(date: Date, localeTag = 'en-IN'): string {
-  return new Intl.DateTimeFormat(localeTag, { timeZone: IST, day: 'numeric', month: 'short', numberingSystem: 'latn' }).format(date)
+  return dateFormat(localeTag, { timeZone: IST, day: 'numeric', month: 'short', numberingSystem: 'latn' }).format(date)
 }

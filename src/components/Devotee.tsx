@@ -25,9 +25,10 @@ import { initialFinderFilter, jainTirthCount } from '../lib/jainTirths'
 import { TrustBadge } from './TrustBadge'
 import { SourceLink } from './SourceLink'
 import { COLLECTIONS } from '../data/collections'
+import { dateFormat } from '../lib/dateFormat'
 
 function formatChecked(iso: string, locale: Locale): string {
-  return new Intl.DateTimeFormat(intlTag(locale), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
+  return dateFormat(intlTag(locale), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
     new Date(`${iso}T00:00:00Z`),
   )
 }

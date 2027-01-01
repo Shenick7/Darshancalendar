@@ -3,6 +3,7 @@ import { TEMPLES } from '../data/temples'
 import { displayTempleName, intlTag, type I18nProps } from '../i18n'
 import { JOURNAL_KEY, journalSummary, parseJournal, toggleVisit, type Journal } from '../lib/journal'
 import { TempleSketch } from './TempleSketch'
+import { dateFormat } from '../lib/dateFormat'
 
 function todayIst(now: Date): string {
   return new Date(now.getTime() + 330 * 60_000).toISOString().slice(0, 10)
@@ -35,7 +36,7 @@ export function DarshanJournal({ locale, t }: I18nProps) {
   const tag = intlTag(locale)
   const dateLabel = (iso: string) => {
     const [y, m, d] = iso.split('-').map(Number)
-    return new Intl.DateTimeFormat(tag, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, d)))
+    return dateFormat(tag, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, d)))
   }
 
   const share = async () => {

@@ -3,6 +3,7 @@ import type { SourceRef } from '../data/devotee'
 import { intlTag, type I18nProps, type Translator } from '../i18n'
 import type { Temple } from '../types'
 import '../styles/stays.css'
+import { dateFormat } from '../lib/dateFormat'
 
 const TOPIC_KEY = {
   clothes: 'sdTopicClothes',
@@ -14,7 +15,7 @@ const TOPIC_KEY = {
 } as const
 
 function readOn(iso: string, tag: string): string {
-  return new Intl.DateTimeFormat(tag, { numberingSystem: 'latn', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
+  return dateFormat(tag, { numberingSystem: 'latn', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(
     new Date(`${iso}T00:00:00Z`),
   )
 }
