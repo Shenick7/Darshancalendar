@@ -97,7 +97,7 @@ const KIND_KEY: Record<TransportKind, DictKey> = {
 
 function shortDay(iso: string, locale: Locale): string {
   const { year, month, day } = parseIsoDate(iso)
-  return new Intl.DateTimeFormat(intlTag(locale), { timeZone: 'UTC', day: 'numeric', month: 'short', numberingSystem: 'latn' }).format(
+  return dateFormat(intlTag(locale), { timeZone: 'UTC', day: 'numeric', month: 'short', numberingSystem: 'latn' }).format(
     new Date(Date.UTC(year, month - 1, day)),
   )
 }
