@@ -7,6 +7,7 @@ import './styles/app-nav.css'
 import './styles/design.css'
 import './styles/bookings.css'
 import './styles/official-updates.css'
+import './styles/sachet-alerts.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

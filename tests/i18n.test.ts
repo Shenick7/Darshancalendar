@@ -57,6 +57,8 @@ const LATIN_ALLOWLIST = [
   'SED',
   'SGPC',
   'HR&CE',
+  'NDMA',
+  'SACHET',
   'ID',
   'X',
   'Q',

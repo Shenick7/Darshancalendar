@@ -512,6 +512,7 @@ ${rule.source ? `<p class="source"><strong>${escapeHtml(tpl('guideSource', {}, '
 <h1>${escapeHtml(displayName)}</h1>
 ${locale !== 'en' ? `<p class="orig-name" lang="en">${escapeHtml(temple.name)}</p>` : ''}
 <p class="meta">${escapeHtml(place)} · ${escapeHtml(deity)}</p>
+<div id="sachet-alert" data-temple-id="${escapeHtml(temple.id)}" aria-live="polite"></div>
 ${photoFigures(media, displayName, d)}
 ${chantBlock(chant, d)}
 <p>${escapeHtml(field('summary'))}</p>
@@ -559,6 +560,7 @@ ${templeNav(temples, temple.id, locale, names, tpl('guideAll', {}, `All ${temple
 </footer>
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 <script src="/guide-live.js" defer></script>
+<script src="/sachet-alerts.js" defer></script>
 ${chant ? '<script src="/temple-chant.js" defer></script>' : ''}
 </body>
 </html>
@@ -873,6 +875,7 @@ header{border-bottom:1px solid var(--line)}header::after{content:"";display:bloc
 .quota,.fest,.note,.guide-toc,.guide-know,.guide-sec details:not(.guide-evidence){box-shadow:0 1px 2px rgba(17,28,48,.05),0 6px 18px rgba(17,28,48,.05)}
 
 .hill-alerts{margin:24px 0;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--maroon);border-radius:14px;background:var(--paper)}.hill-alerts h2{margin-top:0}.hill-alerts h3{margin:12px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.ha-list{list-style:none;margin:0;padding:0}.ha-list li{padding:4px 0}.ha-list a{font-weight:600;overflow-wrap:anywhere}
+.sachet-alert{margin:16px 0;padding:12px 14px;border:1px solid var(--line);border-left:4px solid #0072B2;border-radius:14px;background:var(--paper)}.sachet-alert h2{margin:0 0 6px;font-size:1.15rem}.sachet-kicker{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.sachet-unavailable{margin:8px 0;font-size:14px;color:var(--muted)}
 .official-updates{margin:24px 0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}.official-updates h2{margin-top:0}.ou-list{list-style:none;margin:10px 0 0;padding:0}.ou-list li{border-top:1px solid var(--line);padding:10px 0}.ou-list li:first-child{border-top:0;padding-top:0}.ou-head{margin:0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.ou-head time{font-weight:700;color:var(--maroon)}.ou-head a{overflow-wrap:anywhere}.ou-kind{margin:8px 0 2px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.official-updates blockquote{margin:4px 0;padding:2px 0 2px 10px;border-left:3px solid var(--gold);overflow-wrap:anywhere}.official-updates blockquote p{margin:0}.ou-removed blockquote{border-left-color:var(--line);color:var(--muted);text-decoration:line-through}`
 
 /** The home page's schema.org ItemList, built from the dataset so it never drifts from TEMPLES. */
@@ -945,6 +948,7 @@ async function main() {
   const { officialPagesFor, templeUpdates } = await import(pathToFileURL(join(root, 'src/lib/officialUpdates.ts')).href)
   const officialLog = JSON.parse(await readFile(join(root, 'src/data/official-updates.json'), 'utf8'))
   const { HILL_ALERTS, ALERTS_CHECKED_ON } = await import(pathToFileURL(join(root, 'src/data/hillAlerts.ts')).href)
+  const { TEMPLE_DISTRICTS, STATE_ALIASES } = await import(pathToFileURL(join(root, 'src/data/templeDistricts.ts')).href)
   const extraSources = [...DRESS_RULES, ...PUBLISHED_HOURS, ...VISIT_RULES].map((entry) => ({ templeId: entry.templeId, source: entry.source }))
   const { en: enDict } = await import(pathToFileURL(join(root, 'src/i18n/en.ts')).href)
   const builtAt = new Date()
@@ -1057,6 +1061,7 @@ async function main() {
   }
 
   await writeFile(join(dist, 'temple.css'), TEMPLE_CSS)
+  await writeFile(join(dist, 'sachet-districts.json'), JSON.stringify({ temples: TEMPLE_DISTRICTS, states: STATE_ALIASES }))
   await mkdir(join(dist, 'credits'), { recursive: true })
   await writeFile(join(dist, 'credits', 'index.html'), renderCreditsPage(TEMPLES, { photosFor, chantFor, checkedOn: MEDIA_CHECKED_ON }))
   await writeFile(join(dist, 'sitemap.xml'), renderSitemap(TEMPLES))
@@ -1085,7 +1090,7 @@ async function main() {
 
   const swPath = join(dist, 'sw.js')
   const sw = await readFile(swPath, 'utf8')
-  const precache = ['/', '/theme-init.js', '/temples/', '/festivals/', '/festivals.js', '/temple.css', '/guide-live.js', '/temple-chant.js', ...TEMPLES.map((t) => `/temple/${t.id}/`)]
+  const precache = ['/', '/theme-init.js', '/temples/', '/festivals/', '/festivals.js', '/temple.css', '/guide-live.js', '/sachet-alerts.js', '/sachet-districts.json', '/temple-chant.js', ...TEMPLES.map((t) => `/temple/${t.id}/`)]
   if (!sw.includes('/*__PRECACHE__*/[]')) throw new Error('dist/sw.js precache placeholder not found')
   await writeFile(swPath, sw.replace('/*__PRECACHE__*/[]', JSON.stringify(precache)))
 

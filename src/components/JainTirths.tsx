@@ -1,6 +1,7 @@
 import { displayTempleName, type DictKey, type I18nProps } from '../i18n'
 import type { Temple } from '../types'
 import { TempleSketch } from './TempleSketch'
+import { SachetCardFlag } from './SachetAlerts'
 import { groupByState } from '../lib/jainTirths'
 import '../styles/jain.css'
 
@@ -33,6 +34,7 @@ export function JainTirthGroups({ temples, onOpenTemple, locale, t }: { temples:
                     <TempleSketch templeId={temple.id} className="finder-sketch" />
                     <strong>{names.short}</strong>
                     <span>{names.place}</span>
+                    <SachetCardFlag templeId={temple.id} t={t} />
                   </button>
                 </li>
               )

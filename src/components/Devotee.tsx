@@ -21,6 +21,7 @@ import type { Temple, UpcomingQuota } from '../types'
 import { TempleSketch } from './TempleSketch'
 import { TraditionMotif } from './Icons'
 import { JainTirthGroups } from './JainTirths'
+import { SachetCardFlag } from './SachetAlerts'
 import { initialFinderFilter, jainTirthCount } from '../lib/jainTirths'
 import { TrustBadge } from './TrustBadge'
 import { SourceLink } from './SourceLink'
@@ -457,6 +458,7 @@ export function HomeFinder({
                 <TempleSketch templeId={temple.id} className="finder-sketch" />
                 <strong>{names.short}</strong>
                 <span>{names.place}</span>
+                <SachetCardFlag templeId={temple.id} t={t} />
               </button>
             </li>
           )
