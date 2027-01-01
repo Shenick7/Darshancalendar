@@ -133,7 +133,7 @@ await check('festival calendar: home shows the next 3 with a status word, full p
   assert(await page.getByRole('heading', { name: 'Ram Navami', exact: true }).isVisible(), 'Ram Navami missing for Ayodhya')
   assert(!(await page.getByRole('heading', { name: 'Rath Yatra', exact: true }).isVisible()), 'filter did not hide other temples')
   await select.selectOption('tirumala')
-  assert(await page.getByText(/Ratha Saptami 2027/).isVisible(), 'Tirumala undated list missing')
+  assert(await page.getByText(/Salakatla Brahmotsavam 2027/).isVisible(), 'Tirumala undated list missing')
   assert(errors.length === 0, errors.join(' | '))
   await context.close()
 })

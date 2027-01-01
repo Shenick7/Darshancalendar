@@ -45,6 +45,25 @@ describe('festival data', () => {
     expect(makara.start).toBe('2027-01-14')
   })
 
+  it('dates the 2027 festivals that two panchang sources agree on, and leaves the rest awaiting', () => {
+    const dated = Object.fromEntries(FESTIVALS.map((f) => [f.id, f.start]))
+    expect(dated.tirumalaRathaSaptami).toBe('2027-02-13')
+    expect(dated.khatuPhalgunMela).toBe('2027-03-18')
+    expect(dated.painkuni).toBe('2027-03-22')
+    expect(dated.chithirai).toBe('2027-04-20')
+    expect(dated.palitanaKartikPurnima).toBe('2027-11-14')
+    expect(dated.guruvayurEkadasi).toBe('2027-12-09')
+    expect(FESTIVALS_AWAITING.map((item) => item.id).sort()).toEqual([
+      'amarnathYatra',
+      'ambubachi',
+      'ayodhyaPratishtha',
+      'kedarnathOpening',
+      'tirumalaBrahmotsavam',
+      'tirumalaVaikuntaEkadasi',
+    ])
+    expect(FESTIVALS_AWAITING.find((item) => item.id === 'tirumalaVaikuntaEkadasi')?.name).toContain('none in calendar year 2027')
+  })
+
   it('awaiting festivals carry no date and point at a real temple', () => {
     for (const item of FESTIVALS_AWAITING) {
       expect(templeIds.has(item.templeId), item.id).toBe(true)
@@ -142,7 +161,7 @@ describe('full festival page (prerendered)', () => {
     expect(html.split(en.festExpectedNote).length - 1).toBe(1)
     expect(html).not.toContain(en.festRushNote)
     for (const festival of FESTIVALS) {
-      expect(html).toContain(FESTIVAL_SOURCES[festival.sourceId].url)
+      expect(html).toContain(FESTIVAL_SOURCES[festival.sourceId].url.replaceAll('&', '&amp;'))
       expect(html).toContain(`/calendar/festivals/${festival.id}.ics`)
     }
     for (const item of FESTIVALS_AWAITING) expect(html).toContain(item.name)
