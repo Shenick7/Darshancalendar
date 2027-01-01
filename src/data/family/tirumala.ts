@@ -17,7 +17,7 @@ export const tirumalaFamily: FamilySheet = {
         ]
       },
       {
-        "text": "Book on ttdevasthanams.ap.gov.in: 1,000 a day, released three months ahead. Darshan at 3 PM via the line by the Tirumala Nambi temple, one free laddu each. TTD's page says Monday to Saturday.",
+        "text": "TTD lists 3 PM Monday to Saturday for this quota. Book through ttdevasthanams.ap.gov.in and follow the date and reporting time on your ticket. Check for festival changes before travel.",
         "src": [
           0,
           1
@@ -171,7 +171,7 @@ export const tirumalaFamily: FamilySheet = {
       "label": "Special darshan for differently abled, senior citizens and medical cases, TTD",
       "url": "https://www.tirumala.org/SpecialDarshanForPhysicallyDisabledAndAged.aspx",
       "kind": "temple",
-      "checkedOn": "2026-12-31"
+      "checkedOn": "2027-01-01"
     },
     {
       "label": "TTD press release: no change in senior citizen and PHC darshan, 5 Oct 2025",

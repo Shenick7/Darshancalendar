@@ -17,12 +17,24 @@ export const muktagiriGuide: TempleGuide = {
           "src": [
             0
           ]
+        },
+        {
+          "text": "For train searches, use BZU for Betul on the Itarsi–Nagpur line. Arrange the onward trip to Muktagiri separately.",
+          "src": [
+            1
+          ]
         }
       ],
       "sources": [
         {
           "label": "Betul district administration, Muktagiri page",
           "url": "https://betul.nic.in/en/tourist-place/muktagiri/",
+          "kind": "government",
+          "checkedOn": "2026-12-31"
+        },
+        {
+          "label": "Betul district rail connections",
+          "url": "https://betul.nic.in/en/how-to-reach/",
           "kind": "government",
           "checkedOn": "2026-12-31"
         }

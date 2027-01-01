@@ -365,6 +365,25 @@ export const girnarGuide: TempleGuide = {
       ]
     },
     {
+      "id": "stay",
+      "points": [
+        {
+          "text": "For a stay in Junagadh, the district lists dharamshalas including Hari Ashram and Samast Prajapati Ekta Bhavan. Confirm rates and check-in times directly before planning an early climb.",
+          "src": [
+            0
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Junagadh district lodging and dharamshalas",
+          "url": "https://junagadh.nic.in/accommodation/",
+          "kind": "government",
+          "checkedOn": "2026-12-31"
+        }
+      ]
+    },
+    {
       "id": "when",
       "paras": [
         {
@@ -436,6 +455,32 @@ export const girnarGuide: TempleGuide = {
         {
           "label": "Junagadh district (NIC), home page notices",
           "url": "https://junagadh.nic.in/",
+          "kind": "government",
+          "checkedOn": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "id": "access",
+      "points": [
+        {
+          "text": "The ropeway takes you to Ambaji. If stairs are difficult, ask the operator about the route from the upper station to the Jain temples before buying a ticket. We could not verify a step-free route.",
+          "src": [
+            0,
+            1
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "PIB on the Ambaji ropeway",
+          "url": "https://newindiasamachar.pib.gov.in/WriteReadData/flipbook/2025/Dec/2nd/English/files/basic-html/page26.html",
+          "kind": "government",
+          "checkedOn": "2026-12-31"
+        },
+        {
+          "label": "Gujarat Tourism on the climb to the Jain temples",
+          "url": "https://gujarattourism.com/saurashtra/junagadh/girnar-hill.html",
           "kind": "government",
           "checkedOn": "2026-12-31"
         }

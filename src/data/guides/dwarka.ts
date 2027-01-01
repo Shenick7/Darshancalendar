@@ -412,6 +412,12 @@ export const dwarkaGuide: TempleGuide = {
           "src": [
             2
           ]
+        },
+        {
+          "text": "The district lists hotels around Teen Bati Chowk and Bhadrakali Chowk. Its accommodation page links to a PDF covering hotels, dharamshalas and guest houses.",
+          "src": [
+            3
+          ]
         }
       ],
       "sources": [
@@ -431,6 +437,12 @@ export const dwarkaGuide: TempleGuide = {
           "label": "Shree Dwarkadhish Devasthan Samiti, Krishna Janmotsav page",
           "url": "https://www.dwarkadhish.org/jagad-mandir/krishna-janmotsav/",
           "kind": "temple",
+          "checkedOn": "2026-12-31"
+        },
+        {
+          "label": "Devbhumi Dwarka district accommodation list",
+          "url": "https://devbhumidwarka.nic.in/accommodation/",
+          "kind": "government",
           "checkedOn": "2026-12-31"
         }
       ]

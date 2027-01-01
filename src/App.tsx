@@ -1,3 +1,4 @@
+import { emergencySource, hospitals } from './data/visitHelp'
 import { Suspense, createContext, lazy, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { PilgrimagePlanner } from './components/PilgrimagePlanner'
@@ -613,6 +614,7 @@ function TempleSheet({
   const native = displayName(locale, temple)
   const quotas = upcomingForTemple(temple, now)
   const checks = portalChecks(temple)
+  const directory = hospitals[temple.id]
   const dressRule = dressRuleFor(temple.id)
   // Photos load from Wikimedia, so offline the drawn sketch stands in for them.
   const online = useOnline()
@@ -879,6 +881,9 @@ function TempleSheet({
 
         {tab === 'visit' ? (
           <div role="tabpanel" id="sheet-panel-visit" aria-labelledby="sheet-tab-visit" className="sheet-panel">
+            <h3 className="section-title">{t('familyTopicMedical')}</h3>
+            <p><strong><a href="tel:112">{t('haEmergency')}</a></strong> · <a href={emergencySource}>{t('sourceLink')}</a></p>
+            {directory && <p><a href={directory.url}>{t('districtHospitals')} · {directory.area}</a></p>}
             <OfflinePackCard temple={temple} now={now} locale={locale} t={t} />
             {dressRule ? (
               <>
