@@ -191,6 +191,25 @@ export const bawangajaGuide: TempleGuide = {
       ]
     },
     {
+      "id": "stay",
+      "points": [
+        {
+          "text": "The district lists hotels on Anjad Road and at Park Avenue in Barwani town. Allow for travel to Bawangaja and confirm transport before reserving a room.",
+          "src": [
+            0
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Barwani district lodging directory",
+          "url": "https://barwani.nic.in/en/where-to-stay/",
+          "kind": "government",
+          "checkedOn": "2026-12-31"
+        }
+      ]
+    },
+    {
       "id": "faq",
       "faq": [
         {

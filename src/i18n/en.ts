@@ -872,6 +872,7 @@ export const en = {
   haNoteSeason: "Run for the yatra season. Check the date printed on the page.",
   haNotePdf: "PDF bulletin. Check the issue time printed on it.",
   haNoteNowcast: "Short-range warnings for the next few hours.",
+  districtHospitals: 'District hospital listings',
   haEmergency: "In an emergency, call 112.",
   haFoot: "Links added on {date}. Our check opens them four times a day and flags any that stop loading.",
   lnTitle: "Live now",

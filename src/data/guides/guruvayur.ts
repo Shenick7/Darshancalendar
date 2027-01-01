@@ -516,6 +516,25 @@ export const guruvayurGuide: TempleGuide = {
       ]
     },
     {
+      "id": "access",
+      "points": [
+        {
+          "text": "The Ministry of Tourism describes a separate queue for senior citizens. Ask the temple which ages qualify, what proof to bring and whether a companion can join you.",
+          "src": [
+            0
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Ministry of Tourism, Guruvayur Sri Krishna Temple",
+          "url": "https://www.incredibleindia.gov.in/en/kerala/thrissur/guruvayur-sri-krishna-temple",
+          "kind": "government",
+          "checkedOn": "2026-12-31"
+        }
+      ]
+    },
+    {
       "id": "nearby",
       "points": [
         {

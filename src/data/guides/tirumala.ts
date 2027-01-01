@@ -545,13 +545,20 @@ export const tirumalaGuide: TempleGuide = {
       "id": "access",
       "paras": [
         {
-          "text": "TTD releases an online quota for 1,000 senior citizens and differently abled devotees, three months ahead. Darshan is at 3 PM daily through a separate line next to the Tirumala Nambi temple. Each person gets one free laddu (TTD, 5 Oct 2025).",
+          "text": "TTD lists 3 PM Monday to Saturday for this quota. Book through ttdevasthanams.ap.gov.in and follow the date and reporting time on your ticket. Check for festival changes before travel.",
           "src": [
-            0
+            0,
+            4
           ]
         }
       ],
       "points": [
+        {
+          "text": "For this quota, seniors must be at least 65 and bring Aadhaar. Applicants with disabilities need a state or central government disability certificate. TTD allows only a spouse as an attendant.",
+          "src": [
+            4
+          ]
+        },
         {
           "text": "TTD has a special darshan for parents with infants. A TTD notice of July 2024 links it to the Supadham entry. Ask TTD for the current age limit and papers.",
           "src": [
@@ -596,6 +603,12 @@ export const tirumalaGuide: TempleGuide = {
           "url": "https://news.tirumala.org/ttd-sets-new-record-in-luggage-deposit-and-delivery-services-in-april-may-2026-_-%E0%B0%8F%E0%B0%AA%E0%B1%8D%E0%B0%B0%E0%B0%BF%E0%B0%B2%E0%B1%8D-%E0%B0%AE%E0%B1%87-%E0%B0%A8%E0%B1%86%E0%B0%B2/",
           "kind": "temple",
           "checkedOn": "2026-12-31"
+        },
+        {
+          "label": "Special darshan for differently abled, senior citizens and medical cases, TTD",
+          "url": "https://www.tirumala.org/SpecialDarshanForPhysicallyDisabledAndAged.aspx",
+          "kind": "temple",
+          "checkedOn": "2027-01-01"
         }
       ]
     },
@@ -749,9 +762,10 @@ export const tirumalaGuide: TempleGuide = {
         },
         {
           "q": "Is there a separate line for elderly parents?",
-          "a": "Yes. An online quota for senior citizens and differently abled devotees, released three months ahead, gives darshan at 3 PM through a line next to the Tirumala Nambi temple.",
+          "a": "Yes. TTD offers a separate quota for seniors aged 65 and over. Bring Aadhaar. Only a spouse may accompany the applicant as an attendant. Check the booked slot before travelling.",
           "src": [
-            4
+            4,
+            7
           ]
         },
         {
@@ -805,6 +819,12 @@ export const tirumalaGuide: TempleGuide = {
           "url": "https://news.tirumala.org/total-pilgrims-who-had-darshan-on-23-12-2026-89195/",
           "kind": "temple",
           "checkedOn": "2026-12-31"
+        },
+        {
+          "label": "Special darshan for differently abled, senior citizens and medical cases, TTD",
+          "url": "https://www.tirumala.org/SpecialDarshanForPhysicallyDisabledAndAged.aspx",
+          "kind": "temple",
+          "checkedOn": "2027-01-01"
         }
       ]
     }

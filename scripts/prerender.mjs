@@ -1,3 +1,5 @@
+import { emergencySource, hospitals } from '../src/data/visitHelp.ts'
+
 /**
  * Build-time prerendering for DarshanSlot (zero dependencies, ₹0 static).
  *
@@ -437,6 +439,7 @@ ${groups}
 }
 
 export function renderTemplePage(temple, temples, { lastReviewedLabel, now = new Date(), locale = 'en', dict, names, prose, dressRule, sources, guide, walkthrough, media, updates, hillAlerts, alertsCheckedOn, enDict, chant, family } = {}) {
+  const directory = hospitals[temple.id]
   const tpl = (key, vars, english) => fill(prose?.templates?.[key] ?? english, vars)
   const d = (key, english) => dict?.[key] ?? english
   const native = names?.temples?.[temple.id]
@@ -539,6 +542,10 @@ ${renderOfficialUpdates(updates, { t: (key) => dict?.[key] ?? enDict?.[key] ?? k
 <dt>${escapeHtml(d('nearestAirport', 'Nearest airport'))}</dt><dd>${escapeHtml(field('nearestAirport'))}</dd>
 <dt>${escapeHtml(tpl('guideCrowdNotes', {}, 'Crowd notes'))}</dt><dd>${escapeHtml(field('crowdNotes'))}</dd>
 </dl>
+
+<h2>${escapeHtml(d('familyTopicMedical', 'Medical help'))}</h2>
+<p><strong><a href="tel:112">${escapeHtml(d('haEmergency', 'In an emergency, call 112.'))}</a></strong> · <a href="${emergencySource}">${escapeHtml(d('sourceLink', 'Read the source'))}</a></p>
+${directory ? `<p><a href="${escapeHtml(directory.url)}">${escapeHtml(d('districtHospitals', 'District hospital listings'))} · ${escapeHtml(directory.area)}</a></p>` : ''}
 
 ${renderFamilySheet(family, temple, { locale, dict })}
 ${festivals ? `<h2>${escapeHtml(tpl('guidePeakFestivals', {}, 'Peak festival windows'))}</h2>

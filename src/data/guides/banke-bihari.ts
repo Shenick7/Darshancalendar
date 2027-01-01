@@ -455,6 +455,25 @@ export const bankeBihariGuide: TempleGuide = {
       ]
     },
     {
+      "id": "stay",
+      "points": [
+        {
+          "text": "Choose Vrindavan on the district accommodation page. Mathura, Goverdhan and Barsana have separate lists. Check the address before booking.",
+          "src": [
+            0
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Mathura district accommodation by town",
+          "url": "https://mathura.nic.in/accommodation/",
+          "kind": "government",
+          "checkedOn": "2026-12-31"
+        }
+      ]
+    },
+    {
       "id": "when",
       "points": [
         {
