@@ -1726,7 +1726,7 @@ p.glance { color: var(--muted); font-size: 15px; }
 }
 
 /* Temple circuits, at the top of the pilgrimage planner */
-.circuits { margin: 1rem 0 1.25rem; padding: 1rem; border: 1px solid var(--line, #e8dccb); border-radius: 16px; background: var(--card, #fffdf8); }
+.circuits { margin: 1rem 0 1.25rem; padding: 1rem; border: 1px solid var(--line, #e8dccb); border-radius: 16px; background: var(--paper); }
 .circuits-title { margin: 0 0 0.25rem; font-size: 1.05rem; }
 .circuits-start { max-width: 16rem; margin: 0.5rem 0 0.75rem; }
 .circuit-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
@@ -1807,3 +1807,14 @@ p.glance { color: var(--muted); font-size: 15px; }
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* Trip planner: how to get to each stop, official sites only */
+.trip-leg { border-left: 3px solid var(--line); padding: 2px 0 2px 12px; margin: 0 0 12px; }
+.trip-leg h4 { margin: 0 0 4px; }
+.trip-leg ul.trip-leg-links { list-style: none; padding-left: 0; margin: 4px 0; }
+.trip-leg-links li { margin: 4px 0; overflow-wrap: anywhere; }
+.trip-leg-links a { min-height: 24px; display: inline-block; }
+.trip-leg-kind { font-weight: 600; }
+.trip-fest { margin: 6px 0 0; }
+.trip-stop-actions { gap: 6px; flex-wrap: wrap; }
+@media print { .trip-leg-links a::after { content: ' (' attr(href) ')'; } }

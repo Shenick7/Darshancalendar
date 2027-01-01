@@ -148,7 +148,8 @@ await check('time zones: a viewer in New York still sees 10:00 am IST openings',
 })
 
 await check('pilgrimage planner: add, persist on reload, share link restores the plan', async () => {
-  const { page, context, errors } = await openPage('/')
+  // The trip planner lives on My Yatra; a temple's Visit tab only adds to it.
+  const { page, context, errors } = await openPage('/#/yatra')
   const planner = page.locator('#pilgrimage')
   await planner.getByLabel('Temple').selectOption('tirumala')
   const date = await planner.getByLabel('Visit date').getAttribute('min')
@@ -162,13 +163,14 @@ await check('pilgrimage planner: add, persist on reload, share link restores the
   assert(await planner.getByText(/Senior citizens: Senior Citizens/).isVisible(), 'senior note missing')
   await page.reload()
   assert((await page.locator('#pilgrimage .itinerary-stop').count()) === 1, 'plan not saved on reload')
+  assert(await planner.getByRole('link', { name: /IRCTC · irctc\.co\.in/ }).isVisible(), 'official train link missing on the leg')
   const encoded = await page.evaluate(() => {
     const raw = localStorage.getItem('darshanslot:pilgrimage:v1')
     return btoa(raw).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
   })
   const fresh = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Kolkata' })
   const shared = await fresh.newPage()
-  await shared.goto(`${BASE}/#trip=${encoded}`)
+  await shared.goto(`${BASE}/#/yatra?trip=${encoded}`)
   await shared.locator('#pilgrimage .itinerary-stop').first().waitFor()
   assert(errors.length === 0, errors.join(' | '))
   await fresh.close()

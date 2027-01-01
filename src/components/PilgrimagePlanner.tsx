@@ -1,5 +1,19 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { FESTIVAL_SOURCES } from '../data/festivals'
 import { TEMPLES } from '../data/temples'
+import type { TransportKind } from '../data/transport'
+import { downloadFile } from '../lib/bookingIcs'
+import { parseIsoDate } from '../lib/ist'
+import { trustFromSourceKind } from '../lib/trust'
+import {
+  buildTripIcs,
+  exportPlanFile,
+  festivalsNear,
+  importPlanFile,
+  moveStop,
+  tripLegs,
+  type TripLeg,
+} from '../lib/tripLegs'
 import { downloadQuotaIcs } from '../lib/ics'
 import { formatIstDateTime } from '../lib/ist'
 import {
@@ -11,7 +25,10 @@ import {
   templeProse,
   localizeReasons,
   trustLabel,
+  type DictKey,
   type I18nProps,
+  type Locale,
+  type Translator,
 } from '../i18n'
 import {
   MAX_STOPS,
@@ -31,7 +48,8 @@ import { TrustBadge } from './TrustBadge'
 import { CircuitCards } from './CircuitCards'
 import { dateFormat } from '../lib/dateFormat'
 
-const STORAGE_KEY = 'darshanslot:pilgrimage:v1'
+import { TRIP_CHANGED_EVENT, TRIP_STORAGE_KEY as STORAGE_KEY } from '../lib/tripStore'
+
 const HASH_KEY = 'trip='
 
 function initialInput(): PilgrimageInput {
@@ -70,6 +88,59 @@ function asQuota(stop: ItineraryStop, step: ItineraryStop['booking'][number]): U
   }
 }
 
+const KIND_KEY: Record<TransportKind, DictKey> = {
+  rail: 'legKindRail',
+  bus: 'legKindBus',
+  shrineBus: 'legKindShrineBus',
+  helicopter: 'legKindHelicopter',
+}
+
+function shortDay(iso: string, locale: Locale): string {
+  const { year, month, day } = parseIsoDate(iso)
+  return new Intl.DateTimeFormat(intlTag(locale), { timeZone: 'UTC', day: 'numeric', month: 'short', numberingSystem: 'latn' }).format(
+    new Date(Date.UTC(year, month - 1, day)),
+  )
+}
+
+/** How to get to this stop: the official sites only. No times, fares or distances. */
+function TripLegCard({ leg, transport, locale, t }: { leg: TripLeg; transport: Transport } & I18nProps) {
+  const to = displayTempleName(locale, leg.to).short
+  const links = transport === 'road' ? [...leg.links.filter((link) => link.kind !== 'rail'), ...leg.links.filter((link) => link.kind === 'rail')] : leg.links
+  return (
+    <div className="trip-leg">
+      <h4>{leg.from ? t('legTitle', { from: displayTempleName(locale, leg.from).short, to }) : t('legFirstTitle', { to })}</h4>
+      {leg.daysAfter !== null ? (
+        <p className="muted small">{leg.daysAfter <= 0 ? t('legSameDay') : t('legDaysAfter', { n: leg.daysAfter })}</p>
+      ) : null}
+      <ul className="trip-leg-links">
+        {links.map((link) => (
+          <li key={link.id}>
+            <span className="trip-leg-kind">{t(KIND_KEY[link.kind])}</span>{' '}
+            <a href={link.url} target="_blank" rel="noopener noreferrer">
+              {link.name} · {link.domain} ↗
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="muted small">
+        {transport === 'flight'
+          ? t('travelAirport', { place: templeProse(locale, leg.to, 'nearestAirport') })
+          : transport === 'train'
+            ? t('travelRail', { place: templeProse(locale, leg.to, 'nearestRail') })
+            : t('travelRoad', { place: templeProse(locale, leg.to, 'nearestRail') })}
+      </p>
+      {leg.busUnconfirmed.length > 0 ? <p className="muted small">{t('legNoBus', { states: leg.busUnconfirmed.join(', ') })}</p> : null}
+    </div>
+  )
+}
+
+function stopCalendarText(stop: ItineraryStop, locale: Locale, t: Translator) {
+  return {
+    summary: t('pilIcsSummary', { name: displayTempleName(locale, stop.temple).short }),
+    description: t('pilIcsDesc', { url: stop.temple.officialUrl }),
+  }
+}
+
 function Counter({ label, value, onChange }: { label: string; value: number; onChange: (value: number) => void }) {
   return (
     <label className="field counter">
@@ -84,13 +155,29 @@ export function PilgrimagePlanner({ now, locale, t }: { now: Date } & I18nProps)
   const [addId, setAddId] = useState(TEMPLES[0].id)
   const [addDate, setAddDate] = useState('')
   const [shareState, setShareState] = useState<'idle' | 'copied' | 'error'>('idle')
+  const [fileState, setFileState] = useState<'idle' | 'saved' | 'opened' | 'bad'>('idle')
+  const fileInput = useRef<HTMLInputElement>(null)
   const minDate = todayIso(now)
   const dayKey = minDate
 
   useEffect(() => {
-    if (window.location.hash.startsWith(`#${HASH_KEY}`)) {
+    if (window.location.hash.includes(HASH_KEY)) {
       document.getElementById('pilgrimage')?.scrollIntoView({ block: 'start' })
     }
+  }, [])
+
+  // A temple sheet can add a stop while this planner is open; pick it up.
+  useEffect(() => {
+    const reload = () => {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY)
+        if (raw) setInput(sanitizeInput(JSON.parse(raw), TEMPLES))
+      } catch {
+        /* private mode or bad JSON */
+      }
+    }
+    window.addEventListener(TRIP_CHANGED_EVENT, reload)
+    return () => window.removeEventListener(TRIP_CHANGED_EVENT, reload)
   }, [])
 
   useEffect(() => {
@@ -105,6 +192,31 @@ export function PilgrimagePlanner({ now, locale, t }: { now: Date } & I18nProps)
   const itinerary = useMemo(() => buildItinerary(input, TEMPLES, new Date(`${dayKey}T00:00:00+05:30`)), [input, dayKey])
 
   const update = (patch: Partial<PilgrimageInput>) => setInput((value) => sanitizeInput({ ...value, ...patch }, TEMPLES))
+  const legs = useMemo(() => tripLegs(input.stops, TEMPLES), [input.stops])
+
+  const flash = (state: 'saved' | 'opened' | 'bad') => {
+    setFileState(state)
+    window.setTimeout(() => setFileState('idle'), 4000)
+  }
+
+  const calendarFor = (stops: ItineraryStop[], name: string) => {
+    const content = buildTripIcs(stops.map((stop) => ({ temple: stop.temple, date: stop.date, text: stopCalendarText(stop, locale, t) })))
+    downloadFile(content, name, 'text/calendar;charset=utf-8')
+  }
+
+  const savePlanFile = () => {
+    downloadFile(exportPlanFile(input), `darshanslot-trip-${minDate}.json`, 'application/json')
+    flash('saved')
+  }
+
+  const openPlanFile = async (file: File | undefined) => {
+    if (!file) return
+    if (file.size > 64 * 1024) return flash('bad')
+    const plan = importPlanFile(await file.text(), TEMPLES)
+    if (!plan) return flash('bad')
+    setInput(plan)
+    flash('opened')
+  }
 
   const addStop = () => {
     if (!addDate || input.stops.length >= MAX_STOPS) return
@@ -113,7 +225,7 @@ export function PilgrimagePlanner({ now, locale, t }: { now: Date } & I18nProps)
   }
 
   const share = async () => {
-    const url = `${SITE_URL}/#${HASH_KEY}${encodePlan(input)}`
+    const url = `${SITE_URL}/#/yatra?${HASH_KEY}${encodePlan(input)}`
     try {
       if (navigator.share) {
         await navigator.share({ title: t('pilShareTitle'), url })
@@ -144,6 +256,7 @@ export function PilgrimagePlanner({ now, locale, t }: { now: Date } & I18nProps)
         {t('pilTitle')}
       </h2>
       <p className="muted">{t('pilIntro')}</p>
+      <p className="muted small">{t('pilDeviceNote')}</p>
       {locale !== 'en' ? <p className="muted">{t('detailsEnglishNote')}</p> : null}
 
       <CircuitCards input={input} minDate={minDate} now={new Date(`${dayKey}T00:00:00+05:30`)} onUse={(stops) => update({ stops })} locale={locale} t={t} />
@@ -192,13 +305,37 @@ export function PilgrimagePlanner({ now, locale, t }: { now: Date } & I18nProps)
         </label>
       </fieldset>
 
+      <p className="row no-print">
+        <button className="btn secondary small-btn" type="button" onClick={() => fileInput.current?.click()}>
+          {t('pilImport')}
+        </button>
+        <input
+          ref={fileInput}
+          type="file"
+          accept="application/json,.json"
+          hidden
+          aria-label={t('pilImport')}
+          onChange={(event) => {
+            void openPlanFile(event.target.files?.[0])
+            event.target.value = ''
+          }}
+        />
+        {itinerary.length === 0 && fileState !== 'idle' ? (
+          <span role="status" className="muted">
+            {fileState === 'opened' ? t('pilImported') : fileState === 'bad' ? t('pilImportBad') : ''}
+          </span>
+        ) : null}
+      </p>
+
       {itinerary.length === 0 ? (
         <p className="note empty">{t('pilEmpty')}</p>
       ) : (
         <div className="itinerary" id="itinerary">
           <h3 className="print-only">{t('pilPrintTitle')}</h3>
+          <p className="muted small">{t('legNote')}</p>
           {itinerary.map((stop, index) => (
             <article className="itinerary-stop" key={`${stop.temple.id}-${stop.date}-${index}`}>
+              {legs[index] ? <TripLegCard leg={legs[index]} transport={input.transport} locale={locale} t={t} /> : null}
               <div className="row spread">
                 <h3>
                   {index + 1}. {displayTempleName(locale, stop.temple).short} ·{' '}
@@ -211,8 +348,27 @@ export function PilgrimagePlanner({ now, locale, t }: { now: Date } & I18nProps)
                     numberingSystem: 'latn',
                   }).format(new Date(`${stop.date}T00:00:00Z`))}
                 </h3>
+                <span className="row trip-stop-actions no-print">
                 <button
-                  className="btn secondary small-btn no-print"
+                  className="btn secondary small-btn"
+                  type="button"
+                  disabled={index === 0}
+                  aria-label={t('pilMoveUpAria', { name: displayTempleName(locale, stop.temple).short })}
+                  onClick={() => update({ stops: moveStop(input.stops, index, -1) })}
+                >
+                  ↑
+                </button>
+                <button
+                  className="btn secondary small-btn"
+                  type="button"
+                  disabled={index === itinerary.length - 1}
+                  aria-label={t('pilMoveDownAria', { name: displayTempleName(locale, stop.temple).short })}
+                  onClick={() => update({ stops: moveStop(input.stops, index, 1) })}
+                >
+                  ↓
+                </button>
+                <button
+                  className="btn secondary small-btn"
                   type="button"
                   aria-label={t('pilRemoveAria', { name: displayTempleName(locale, stop.temple).short, date: stop.dateLabel })}
                   onClick={() =>
@@ -221,11 +377,29 @@ export function PilgrimagePlanner({ now, locale, t }: { now: Date } & I18nProps)
                 >
                   {t('pilRemove')}
                 </button>
+                </span>
               </div>
               <p className="muted">
                 {t('pilCrowd', { level: crowdLabelText(t, stop.crowd.level) })}
                 {stop.crowd.reasons.length > 0 ? ` (${localizeReasons(locale, stop.crowd.reasons).join('; ')})` : ''}. {t('pilCrowdNote')}
               </p>
+              {festivalsNear(stop.temple.id, stop.date).map(({ festival, onDay }) => {
+                const source = FESTIVAL_SOURCES[festival.sourceId]
+                const dates = festival.end && festival.end !== festival.start ? `${shortDay(festival.start, locale)} – ${shortDay(festival.end, locale)}` : shortDay(festival.start, locale)
+                return (
+                  <p className="trip-fest" key={festival.id}>
+                    {t(onDay ? 'pilFestOn' : 'pilFestNear', { name: t(`festName_${festival.id}` as DictKey), dates })}{' '}
+                    <TrustBadge
+                      trust={trustFromSourceKind(festival.trust === 'confirmed' ? 'official-notice' : festival.trust === 'reported' ? 'news-report' : 'past-official-notices')}
+                      t={t}
+                      quiet
+                    />{' '}
+                    <a href={source.url} target="_blank" rel="noopener noreferrer">
+                      {t('sourceLink')} ↗
+                    </a>
+                  </p>
+                )
+              })}
               <h4>{t('pilWhenBook')}</h4>
               <ul className="booking-steps">
                 {stop.booking.map((step) => {
@@ -262,7 +436,10 @@ export function PilgrimagePlanner({ now, locale, t }: { now: Date } & I18nProps)
               <p>
                 {stop.temple.domainUnconfirmed ? t('checkerUnconfirmedTitle') : <a href={stop.temple.officialUrl} target="_blank" rel="noopener noreferrer">
                   {t('pilBookOnly', { domain: stop.temple.officialDomain })}
-                </a>}
+                </a>}{' '}
+                <button className="btn secondary small-btn no-print" type="button" onClick={() => calendarFor([stop], `darshanslot-visit-${stop.temple.id}-${stop.date}.ics`)}>
+                  {t('pilStopIcs')}
+                </button>
               </p>
               <h4>{t('pilCarry')}</h4>
               <ul>
@@ -277,13 +454,6 @@ export function PilgrimagePlanner({ now, locale, t }: { now: Date } & I18nProps)
               </ul>
               <h4>{t('pilTravelNotes')}</h4>
               <ul>
-                <li>
-                  {input.transport === 'flight'
-                    ? t('travelAirport', { place: templeProse(locale, stop.temple, 'nearestAirport') })
-                    : input.transport === 'train'
-                      ? t('travelRail', { place: templeProse(locale, stop.temple, 'nearestRail') })
-                      : t('travelRoad', { place: templeProse(locale, stop.temple, 'nearestRail') })}
-                </li>
                 <li>{t('noteDress', { text: templeProse(locale, stop.temple, 'dressCode') })}</li>
                 <li>{t('noteLocker', { text: templeProse(locale, stop.temple, 'lockerRules') })}</li>
                 {input.seniors > 0 ? (
@@ -317,14 +487,30 @@ export function PilgrimagePlanner({ now, locale, t }: { now: Date } & I18nProps)
             <button className="btn saffron" type="button" onClick={share}>
               {t('pilShare')}
             </button>
+            <button className="btn secondary" type="button" onClick={() => calendarFor(itinerary, `darshanslot-trip-${minDate}.ics`)}>
+              {t('pilTripIcs')}
+            </button>
             <button className="btn secondary" type="button" onClick={print}>
               {t('pilPrint')}
+            </button>
+            <button className="btn secondary" type="button" onClick={savePlanFile}>
+              {t('pilExport')}
             </button>
             <button className="btn secondary" type="button" onClick={() => update({ stops: [] })}>
               {t('pilClear')}
             </button>
             <span role="status" className="muted">
-              {shareState === 'copied' ? t('pilShareCopied') : shareState === 'error' ? t('pilShareError') : ''}
+              {shareState === 'copied'
+                ? t('pilShareCopied')
+                : shareState === 'error'
+                  ? t('pilShareError')
+                  : fileState === 'saved'
+                    ? t('pilExported')
+                    : fileState === 'opened'
+                      ? t('pilImported')
+                      : fileState === 'bad'
+                        ? t('pilImportBad')
+                        : ''}
             </span>
           </div>
           <p className="muted small">{t('pilFootnote')}</p>
