@@ -14,6 +14,7 @@
  * in cached HTML and could be mistaken for an official announcement.
  */
 import { citation, correctionNotice, correctionUrl, evidence } from '../src/lib/guideEvidence.ts'
+import { renderBharatBuildLinks } from './bharat-build.mjs'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -548,6 +549,7 @@ ${guide && locale === 'en' ? renderGuide(guide, temple, { walkthrough }) : ''}
 <h2>${escapeHtml(d('checklistTitle', 'Devotee checklist'))}</h2>
 <ul>${checklist}</ul>
 
+${renderBharatBuildLinks(temple)}
 ${templeNav(temples, temple.id, locale, names, tpl('guideAll', {}, `All ${temples.length} temple guides`))}
 </main>
 <footer>
