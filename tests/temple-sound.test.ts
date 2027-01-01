@@ -22,7 +22,7 @@ describe('temple bell', () => {
 })
 
 describe('temple chants', () => {
-  it('ships a webm and m4a clip for each of the 22 temples that have a chant', () => {
+  it('ships an mp3 clip for each of the 22 temples that have a chant', () => {
     const ids = new Set(TEMPLES.map((temple) => temple.id))
     expect(Object.keys(TEMPLE_CHANTS)).toHaveLength(22)
     for (const id of Object.keys(TEMPLE_CHANTS)) {
@@ -30,8 +30,8 @@ describe('temple chants', () => {
       const chant = templeChantFor(id)!
       expect(chant.chant.trim()).not.toBe('')
       expect(chant.chantNative.trim()).not.toBe('')
-      for (const ext of ['webm', 'm4a'] as const) {
-        const path = `public/audio/${id}.${ext}`
+      for (const ext of ['mp3'] as const) {
+        const path = `public/audio/${id}-shenick.${ext}`
         expect(existsSync(path), path).toBe(true)
         expect(statSync(path).size).toBeLessThan(300 * 1024)
       }
@@ -39,8 +39,7 @@ describe('temple chants', () => {
     for (const temple of TEMPLES) {
       if (TEMPLE_CHANTS[temple.id]) continue
       expect(templeChantFor(temple.id), temple.id).toBeUndefined()
-      expect(existsSync(`public/audio/${temple.id}.webm`), temple.id).toBe(false)
-      expect(existsSync(`public/audio/${temple.id}.m4a`), temple.id).toBe(false)
+      expect(existsSync(`public/audio/${temple.id}-shenick.mp3`), temple.id).toBe(false)
     }
     expect(templeChantFor('golden-temple')).toBeUndefined()
   })
@@ -52,15 +51,14 @@ describe('temple chants', () => {
     }
   })
 
-  it('offers a tap-to-play chant with webm and m4a, and does not preload', () => {
+  it('offers a tap-to-play chant with mp3, and does not preload', () => {
     const html = renderToStaticMarkup(createElement(TempleSound, { templeId: 'tirumala', t: (k: string) => k }))
     expect(html).toContain('aria-pressed="false"')
     expect(html).toContain('chantPlay')
     expect(html).toContain('preload="none"')
     expect(html).toContain('loop')
     expect(html).not.toContain('autoplay')
-    expect(html).toContain('/audio/tirumala.webm')
-    expect(html).toContain('/audio/tirumala.m4a')
+    expect(html).toContain('/audio/tirumala-shenick.mp3')
     expect(html).toContain('ఓం నమో వేంకటేశాయ')
   })
 
@@ -71,8 +69,7 @@ describe('temple chants', () => {
     })
     expect(tirumala).toContain('data-temple-chant')
     expect(tirumala).toContain('preload="none"')
-    expect(tirumala).toContain('/audio/tirumala.webm')
-    expect(tirumala).toContain('/audio/tirumala.m4a')
+    expect(tirumala).toContain('/audio/tirumala-shenick.mp3')
     expect(tirumala).toContain('/temple-chant.js')
     expect(tirumala).not.toContain('autoplay')
 

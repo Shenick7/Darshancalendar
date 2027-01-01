@@ -11,7 +11,7 @@ const types = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.webmanifest': 'application/manifest+json',
   '.xml': 'application/xml', '.txt': 'text/plain',
-  '.webm': 'audio/webm', '.m4a': 'audio/mp4',
+  '.webm': 'audio/webm', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg',
 }
 
 function headersFor(path) {

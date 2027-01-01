@@ -587,8 +587,7 @@ function chantBlock(chant, d) {
   return `<section class="temple-chant" data-temple-chant>
 <button type="button" class="chant-btn" data-chant-toggle hidden aria-pressed="false" data-play="${escapeHtml(play)}" data-pause="${escapeHtml(pause)}">${escapeHtml(play)}</button>
 <audio preload="none" loop playsinline>
-<source src="/audio/${escapeHtml(chant.id)}.webm" type="audio/webm; codecs=opus">
-<source src="/audio/${escapeHtml(chant.id)}.m4a" type="audio/mp4">
+<source src="/audio/${escapeHtml(chant.id)}-shenick.mp3" type="audio/mpeg">
 </audio>
 <p class="chant-native" lang="${escapeHtml(chant.lang)}">${escapeHtml(chant.chantNative)}</p>
 <p class="chant-roman">${escapeHtml(chant.chant)}</p>
