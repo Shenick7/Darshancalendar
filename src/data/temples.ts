@@ -141,7 +141,9 @@ export const TEMPLES: Temple[] = [
         cadence: { kind: 'monthly', day: 25, hour: 10, minute: 0, monthsAhead: 1 },
       },
     ],
-    peakFestivals: [],
+    peakFestivals: [
+      { name: 'Ratha Saptami Tirumala', start: '2027-02-13', end: '2027-02-13', level: 'extreme' },
+    ],
     checklist: [
       'Check the current month\'s quota notice on news.tirumala.org or ttdevasthanams.ap.gov.in before quota morning.',
       'Carry your Aadhaar and phone: TTD uses them to give rooms, free lockers and laddus to devotees without a darshan token.',
@@ -608,6 +610,7 @@ export const TEMPLES: Temple[] = [
       },
     ],
     peakFestivals: [
+      { name: 'Chithirai Thiruvizha (Chitra Pournami)', start: '2027-04-20', end: '2027-04-20', level: 'extreme' },
       { name: 'Navratri Madurai', start: '2027-10-06', end: '2027-10-08', level: 'high' },
     ],
     checklist: [
@@ -652,6 +655,7 @@ export const TEMPLES: Temple[] = [
       },
     ],
     peakFestivals: [
+      { name: 'Painkuni Utsavam (Arattu)', start: '2027-03-22', end: '2027-03-22', level: 'high' },
       { name: 'Navratri Padmanabhaswamy', start: '2027-10-06', end: '2027-10-08', level: 'high' },
     ],
     checklist: [
@@ -698,6 +702,7 @@ export const TEMPLES: Temple[] = [
     ],
     peakFestivals: [
       { name: 'Guruvayur Utsavam begins (Aanayottam)', start: '2027-02-18', end: '2027-02-18', level: 'high' },
+      { name: 'Guruvayur Ekadasi', start: '2027-12-09', end: '2027-12-09', level: 'extreme' },
     ],
     checklist: [
       'Men: plain white or cream mundu. Women: saree, skirt and blouse, or churidar.',
@@ -921,7 +926,9 @@ export const TEMPLES: Temple[] = [
         cadence: { kind: 'daily', hour: 7, minute: 0, forLabel: 'darshan day' },
       },
     ],
-    peakFestivals: [],
+    peakFestivals: [
+      { name: 'Phalgun Lakkhi Mela (Amalaki Ekadashi)', start: '2027-03-18', end: '2027-03-18', level: 'extreme' },
+    ],
     checklist: [
       'Plan around the midday closure: about four hours in both summer and winter.',
       'No official page we could read describes any paid darshan. Ask at the temple before you pay anyone.',

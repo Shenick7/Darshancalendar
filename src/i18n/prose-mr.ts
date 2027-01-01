@@ -528,6 +528,11 @@ export const proseMr: LocaleProse = {
     "Maha Shivaratri Omkareshwar": "महाशिवरात्री ओंकारेश्वर",
     'Guruvayur Utsavam begins (Aanayottam)': 'गुरुवायूर उत्सवम सुरू (आनयोट्टम)',
     'Navratri Kamakhya': 'नवरात्री कामाख्या',
+    'Ratha Saptami Tirumala': 'रथसप्तमी तिरुमला',
+    'Chithirai Thiruvizha (Chitra Pournami)': 'चित्तिरै उत्सव (चित्रा पौर्णिमा)',
+    'Painkuni Utsavam (Arattu)': 'पंगुनी उत्सवम (आरट्टु)',
+    'Guruvayur Ekadasi': 'गुरुवायूर एकादशी',
+    'Phalgun Lakkhi Mela (Amalaki Ekadashi)': 'फाल्गुन लक्खी मेळा (आमलकी एकादशी)',
   },
   calendarNames: {
     'Shattila Ekadashi': 'षट्तिला एकादशी',
