@@ -550,6 +550,11 @@ export const proseTe: LocaleProse = {
     "Maha Shivaratri Srisailam": "మహా శివరాత్రి శ్రీశైలం",
     "Maha Shivaratri Omkareshwar": "మహా శివరాత్రి ఓంకారేశ్వర్",
     'Navratri Kamakhya': 'నవరాత్రి కామాఖ్య',
+    'Ratha Saptami Tirumala': 'రథసప్తమి తిరుమల',
+    'Chithirai Thiruvizha (Chitra Pournami)': 'చిత్తిరై ఉత్సవం (చిత్రా పౌర్ణమి)',
+    'Painkuni Utsavam (Arattu)': 'పైంకుని ఉత్సవం (ఆరాట్టు)',
+    'Guruvayur Ekadasi': 'గురువాయూర్ ఏకాదశి',
+    'Phalgun Lakkhi Mela (Amalaki Ekadashi)': 'ఫాల్గుణ లక్ఖీ మేళా (ఆమలకి ఏకాదశి)',
     'Guruvayur Utsavam begins (Aanayottam)': 'గురువాయూర్ ఉత్సవం ప్రారంభం (ఆనయోట్టం)',
   },
   calendarNames: {
