@@ -15,10 +15,11 @@ import { groupByIstDate, type ReleaseEvent } from '../lib/releases'
 import { confirmedByDate, openingWindow, todayIst, windowEnd, windowGrid, type NotAnnounced } from '../lib/openings'
 import { TrustBadge } from './TrustBadge'
 import { SourceLink } from './SourceLink'
+import { dateFormat } from '../lib/dateFormat'
 
 function dayHeading(iso: string, localeTag: string): string {
   const { year, month, day } = parseIsoDate(iso)
-  return new Intl.DateTimeFormat(localeTag, {
+  return dateFormat(localeTag, {
     timeZone: 'UTC',
     weekday: 'short',
     day: 'numeric',
@@ -30,13 +31,13 @@ function dayHeading(iso: string, localeTag: string): string {
 
 function shortDate(iso: string, localeTag: string): string {
   const { year, month, day } = parseIsoDate(iso)
-  return new Intl.DateTimeFormat(localeTag, { timeZone: 'UTC', day: 'numeric', month: 'short', numberingSystem: 'latn' }).format(
+  return dateFormat(localeTag, { timeZone: 'UTC', day: 'numeric', month: 'short', numberingSystem: 'latn' }).format(
     new Date(Date.UTC(year, month - 1, day)),
   )
 }
 
 function weekdayLabels(localeTag: string): string[] {
-  const fmt = new Intl.DateTimeFormat(localeTag, { weekday: 'short', timeZone: 'UTC' })
+  const fmt = dateFormat(localeTag, { weekday: 'short', timeZone: 'UTC' })
   return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(Date.UTC(2023, 0, 1 + i))))
 }
 

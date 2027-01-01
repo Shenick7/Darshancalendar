@@ -1,5 +1,6 @@
 import { en, type DictKey, type Dictionary } from './en'
 import { TEMPLES } from '../data/temples'
+import { dateFormat } from '../lib/dateFormat'
 
 export type Locale = 'en' | 'ta' | 'te' | 'hi' | 'kn' | 'mr' | 'bn'
 
@@ -126,7 +127,7 @@ const EN_MONTHS = [
 const EN_MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 export function localizedMonthYear(locale: Locale, year: number, month: number): string {
-  return new Intl.DateTimeFormat(intlTag(locale), {
+  return dateFormat(intlTag(locale), {
     timeZone: 'Asia/Kolkata',
     month: 'long',
     year: 'numeric',
@@ -142,7 +143,7 @@ export function localizedDate(locale: Locale, iso: string): string {
   const [y, m, d] = iso.split('-').map(Number)
   if (!y || !m || !d) return iso
   if (locale === 'en') return `${d} ${EN_MONTHS_SHORT[m - 1]} ${y}`
-  return new Intl.DateTimeFormat(intlTag(locale), {
+  return dateFormat(intlTag(locale), {
     timeZone: 'UTC',
     day: 'numeric',
     month: 'long',
@@ -152,7 +153,7 @@ export function localizedDate(locale: Locale, iso: string): string {
 }
 
 function localizedMonthShort(locale: Locale, month: number): string {
-  return new Intl.DateTimeFormat(intlTag(locale), {
+  return dateFormat(intlTag(locale), {
     timeZone: 'UTC',
     month: 'short',
     numberingSystem: 'latn',

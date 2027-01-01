@@ -8,13 +8,14 @@ import { trustFromSourceKind } from '../lib/trust'
 import { TrustBadge } from './TrustBadge'
 import { FestivalArt } from './FestivalArt'
 import { rushAlert } from '../lib/festivalRush'
+import { dateFormat } from '../lib/dateFormat'
 
 /** How many festivals the home page and a temple sheet show. The rest live on /festivals/. */
 const PREVIEW = 3
 
 function formatDay(iso: string, locale: Locale): string {
   const { year, month, day } = parseIsoDate(iso)
-  return new Intl.DateTimeFormat(intlTag(locale), { timeZone: 'UTC', day: 'numeric', month: 'short', numberingSystem: 'latn' }).format(
+  return dateFormat(intlTag(locale), { timeZone: 'UTC', day: 'numeric', month: 'short', numberingSystem: 'latn' }).format(
     new Date(Date.UTC(year, month - 1, day)),
   )
 }

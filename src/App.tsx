@@ -85,6 +85,7 @@ import { OfflineComputedNote, OfflinePackCard, OfflineSheetNote, SavedPacksList 
 import { useOfflinePacks, useOnline } from './lib/useOfflinePacks'
 import { browserDeps, offlineSupported, refreshIfOutdated } from './lib/offlinePack'
 import { viewFromHash, type View } from './lib/views'
+import { dateFormat } from './lib/dateFormat'
 
 /** Only needed when someone prints. Fetched when a temple panel opens, so it is cached for offline use. */
 const loadVisitSheet = () => import('./components/VisitSheet')
@@ -138,7 +139,7 @@ function displayQuotaTitle(locale: Locale, ruleId: string, englishTitle: string)
 }
 
 function weekdayLabels(locale: Locale): string[] {
-  const fmt = new Intl.DateTimeFormat(intlTag(locale), { weekday: 'short', timeZone: 'UTC' })
+  const fmt = dateFormat(intlTag(locale), { weekday: 'short', timeZone: 'UTC' })
   // 2023-01-01 was a Sunday.
   return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(Date.UTC(2023, 0, 1 + i))))
 }

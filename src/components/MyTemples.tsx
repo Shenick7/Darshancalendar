@@ -17,10 +17,11 @@ import { countdownAllowed, trustFromSourceKind } from '../lib/trust'
 import { TempleSketch } from './TempleSketch'
 import { TrustBadge } from './TrustBadge'
 import '../styles/my-temples.css'
+import { dateFormat } from '../lib/dateFormat'
 
 function festivalDay(iso: string, locale: Locale): string {
   const { year, month, day } = parseIsoDate(iso)
-  return new Intl.DateTimeFormat(intlTag(locale), { timeZone: 'UTC', day: 'numeric', month: 'short', numberingSystem: 'latn' }).format(
+  return dateFormat(intlTag(locale), { timeZone: 'UTC', day: 'numeric', month: 'short', numberingSystem: 'latn' }).format(
     new Date(Date.UTC(year, month - 1, day)),
   )
 }

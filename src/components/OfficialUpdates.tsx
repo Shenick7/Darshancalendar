@@ -4,15 +4,16 @@ import officialLog from '../data/official-updates.json'
 import { intlTag, type I18nProps } from '../i18n'
 import { officialPagesFor, templeUpdates } from '../lib/officialUpdates'
 import type { Temple } from '../types'
+import { dateFormat } from '../lib/dateFormat'
 
 const EXTRA_SOURCES = [...DRESS_RULES, ...PUBLISHED_HOURS, ...VISIT_RULES].map((entry) => ({ templeId: entry.templeId, source: entry.source }))
 
 function dayLabel(day: string, tag: string): string {
-  return new Intl.DateTimeFormat(tag, { numberingSystem: 'latn', timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(`${day}T00:00:00Z`))
+  return dateFormat(tag, { numberingSystem: 'latn', timeZone: 'UTC', day: 'numeric', month: 'short' }).format(new Date(`${day}T00:00:00Z`))
 }
 
 function checkLabel(date: Date, tag: string): string {
-  return new Intl.DateTimeFormat(tag, { numberingSystem: 'latn', timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hourCycle: 'h12' }).format(date)
+  return dateFormat(tag, { numberingSystem: 'latn', timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hourCycle: 'h12' }).format(date)
 }
 
 /**

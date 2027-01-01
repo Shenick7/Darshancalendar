@@ -46,6 +46,7 @@ import { SITE_URL } from '../lib/site'
 import type { UpcomingQuota } from '../types'
 import { TrustBadge } from './TrustBadge'
 import { CircuitCards } from './CircuitCards'
+import { dateFormat } from '../lib/dateFormat'
 
 import { TRIP_CHANGED_EVENT, TRIP_STORAGE_KEY as STORAGE_KEY } from '../lib/tripStore'
 
@@ -96,7 +97,7 @@ const KIND_KEY: Record<TransportKind, DictKey> = {
 
 function shortDay(iso: string, locale: Locale): string {
   const { year, month, day } = parseIsoDate(iso)
-  return new Intl.DateTimeFormat(intlTag(locale), { timeZone: 'UTC', day: 'numeric', month: 'short', numberingSystem: 'latn' }).format(
+  return dateFormat(intlTag(locale), { timeZone: 'UTC', day: 'numeric', month: 'short', numberingSystem: 'latn' }).format(
     new Date(Date.UTC(year, month - 1, day)),
   )
 }
@@ -338,7 +339,7 @@ export function PilgrimagePlanner({ now, locale, t }: { now: Date } & I18nProps)
               <div className="row spread">
                 <h3>
                   {index + 1}. {displayTempleName(locale, stop.temple).short} ·{' '}
-                  {new Intl.DateTimeFormat(intlTag(locale), {
+                  {dateFormat(intlTag(locale), {
                     timeZone: 'UTC',
                     weekday: 'long',
                     day: 'numeric',

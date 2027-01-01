@@ -1,6 +1,7 @@
 import type { Temple } from '../types'
 import type { I18nProps } from '../i18n'
 import { walkthroughFor, type WalkIcon } from '../data/walkthroughs'
+import { dateFormat } from '../lib/dateFormat'
 
 /** Original line icons, 24×24, drawn with the current text colour. */
 const ICONS: Record<WalkIcon, string> = {
@@ -18,7 +19,7 @@ const ICONS: Record<WalkIcon, string> = {
 }
 
 function formatChecked(iso: string): string {
-  return new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`))
+  return dateFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`))
 }
 
 /**
