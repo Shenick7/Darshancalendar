@@ -74,6 +74,7 @@ import { ThemeToggle } from './components/ThemeToggle'
 import { TempleBelongs } from './components/TempleBelongs'
 import { OfficialUpdates } from './components/OfficialUpdates'
 import { HillAlerts } from './components/HillAlerts'
+import { SachetHomeSummary, SachetProvider, SachetTempleNotice } from './components/SachetAlerts'
 import { LiveNow } from './components/LiveNow'
 import { ReleaseCalendar } from './components/ReleaseCalendar'
 import { DarshanJournal } from './components/DarshanJournal'
@@ -769,6 +770,7 @@ function TempleSheet({
                 </button>
               </div>
             ) : null}
+            <SachetTempleNotice temple={temple} locale={locale} t={t} />
             <HillAlerts temple={temple} locale={locale} t={t} />
             <OfficialUpdates temple={temple} now={now} locale={locale} t={t} />
             <p className="muted">{templeProse(locale, temple, 'officialNote')}</p>
@@ -1335,6 +1337,7 @@ export default function App() {
   }
 
   return (
+    <SachetProvider>
     <ReleaseModeContext.Provider value={openReleaseMode}>
       {clockTarget ? createPortal(formatIstClock(now, intlTag(locale)), clockTarget) : null}
       {themeTarget ? createPortal(<ThemeToggle t={t} />, themeTarget) : null}
@@ -1375,6 +1378,7 @@ export default function App() {
       {view === 'home' ? (
         <>
           <BookingDueBanner now={now} locale={locale} t={t} />
+          <SachetHomeSummary onOpenTemple={setActiveId} locale={locale} t={t} />
           <HomeFinder onOpenTemple={setActiveId} locale={locale} t={t} />
           <PlanningTools now={now} locale={locale} t={t} onOpenTemple={setActiveId}>
             <FakeSiteChecker id="home-checker" onOpenTemple={setActiveId} locale={locale} t={t} />
@@ -1461,5 +1465,6 @@ export default function App() {
         />
       ) : null}
     </ReleaseModeContext.Provider>
+    </SachetProvider>
   )
 }

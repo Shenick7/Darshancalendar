@@ -50,6 +50,8 @@ describe('guide page status follows the reader clock between deploys', () => {
     for (const temple of TEMPLES) {
       const html = renderTemplePage(temple, TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL })
       expect(html).toContain('<script src="/guide-live.js" defer></script>')
+      expect(html).toContain('<script src="/sachet-alerts.js" defer></script>')
+      expect(html).toContain('id="sachet-alert"')
     }
     const withFixed = { ...TEMPLES[0], quotas: [fixedRule] } as unknown as Temple
     const html = renderTemplePage(withFixed, TEMPLES, { lastReviewedLabel: DATA_LAST_REVIEWED_LABEL, now: new Date('2027-01-08T00:00:00Z') })

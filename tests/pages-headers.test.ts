@@ -15,9 +15,15 @@ function vercelHeader(source: string, key: string): string {
 }
 
 describe('Cloudflare Pages header and redirect files', () => {
-  it('copies the Vercel CSP exactly', () => {
+  it('copies the Vercel CSP, adding only the public alerts worker to connect-src', () => {
     const csp = vercelHeader('/(.*)', 'Content-Security-Policy')
-    expect(pagesHeaders).toContain(`Content-Security-Policy: ${csp}`)
+    const pagesCsp = csp.replace(
+      "connect-src 'self' https://darshancalendar-push.darshancalendar.workers.dev",
+      "connect-src 'self' https://darshancalendar-push.darshancalendar.workers.dev https://india-intel-worker.darshancalendar.workers.dev",
+    )
+    expect(pagesHeaders).toContain(`Content-Security-Policy: ${pagesCsp}`)
+    expect(pagesCsp).toContain('https://india-intel-worker.darshancalendar.workers.dev')
+    expect(csp).not.toContain('india-intel-worker')
   })
 
   it('copies the other Vercel security headers', () => {

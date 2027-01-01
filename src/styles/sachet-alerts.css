@@ -1,0 +1,107 @@
+/* Official NDMA SACHET notices. Colour is never the only signal: every state has a text label.
+   Palette uses Okabe-Ito hues that stay distinct for colour-blind readers. */
+.sachet-alert,
+.sachet-home,
+.sachet-unavailable {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md, 14px);
+  background: var(--paper);
+}
+.sachet-alert {
+  border-left: 4px solid #0072b2;
+}
+.sachet-alert[data-severity='extreme'],
+.sachet-alert[data-severity='severe'] {
+  border-left-color: #d55e00;
+}
+.sachet-alert[data-severity='moderate'] {
+  border-left-color: #e69f00;
+}
+.sachet-alert[data-severity='minor'] {
+  border-left-color: #56b4e9;
+}
+.sachet-home {
+  border-left: 4px solid #0072b2;
+}
+.sachet-unavailable {
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--t-sm, 14px);
+  color: var(--muted);
+}
+.sachet-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: var(--t-xs, 12px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.sachet-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #0072b2;
+  flex: 0 0 auto;
+}
+.sachet-alert[data-severity='extreme'] .sachet-dot,
+.sachet-alert[data-severity='severe'] .sachet-dot { background: #d55e00; }
+.sachet-alert[data-severity='moderate'] .sachet-dot { background: #e69f00; }
+.sachet-alert[data-severity='minor'] .sachet-dot { background: #56b4e9; }
+.sachet-alert h3,
+.sachet-home h2 {
+  margin: 0 0 6px;
+  font-size: var(--t-md, 16px);
+}
+.sachet-meta,
+.sachet-home p,
+.sachet-alert p {
+  margin: 4px 0;
+}
+.sachet-fresh {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid #009e73;
+  color: var(--ink);
+  font-size: var(--t-xs, 12px);
+  font-weight: 700;
+}
+.sachet-fresh[data-stale='true'] {
+  border-color: #e69f00;
+}
+.sachet-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.sachet-list a,
+.sachet-unavailable a,
+.sachet-home a,
+.sachet-alert a {
+  color: var(--ink);
+  font-weight: 600;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.sachet-card-flag {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid #0072b2;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.finder-btn .sachet-card-flag { color: var(--ink); }
