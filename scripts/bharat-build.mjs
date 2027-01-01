@@ -56,5 +56,5 @@ export function renderBharatBuildLinks(temple) {
   const items = links
     .map((l) => `<li><a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a></li>`)
     .join('')
-  return `<aside class="bharat-build" lang="en" aria-label="Getting there, on Bharat Build"><h2>Getting there</h2><ul>${items}</ul><p>On Bharat Build, from the same maker: today’s transport and the projects coming up.</p></aside>`
+  return `<aside class="bharat-build" lang="en" aria-label="Transport and projects nearby, on Bharat Build"><h2>Transport and projects nearby</h2><ul>${items}</ul><p>On Bharat Build, from the same maker: today’s transport and the projects coming up.</p></aside>`
 }
