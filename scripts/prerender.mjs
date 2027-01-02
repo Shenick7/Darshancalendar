@@ -1091,23 +1091,25 @@ async function main() {
 
   const alertsDir = join(dist, 'ttd-alerts')
   await mkdir(alertsDir, { recursive: true })
+  const alertsTitle = en.ttdAlertsMetaTitle
+  const alertsDescription = en.ttdAlertsMetaDescription
   const alertsHtml = (await readFile(indexPath, 'utf8'))
-    .replace(/<title>[^<]*<\/title>/, '<title>TTD release-day alerts — Darshan Slot</title>')
+    .replace(/<title>[^<]*<\/title>/, `<title>${alertsTitle}</title>`)
     .replace(
       /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
-      '<meta name="description" content="Live countdown, iPhone Calendar alarm 1 hour before, and optional phone alert for Tirumala TTD quota releases. Expected dates are labelled unconfirmed. Book only on ttdevasthanams.ap.gov.in." />',
+      `<meta name="description" content="${alertsDescription}" />`,
     )
-    .replace(/<meta property="og:title" content="[^"]*" \/>/, '<meta property="og:title" content="TTD release-day alerts — Darshan Slot" />')
+    .replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${alertsTitle}" />`)
     .replace(
       /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
-      '<meta property="og:description" content="Countdown and 1-hour iPhone Calendar alarm for Tirumala TTD darshan, seva and room quota releases. Expected dates are marked unconfirmed." />',
+      `<meta property="og:description" content="${alertsDescription}" />`,
     )
     .replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${SITE_URL}/ttd-alerts/" />`)
     .replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${SITE_URL}/ttd-alerts/" />`)
-    .replace(/<meta name="twitter:title" content="[^"]*" \/>/, '<meta name="twitter:title" content="TTD release-day alerts — Darshan Slot" />')
+    .replace(/<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${alertsTitle}" />`)
     .replace(
       /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
-      '<meta name="twitter:description" content="Countdown and 1-hour iPhone Calendar alarm for Tirumala TTD quota releases. Expected dates are marked unconfirmed." />',
+      `<meta name="twitter:description" content="${alertsDescription}" />`,
     )
   if (!alertsHtml.includes(`${SITE_URL}/ttd-alerts/`)) throw new Error('TTD alerts page SEO tags were not written')
   const tirumala = TEMPLES.find((temple) => temple.id === 'tirumala')

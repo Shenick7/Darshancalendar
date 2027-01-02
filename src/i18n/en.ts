@@ -8,6 +8,9 @@
 export const en = {
   metaTitle: 'Darshan Slot — Temple Darshan Quota Calendar & Official Portal Links',
   metaDescription: 'Expected booking dates for Tirumala in IST. Independent and free. We do not sell tickets. Confirm dates and payment details directly with the temple.',
+  ttdAlertsMetaTitle: 'TTD release-day alerts — Darshan Slot',
+  ttdAlertsMetaDescription:
+    'Live countdown, iPhone Calendar alarm 1 hour before, and optional phone alert for Tirumala TTD quota releases. Expected dates are labelled unconfirmed. Book only on ttdevasthanams.ap.gov.in.',
   detailsLabel: 'Details ▾',
   hideLabel: 'Hide ▴',
   skipToMain: 'Skip to main content',

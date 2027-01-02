@@ -3,6 +3,9 @@ import type { Dictionary } from './en'
 export const bn: Dictionary = {
   metaTitle: 'Darshan Slot — মন্দির দর্শন কোটা ক্যালেন্ডার ও অফিসিয়াল পোর্টাল লিঙ্ক',
   metaDescription: 'তিরুমালার সম্ভাব্য বুকিংয়ের তারিখ IST অনুযায়ী। এটি স্বাধীন ও বিনামূল্যের পরিষেবা। আমরা টিকিট বিক্রি করি না। তারিখ ও অর্থপ্রদানের তথ্য মন্দিরে যাচাই করুন।',
+  ttdAlertsMetaTitle: 'টিটিডি প্রকাশের দিনের সতর্কতা — Darshan Slot',
+  ttdAlertsMetaDescription:
+    'তিরুমালা টিটিডি কোটা প্রকাশের সরাসরি কাউন্টডাউন, 1 ঘণ্টা আগে আইফোন ক্যালেন্ডার অ্যালার্ম এবং ঐচ্ছিক ফোন সতর্কতা। প্রত্যাশিত তারিখ অনিশ্চিত বলে চিহ্নিত। বুকিং শুধু ttdevasthanams.ap.gov.in-এ।',
   detailsLabel: 'বিবরণ ▾',
   hideLabel: 'লুকান ▴',
   skipToMain: 'মূল বিষয়বস্তুতে যান',
