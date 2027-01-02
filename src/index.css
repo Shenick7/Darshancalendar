@@ -771,6 +771,35 @@ a:focus-visible, button:focus-visible, .btn:focus-visible, .pill:focus-visible, 
   font-size: 13px;
 }
 
+.more-free-tools {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.more-free-tools summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.more-free-tools ul {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  display: grid;
+  gap: 10px;
+}
+.more-free-tools li { overflow-wrap: anywhere; }
+.more-free-tools a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+@media (min-width: 720px) {
+  .more-free-tools ul { grid-template-columns: 1fr 1fr; }
+}
+
 .note {
   margin-top: 12px;
   padding: 12px;

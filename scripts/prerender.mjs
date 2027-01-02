@@ -15,6 +15,7 @@
  */
 import { citation, correctionNotice, correctionUrl, evidence } from '../src/lib/guideEvidence.ts'
 import { renderBharatBuildLinks } from './bharat-build.mjs'
+import { MORE_FREE_TOOLS } from './more-free-tools.mjs'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -557,6 +558,7 @@ ${templeNav(temples, temple.id, locale, names, tpl('guideAll', {}, `All ${temple
 <p><a lang="en" href="/trust/#${temple.id}">Trust Centre · Sources and corrections</a></p>
 <p>${escapeHtml(dict?.heroDisclaimer ?? DISCLAIMER)}</p>
 <p>Darshan Slot — A Shenick Jain Product · <a href="/">${SITE_HOST}</a>${media ? ` · <a href="/credits/">${escapeHtml(d('mediaCreditsLink', 'Photo and sound credits'))}</a>` : ''}</p>
+${MORE_FREE_TOOLS}
 </footer>
 <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 <script src="/guide-live.js" defer></script>
@@ -627,7 +629,9 @@ export function renderCreditsPage(temples, { photosFor, chantFor, checkedOn }) {
 <p>The temple trusts did not make or approve the photos, and Darshan Slot is not affiliated with any temple. If you made one of these files and want a change, the Commons page of the file shows how to reach you.</p>
 ${rows}
 </main>
-<footer><p>Darshan Slot — A Shenick Jain Product · <a href="/">${SITE_HOST}</a></p></footer>
+<footer><p>Darshan Slot — A Shenick Jain Product · <a href="/">${SITE_HOST}</a></p>
+${MORE_FREE_TOOLS}
+</footer>
 </body>
 </html>
 `
@@ -656,7 +660,9 @@ export function renderTemplesIndex(temples, { lastReviewedLabel, locale = 'en', 
 <p>${escapeHtml(description)}</p>
 <ul class="index-list">${items}</ul>${jainBlock}
 </main>
-<footer><p>${escapeHtml(dict?.heroDisclaimer ?? DISCLAIMER)}</p></footer>
+<footer><p>${escapeHtml(dict?.heroDisclaimer ?? DISCLAIMER)}</p>
+${MORE_FREE_TOOLS}
+</footer>
 </body>
 </html>
 `
@@ -767,7 +773,9 @@ ${awaiting
 ${monthHtml}
 ${awaitingHtml}
 </main>
-<footer><p>${escapeHtml(dict?.heroDisclaimer ?? DISCLAIMER)}</p></footer>
+<footer><p>${escapeHtml(dict?.heroDisclaimer ?? DISCLAIMER)}</p>
+${MORE_FREE_TOOLS}
+</footer>
 <script src="/festivals.js" defer></script>
 </body>
 </html>
@@ -840,6 +848,7 @@ dt{font-weight:700;margin-top:14px}dd{margin:2px 0 0}
 .temple-nav a,.index-list a{display:inline-flex;align-items:center;min-height:44px}
 .skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:16px;background:var(--paper);padding:10px 16px;z-index:1}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.more-free-tools{margin-top:12px}.more-free-tools summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}.more-free-tools ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px}.more-free-tools li{overflow-wrap:anywhere}.more-free-tools a{display:inline-flex;align-items:center;min-height:44px}@media (min-width:720px){.more-free-tools ul{grid-template-columns:1fr 1fr}}
 .note{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .fest-list{list-style:none;padding:0;margin:0}.fest{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:10px 0}
 .fest h3{margin:0}.fest p{margin:4px 0}.fest a,.fest-undated a{display:inline-flex;align-items:center;min-height:44px}

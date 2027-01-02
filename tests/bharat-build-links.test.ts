@@ -25,7 +25,10 @@ describe('links to Bharat Build', () => {
   it('leave the block out where Bharat Build has no page for the state', () => {
     for (const temple of TEMPLES.filter((t) => !(t.state in BHARAT_BUILD_STATES))) {
       expect(bharatBuildLinks(temple), temple.id).toEqual([])
-      expect(renderTemplePage(temple, TEMPLES, { lastReviewedLabel: '31 Dec 2026' })).not.toContain(BHARAT_BUILD)
+      const html = renderTemplePage(temple, TEMPLES, { lastReviewedLabel: '31 Dec 2026' })
+      expect(html).not.toContain('On Bharat Build, from the same maker')
+      expect(html).not.toContain(`${BHARAT_BUILD}/states/`)
+      expect(html).not.toContain(`${BHARAT_BUILD}/transit/`)
     }
   })
 

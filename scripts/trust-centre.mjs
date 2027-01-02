@@ -1,6 +1,7 @@
 import { GUIDE_SECTIONS } from '../src/data/guides/types.ts'
 import { daysSince, STALE_AFTER_DAYS } from '../src/data/sources.ts'
 import { citation } from '../src/lib/guideEvidence.ts'
+import { MORE_FREE_TOOLS } from './more-free-tools.mjs'
 import snapshot from './guide-checks.json' with { type: 'json' }
 
 // Entries withdrawn in PR 69. Keep this history separate from current coverage.
@@ -82,5 +83,5 @@ export function trustCentre({temples, guides, now, head, escapeHtml: esc, checke
   <div class="filters" hidden><label>Find a temple<input id="find" type="search" placeholder="Temple, town or state"></label>
   <label>Show<select id="filter"><option value="">All guides</option><option value="retry">Source failed to load</option><option value="overdue">Overdue review</option><option value="unchecked">Unchecked source</option><option value="changed">Entries withdrawn</option><option value="uncertain">Website unconfirmed</option></select></label></div>
   <p id="count" role="status"></p>${records}</main>
-  <footer><a href="/">Return to Darshan Slot</a></footer><script src="/trust.js" defer></script></body></html>`
+  <footer><a href="/">Return to Darshan Slot</a>${MORE_FREE_TOOLS}</footer><script src="/trust.js" defer></script></body></html>`
 }
