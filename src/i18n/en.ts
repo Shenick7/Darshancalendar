@@ -991,6 +991,44 @@ export const en = {
   saCardBadge: "Official alert for this area",
   saTempleIntro: "Matched to {area} from the official feed. Confirm on NDMA SACHET before you travel.",
   saMatchCount: "{n} matching alerts",
+  ttdAlertsNav: 'Alerts',
+  ttdAlertsKicker: 'Tirumala release day',
+  ttdAlertsTitle: 'TTD release-day alerts',
+  ttdAlertsIntro:
+    'Live countdown, an iPhone Calendar alarm 1 hour before release, and an optional phone alert at that same time, for each Tirumala online quota this site tracks. Book only on ttdevasthanams.ap.gov.in.',
+  ttdAlertsHomeLink: 'TTD release-day alerts',
+  ttdAlertsHomeSub: 'Countdown, iPhone Calendar alarm, and a 1-hour phone alert for Tirumala quota releases.',
+  ttdAlertsChecked:
+    'Official TTD news checked {time}. No April 2027 quota notice was published then, so those dates stay expected until TTD posts the notice.',
+  ttdAlertsReviewed: 'Site rules last reviewed {date}.',
+  ttdAlertsExpected: 'Expected, not confirmed',
+  ttdAlertsConfirmed: 'Officially confirmed',
+  ttdAlertsUnannounced: 'Date not announced yet',
+  ttdAlertsExpectedNote:
+    'This time follows the site’s existing rule from recent TTD notices. It is expected and unconfirmed. TTD can move the day.',
+  ttdAlertsCountdown: 'Time left',
+  ttdAlertsCountdownExpected: 'Expected time left, not confirmed',
+  ttdAlertsFor: 'For {label}',
+  ttdAlertsAddIphone: 'Add to iPhone Calendar',
+  ttdAlertsAddAll: 'Add all {n} dated releases to iPhone Calendar',
+  ttdAlertsOpenPortal: 'Open official booking site',
+  ttdAlertsPushTitle: 'Phone alert 1 hour before release',
+  ttdAlertsPushHelp:
+    'Optional. Uses the existing Darshan Slot phone alerts. You are notified 1 hour before each tracked TTD release. The usual 24-hour and 15-minute reminders stay available.',
+  ttdAlertsPushOn: 'Turn on 1-hour alerts',
+  ttdAlertsPushOff: 'Turn off 1-hour alerts',
+  ttdAlertsPushOnDone: '1-hour TTD alerts are on for this phone.',
+  ttdAlertsPushOffDone: '1-hour TTD alerts are off. Other reminders are unchanged.',
+  ttdAlertsIosGuideTitle: 'On iPhone, add this site to the Home Screen first',
+  ttdAlertsIosStep1: 'Tap the Share button in Safari.',
+  ttdAlertsIosStep2: 'Tap Add to Home Screen, then Add.',
+  ttdAlertsIosStep3: 'Open Darshan Slot from the Home Screen icon, then turn alerts on.',
+  ttdAlertsSource: 'Source: {source}',
+  ttdAlertsOpened: 'This release time has passed. Check the official portal.',
+  ttdAlertsNext: 'Next dated release',
+  ttdAlertsNoneDated: 'No dated TTD release is available right now.',
+  ttdAlertsFoot:
+    'Darshan Slot is independent and does not sell tickets. Confirm every date on the official TTD portal before you book.',
 } as const
 
 export type Dictionary = { [K in keyof typeof en]: string }

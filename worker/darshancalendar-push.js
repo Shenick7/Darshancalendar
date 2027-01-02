@@ -52,6 +52,9 @@ function isAllowedOrigin(origin) {
   if (origin === 'https://darshancalendar.vercel.app') return true;
   if (/^https:\/\/darshancalendar-[a-z0-9-]+\.vercel\.app$/i.test(origin)) return true;
   if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return true;
+  // Cloudflare Pages home and its preview deployments.
+  if (origin === 'https://darshanslot.pages.dev') return true;
+  if (/^https:\/\/[a-z0-9-]+\.darshanslot\.pages\.dev$/i.test(origin)) return true;
   return false;
 }
 
@@ -318,6 +321,8 @@ export function dueQuotaAlerts(now) {
     const minUntil = msUntil / 60000;
     if (minUntil > 1425 && minUntil <= 1440) {
       due.push({ rule, ...next, window: '24h', leadMinutes: 1440 });
+    } else if (minUntil > 45 && minUntil <= 60) {
+      due.push({ rule, ...next, window: '1h', leadMinutes: 60 });
     } else if (minUntil > 0 && minUntil <= 15) {
       due.push({ rule, ...next, window: '15m', leadMinutes: 15 });
     }
@@ -360,9 +365,9 @@ function sanitizeTempleIds(raw) {
   return clean;
 }
 
-function sanitizeLeadMinutes(raw) {
+export function sanitizeLeadMinutes(raw) {
   if (!Array.isArray(raw)) return DEFAULT_LEAD_MINUTES;
-  const allowed = raw.filter((n) => n === 1440 || n === 15);
+  const allowed = raw.filter((n) => n === 1440 || n === 60 || n === 15);
   return allowed.length > 0 ? [...new Set(allowed)] : DEFAULT_LEAD_MINUTES;
 }
 
@@ -503,7 +508,7 @@ export default {
         const alreadySent = await env.DARSHAN_PUSH_KV.get(dedupeKey);
         if (alreadySent) continue;
 
-        const whenText = alert.window === '24h' ? 'in 24 hours' : 'in 15 minutes';
+        const whenText = alert.window === '24h' ? 'in 24 hours' : alert.window === '1h' ? 'in 1 hour' : 'in 15 minutes';
         const payload = {
           title: `${alert.rule.templeName}: ${alert.rule.title} opens ${whenText}`,
           body: `${TRUST_WORDS[alert.rule.trust] || TRUST_WORDS.expected} ${formatIstLabel(alert.opensAt)} · For ${alert.forLabel}. Tap to open official portal.`,

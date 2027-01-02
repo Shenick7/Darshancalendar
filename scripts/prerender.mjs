@@ -778,6 +778,7 @@ export function renderSitemap(temples) {
   const urls = [
     { loc: `${SITE_URL}/trust/`, priority: '0.7' },
     { loc: `${SITE_URL}/`, priority: '1.0' },
+    { loc: `${SITE_URL}/ttd-alerts/`, priority: '0.9' },
     ...LOCALES.map((l) => ({ loc: `${SITE_URL}${templesIndexPath(l)}`, priority: '0.9' })),
     ...LOCALES.map((l) => ({ loc: `${SITE_URL}${festivalsPath(l)}`, priority: '0.8' })),
     ...LOCALES.flatMap((l) =>
@@ -1088,9 +1089,39 @@ async function main() {
     await writeFile(filePath, text.replaceAll('__SITE_URL__', SITE_URL))
   }
 
+  const alertsDir = join(dist, 'ttd-alerts')
+  await mkdir(alertsDir, { recursive: true })
+  const alertsHtml = (await readFile(indexPath, 'utf8'))
+    .replace(/<title>[^<]*<\/title>/, '<title>TTD release-day alerts — Darshan Slot</title>')
+    .replace(
+      /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
+      '<meta name="description" content="Live countdown, iPhone Calendar alarm 1 hour before, and optional phone alert for Tirumala TTD quota releases. Expected dates are labelled unconfirmed. Book only on ttdevasthanams.ap.gov.in." />',
+    )
+    .replace(/<meta property="og:title" content="[^"]*" \/>/, '<meta property="og:title" content="TTD release-day alerts — Darshan Slot" />')
+    .replace(
+      /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
+      '<meta property="og:description" content="Countdown and 1-hour iPhone Calendar alarm for Tirumala TTD darshan, seva and room quota releases. Expected dates are marked unconfirmed." />',
+    )
+    .replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${SITE_URL}/ttd-alerts/" />`)
+    .replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${SITE_URL}/ttd-alerts/" />`)
+    .replace(/<meta name="twitter:title" content="[^"]*" \/>/, '<meta name="twitter:title" content="TTD release-day alerts — Darshan Slot" />')
+    .replace(
+      /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/>/,
+      '<meta name="twitter:description" content="Countdown and 1-hour iPhone Calendar alarm for Tirumala TTD quota releases. Expected dates are marked unconfirmed." />',
+    )
+  if (!alertsHtml.includes(`${SITE_URL}/ttd-alerts/`)) throw new Error('TTD alerts page SEO tags were not written')
+  const tirumala = TEMPLES.find((temple) => temple.id === 'tirumala')
+  const quotaItems = (tirumala?.quotas ?? [])
+    .map((rule) => `<li>${escapeHtml(rule.title)} — ${rule.sourceKind === 'official-notice' && rule.cadence.kind === 'fixed' ? 'date only if still upcoming and published' : 'expected or not announced; the live page labels each one'}</li>`)
+    .join('')
+  const alertsFallback = `<div class="static-fallback"><h2>TTD release-day alerts</h2><p>Live countdowns need JavaScript. Dates come from Darshan Slot’s Tirumala rules, last reviewed ${escapeHtml(DATA_LAST_REVIEWED_LABEL)}. A date that TTD has not published is shown only as expected and unconfirmed, or as “date not announced yet”.</p><p>Official booking: <a href="https://ttdevasthanams.ap.gov.in">ttdevasthanams.ap.gov.in</a>. Notices: <a href="https://news.tirumala.org/">news.tirumala.org</a>.</p><ul>${quotaItems}</ul><p>${escapeHtml(DISCLAIMER)}</p></div>`
+  const alertsWithFallback = alertsHtml.replace(/<div id="root">[\s\S]*?<\/div>\s*<\/main>/, `<div id="root">${alertsFallback}</div></main>`)
+  if (!alertsWithFallback.includes('TTD release-day alerts')) throw new Error('TTD alerts fallback was not written')
+  await writeFile(join(alertsDir, 'index.html'), alertsWithFallback)
+
   const swPath = join(dist, 'sw.js')
   const sw = await readFile(swPath, 'utf8')
-  const precache = ['/', '/theme-init.js', '/temples/', '/festivals/', '/festivals.js', '/temple.css', '/guide-live.js', '/sachet-alerts.js', '/sachet-districts.json', '/temple-chant.js', ...TEMPLES.map((t) => `/temple/${t.id}/`)]
+  const precache = ['/', '/ttd-alerts/', '/theme-init.js', '/temples/', '/festivals/', '/festivals.js', '/temple.css', '/guide-live.js', '/sachet-alerts.js', '/sachet-districts.json', '/temple-chant.js', ...TEMPLES.map((t) => `/temple/${t.id}/`)]
   if (!sw.includes('/*__PRECACHE__*/[]')) throw new Error('dist/sw.js precache placeholder not found')
   await writeFile(swPath, sw.replace('/*__PRECACHE__*/[]', JSON.stringify(precache)))
 

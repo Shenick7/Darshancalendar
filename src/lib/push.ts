@@ -4,7 +4,10 @@ export const VAPID_PUBLIC_KEY =
   'BKqnJYG_muHZGSFBG0kstZa3wkXayzA1MG2gX9FV1IJ3teWHWE8iCThFM_CX46qWrLFVpeAgXJmq4Cov2s5zRSA'
 
 export const PUSH_STORAGE_KEY = 'darshancalendar:push-temples:v1'
+export const HOUR_ALERT_STORAGE_KEY = 'darshancalendar:ttd-hour-alert:v1'
 export const DEFAULT_LEAD_MINUTES = [1440, 15] as const
+/** 1 hour before release, used only by the TTD release-day alerts opt-in. */
+export const HOUR_LEAD_MINUTES = 60
 
 /** The reminder worker's QUOTA_RULES cover only these shrines (tests keep the two in step). */
 export const PUSH_COVERED_TEMPLE_IDS = ['tirumala', 'sabarimala'] as const
@@ -103,9 +106,34 @@ async function ensurePushSubscription(): Promise<PushSubscription> {
   })
 }
 
+export function readHourAlertOptIn(): boolean {
+  if (typeof window === 'undefined') return false
+  try {
+    return window.localStorage.getItem(HOUR_ALERT_STORAGE_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+export function writeHourAlertOptIn(on: boolean): void {
+  if (typeof window === 'undefined') return
+  try {
+    if (on) window.localStorage.setItem(HOUR_ALERT_STORAGE_KEY, '1')
+    else window.localStorage.removeItem(HOUR_ALERT_STORAGE_KEY)
+  } catch {
+    /* private mode */
+  }
+}
+
+/** Existing 24h and 15m reminders stay on. The 1-hour lead is added only after the alerts-page opt-in. */
+export function leadMinutesForSubscription(hourAlert: boolean = readHourAlertOptIn()): number[] {
+  return hourAlert ? [1440, HOUR_LEAD_MINUTES, 15] : [...DEFAULT_LEAD_MINUTES]
+}
+
 export async function subscribeTemplePush(
   templeIds: string[],
   fetchImpl: typeof fetch = fetch,
+  leadMinutes: number[] = leadMinutesForSubscription(),
 ): Promise<{ ok: true; templeIds: string[] }> {
   if (!isPushSupported()) {
     throw new Error('Push notifications are not supported in this browser.')
@@ -121,7 +149,7 @@ export async function subscribeTemplePush(
     body: JSON.stringify({
       subscription: subscription.toJSON(),
       templeIds: cleanIds,
-      leadMinutes: [...DEFAULT_LEAD_MINUTES],
+      leadMinutes,
     }),
   })
   const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string }
@@ -157,6 +185,7 @@ export async function unsubscribeTemplePush(
   }
 
   writeSubscribedTempleIds([])
+  writeHourAlertOptIn(false)
   return { ok: true, templeIds: [] }
 }
 

@@ -8,6 +8,7 @@ import './styles/design.css'
 import './styles/bookings.css'
 import './styles/official-updates.css'
 import './styles/sachet-alerts.css'
+import './styles/ttd-alerts.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

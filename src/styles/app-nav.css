@@ -1,9 +1,9 @@
-/* Four screens: only Home shows the hero. */
+/* Four screens: only Home shows the hero. The TTD alerts page hides it too. */
 :root[data-view]:not([data-view="home"]) .hero { display: none; }
 
 .app-nav {
   position: fixed; z-index: 15; left: 0; right: 0; bottom: 0;
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-template-columns: repeat(5, 1fr);
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
   background: var(--paper); border-top: 1px solid var(--line);
 }
