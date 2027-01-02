@@ -146,6 +146,7 @@ export function ReleaseCalendar({ now, onOpenTemple, locale, t }: { now: Date; o
         {t('ocTitle')}
       </h2>
       <p className="muted">{t('ocIntro', range)}</p>
+      <p><a href="/ttd-alerts/">{t('ttdAlertsHomeLink')}</a></p>
 
       <ul className="opening-summary" aria-label={t('ocSummaryAria')}>
         <li className="opening-chip confirmed">

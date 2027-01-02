@@ -42,14 +42,22 @@ function NavIcon({ view }: { view: View }) {
 
 /** Bottom navigation on phones and a top row on wider screens. Plain links, so Back works. */
 export function AppNav({ view, t }: { view: View; t: Translator }) {
+  const onAlerts = typeof window !== 'undefined' && window.location.pathname.startsWith('/ttd-alerts')
   return (
     <nav className="app-nav" aria-label={t('tabBarLabel')}>
       {VIEWS.map((item) => (
-        <a key={item} href={hashForView(item)} className="app-nav-item" aria-current={view === item ? 'page' : undefined}>
+        <a key={item} href={item === 'home' ? '/' : `/${hashForView(item)}`} className="app-nav-item" aria-current={!onAlerts && view === item ? 'page' : undefined}>
           <NavIcon view={item} />
           <span>{t(LABEL[item])}</span>
         </a>
       ))}
+      <a href="/ttd-alerts/" className="app-nav-item" aria-current={onAlerts ? 'page' : undefined}>
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+          <path d="M12 4.5a6 6 0 0 1 6 6v3.2l1.4 2.3H4.6L6 13.7V10.5a6 6 0 0 1 6-6Z" />
+          <path d="M10 18.2a2 2 0 0 0 4 0" />
+        </svg>
+        <span>{t('ttdAlertsNav')}</span>
+      </a>
     </nav>
   )
 }

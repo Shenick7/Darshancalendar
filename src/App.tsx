@@ -86,6 +86,7 @@ import { OfflineComputedNote, OfflinePackCard, OfflineSheetNote, SavedPacksList 
 import { useOfflinePacks, useOnline } from './lib/useOfflinePacks'
 import { browserDeps, offlineSupported, refreshIfOutdated } from './lib/offlinePack'
 import { viewFromHash, type View } from './lib/views'
+import { TtdReleaseAlerts } from './components/TtdReleaseAlerts'
 import { dateFormat } from './lib/dateFormat'
 
 /** Only needed when someone prints. Fetched when a temple panel opens, so it is cached for offline use. */
@@ -1258,6 +1259,7 @@ export default function App() {
     return () => window.clearTimeout(timer)
   }, [isOnline])
   const [activeId, setActiveIdState] = useState<string | null>(templeFromUrl)
+  const alertsPage = typeof window !== 'undefined' && /^\/ttd-alerts\/?$/.test(window.location.pathname)
   const [view, setView] = useState<View>(() => viewFromHash(window.location.hash))
   useEffect(() => {
     const onHash = () => {
@@ -1268,8 +1270,8 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
   useEffect(() => {
-    document.documentElement.dataset.view = view
-  }, [view])
+    document.documentElement.dataset.view = alertsPage ? 'alerts' : view
+  }, [view, alertsPage])
   const [releaseKey, setReleaseKey] = useState<string | null>(null)
   const [subscribedPushIds, setSubscribedPushIds] = useState<string[]>(() => readSubscribedTempleIds())
   const [favourites, setFavourites] = useState<string[]>(() => {
@@ -1375,8 +1377,14 @@ export default function App() {
         <ReleaseBanner quota={bannerRelease} now={now} onOpen={() => openReleaseMode(bannerRelease)} locale={locale} t={t} />
       ) : null}
 
-      {view === 'home' ? (
+      {alertsPage ? <TtdReleaseAlerts now={now} locale={locale} t={t} /> : null}
+
+      {!alertsPage && view === 'home' ? (
         <>
+          <a className="ttd-alerts-home" href="/ttd-alerts/">
+            <strong>{t('ttdAlertsHomeLink')}</strong>
+            <span>{t('ttdAlertsHomeSub')}</span>
+          </a>
           <BookingDueBanner now={now} locale={locale} t={t} />
           <SachetHomeSummary onOpenTemple={setActiveId} locale={locale} t={t} />
           <HomeFinder onOpenTemple={setActiveId} locale={locale} t={t} />
@@ -1398,16 +1406,16 @@ export default function App() {
         </>
       ) : null}
 
-      {view === 'explore' ? <HomeFinder mode="explore" onOpenTemple={setActiveId} locale={locale} t={t} /> : null}
+      {!alertsPage && view === 'explore' ? <HomeFinder mode="explore" onOpenTemple={setActiveId} locale={locale} t={t} /> : null}
 
-      {view === 'calendar' ? (
+      {!alertsPage && view === 'calendar' ? (
         <>
           <ReleaseCalendar now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
           <FestivalCalendar now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
         </>
       ) : null}
 
-      {view === 'yatra' ? (
+      {!alertsPage && view === 'yatra' ? (
         <>
           <MyBookings now={now} onOpenTemple={setActiveId} locale={locale} t={t} />
           <PilgrimagePlanner now={now} locale={locale} t={t} />
@@ -1431,6 +1439,7 @@ export default function App() {
             <footer className="footer">
         <p>{t('footerReviewed', { date: localizedDate(locale, DATA_LAST_REVIEWED) })}</p>
         <p>
+          <a href="/ttd-alerts/">{t('ttdAlertsNav')}</a> ·{' '}
           <a href={locale === 'en' ? '/festivals/' : `/${locale}/festivals/`}>{t('navFestivals')}</a> ·{' '}
           <a href={locale === 'en' ? '/temples/' : `/${locale}/temples/`}>{t('allGuides')}</a> ·{' '}
           <a lang="en" href="/trust/">Trust Centre</a> ·{' '}
