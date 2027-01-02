@@ -3,6 +3,9 @@ import type { Dictionary } from './en'
 export const hi: Dictionary = {
   metaTitle: 'Darshan Slot — मंदिर दर्शन कोटा कैलेंडर और आधिकारिक पोर्टल लिंक',
   metaDescription: 'तिरुमला की अनुमानित बुकिंग तिथियाँ IST में। यह स्वतंत्र और मुफ़्त सेवा टिकट नहीं बेचती। तारीख और भुगतान की पुष्टि सीधे मंदिर से करें।',
+  ttdAlertsMetaTitle: 'टीटीडी रिलीज़-दिन अलर्ट — Darshan Slot',
+  ttdAlertsMetaDescription:
+    'तिरुमला टीटीडी कोटा रिलीज़ के लिए लाइव उलटी गिनती, 1 घंटा पहले आईफ़ोन कैलेंडर अलार्म और वैकल्पिक फ़ोन अलर्ट। अनुमानित तिथियाँ अपुष्ट लिखी जाती हैं। बुकिंग केवल ttdevasthanams.ap.gov.in पर।',
   detailsLabel: 'विवरण ▾',
   hideLabel: 'छिपाएँ ▴',
   skipToMain: 'मुख्य सामग्री पर जाएं',

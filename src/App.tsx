@@ -86,6 +86,7 @@ import { OfflineComputedNote, OfflinePackCard, OfflineSheetNote, SavedPacksList 
 import { useOfflinePacks, useOnline } from './lib/useOfflinePacks'
 import { browserDeps, offlineSupported, refreshIfOutdated } from './lib/offlinePack'
 import { viewFromHash, type View } from './lib/views'
+import { applyRouteMeta } from './lib/routeMeta'
 import { TtdReleaseAlerts } from './components/TtdReleaseAlerts'
 import { dateFormat } from './lib/dateFormat'
 
@@ -1223,10 +1224,7 @@ export default function App() {
       /* private mode */
     }
     document.documentElement.lang = locale
-    document.title = t('metaTitle')
-    document
-      .querySelector('meta[name="description"]')
-      ?.setAttribute('content', t('metaDescription'))
+    applyRouteMeta(window.location.pathname, (key) => t(key))
     document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
       el.textContent = t(el.dataset.i18n as Parameters<Translator>[0])
     })

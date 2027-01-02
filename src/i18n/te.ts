@@ -3,6 +3,9 @@ import type { Dictionary } from './en'
 export const te: Dictionary = {
   metaTitle: 'Darshan Slot — దేవాలయ దర్శన కోటా క్యాలెండర్ & అధికారిక పోర్టల్ లింకులు',
   metaDescription: 'తిరుమల బుకింగ్ అంచనా తేదీలు IST లో. ఇది స్వతంత్ర ఉచిత సేవ. టికెట్లు అమ్మము. తేదీలు, చెల్లింపు వివరాలు ఆలయంతో నిర్ధారించుకోండి.',
+  ttdAlertsMetaTitle: 'టీటీడీ విడుదల రోజు హెచ్చరికలు — Darshan Slot',
+  ttdAlertsMetaDescription:
+    'తిరుమల టీటీడీ కోటా విడుదలలకు ప్రత్యక్ష కౌంట్‌డౌన్, 1 గంట ముందు ఐఫోన్ క్యాలెండర్ అలారం, ఐచ్ఛిక ఫోన్ హెచ్చరిక. అంచనా తేదీలు నిర్ధారణ కానివిగా గుర్తించబడతాయి. బుకింగ్ ttdevasthanams.ap.gov.in లో మాత్రమే.',
   detailsLabel: 'వివరాలు ▾',
   hideLabel: 'దాచు ▴',
   skipToMain: 'ప్రధాన కంటెంట్‌కు వెళ్లండి',
